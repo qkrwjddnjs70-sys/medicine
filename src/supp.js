@@ -55,7 +55,7 @@ export async function handleSupp(request, env, ctx) {
   if (q.length < 2) return json({ items: [], limited: key === "sample" });
 
   const cache = caches.default;
-  const cacheKey = new Request(new URL(request.url).origin + "/__supp_cache?q=" + encodeURIComponent(q));
+  const cacheKey = new Request(new URL(request.url).origin + "/__supp_cache/v2?q=" + encodeURIComponent(q));
   const hit = await cache.match(cacheKey);
   if (hit) return hit;
 
@@ -77,6 +77,7 @@ export async function handleSupp(request, env, ctx) {
   items.sort((a, b) => (!a.name.replace(/\s+/g, "").startsWith(nq)) - (!b.name.replace(/\s+/g, "").startsWith(nq)) ||
     (!Object.keys(a.nutrients).length) - (!Object.keys(b.nutrients).length) || a.name.length - b.name.length);
   const resp = json({ items: items.slice(0, 30), limited: key === "sample" });
-  if (items.length) ctx.waitUntil(cache.put(cacheKey, resp.clone()));  // 빈 응답(일시 오류)은 캐시 안 함
+  // 빈 응답(일시 오류)·체험키(5건 제한) 응답은 캐시 안 함
+  if (items.length && key !== "sample") ctx.waitUntil(cache.put(cacheKey, resp.clone()));
   return resp;
 }
