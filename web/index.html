@@ -59,6 +59,25 @@ details summary{cursor:pointer;color:var(--brand);font-weight:500}
 @media(min-width:640px){.alt{grid-template-columns:1fr 1fr}}
 .alt .card{margin:0}
 .x{border:0;background:none;color:var(--sub);cursor:pointer;font-size:18px;padding:0 6px}
+.cats{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.cats button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
+.cats button:hover{border-color:var(--brand);color:var(--brand)}
+.thumb{width:44px;height:44px;border-radius:8px;object-fit:contain;background:#fff;border:1px solid var(--line);flex:0 0 auto}
+.withimg{display:flex;gap:10px;align-items:center;min-width:0}
+.bgrid{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:640px){.bgrid{grid-template-columns:1fr 1fr}}
+.bcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.bcard .top2{display:flex;gap:12px;align-items:center}
+.bcard img{width:84px;height:84px;object-fit:contain;border-radius:10px;background:#fff;border:1px solid var(--line);flex:0 0 auto}
+.bcard .noimg{width:84px;height:84px;border-radius:10px;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:12px;flex:0 0 auto}
+.ing{font-size:13px;display:flex;justify-content:space-between;gap:8px;border-top:1px dashed var(--line);padding-top:4px}
+.ing .r{color:var(--brand);text-align:right}
+.bgrid > *{min-width:0}
+.bcard .name,.withimg .name,.withimg div{overflow-wrap:anywhere}
+.chip.flag{background:var(--warn-soft);color:var(--warn)}
+.chip.role{background:var(--brand-soft);color:var(--brand)}
+.sec{font-size:17px;margin:24px 0 4px}
+ul.pts{margin:8px 0 0;padding-left:18px} ul.pts li{margin:3px 0}
 footer{color:var(--sub);font-size:12px;text-align:center;padding:24px 16px}
 nav button{white-space:nowrap}
 @media(max-width:480px){.logo small{display:none}}
@@ -77,8 +96,9 @@ nav button{white-space:nowrap}
 <main class="wrap">
   <section id="find">
     <h2>같은 성분 약 찾기</h2>
-    <p class="lead">제품명을 넣으면 성분·함량·제형이 똑같은 일반의약품을 모아 보여줍니다.</p>
-    <form class="search" id="sf"><input id="q" placeholder="예: 타이레놀정500, 판콜에스, 애드빌" autocomplete="off"><button class="btn">검색</button></form>
+    <p class="lead">제품명을 넣으면 성분이 똑같은 약을, '수면유도제'처럼 종류를 넣으면 브랜드별 성분 비교와 종합평을 보여줍니다.</p>
+    <form class="search" id="sf"><input id="q" placeholder="제품명 또는 종류 (예: 타이레놀, 수면유도제, 종합감기약)" autocomplete="off"><button class="btn">검색</button></form>
+    <div class="cats" id="catchips"></div>
     <div id="results"></div>
     <div id="same"></div>
   </section>
@@ -136,11 +156,14 @@ $("#sf").onsubmit = async e => {
   e.preventDefault();
   const q = $("#q").value.trim(); if (q.length < 2) return;
   $("#same").innerHTML = ""; $("#results").innerHTML = `<div class="spinner">검색 중…</div>`;
-  await Engine.load(); const r = Engine.search(q);
+  await Engine.load();
+  const cat = Engine.findCategory(q);
+  if (cat) return showCategory(cat);
+  const r = Engine.search(q);
   if (!r.length) { $("#results").innerHTML = `<div class="card muted">검색 결과가 없습니다. 제품명을 조금 줄여 보세요.</div>`; return; }
   $("#results").innerHTML = `<div class="card list">` + r.map((x, i) => `
-    <div class="item"><div><div class="name">${esc(x.name)}</div>
-      <div class="meta">${esc(x.company)} · ${esc(x.otc)} ${x.ingredients_en ? "· " + esc(x.ingredients_en) : ""}</div></div>
+    <div class="item"><div class="withimg">${thumb(x)}<div><div class="name">${esc(x.name)}</div>
+      <div class="meta">${esc(x.company)} · ${esc(x.otc)} ${x.ingredients_en ? "· " + esc(x.ingredients_en) : ""}</div></div></div>
       <div style="display:flex;gap:6px;flex:0 0 auto">
         <button class="btn sm ghost" data-add="${i}">약통에</button>
         <button class="btn sm" data-same="${i}">같은 성분</button></div></div>`).join("") + `</div>`;
@@ -152,6 +175,56 @@ $("#sf").onsubmit = async e => {
   });
 };
 
+
+const thumb = x => x.img ? `<img class="thumb" src="${x.img}" alt="" loading="lazy">` : "";
+
+Engine.load().then(() => {
+  $("#catchips").innerHTML = Engine.categoryList().map(c => `<button data-cat="${c.id}">${esc(c.title)}</button>`).join("");
+  document.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { $("#q").value = b.textContent; showCategory(Engine.categoryById(b.dataset.cat)); });
+});
+
+function addToCab(x, btn) {
+  if (!cab.some(c => c.seq === x.seq)) cab.push({type:"drug", seq:x.seq, name:x.name});
+  save(); btn.textContent = "담김 ✓"; btn.disabled = true;
+}
+
+function showCategory(c) {
+  $("#same").innerHTML = "";
+  const flagChips = f => f.map(s => `<span class="chip flag">${esc(s)}</span>`).join("");
+  const pick = {};
+  const brandCard = (b, i) => { pick["b" + i] = b; return `<div class="bcard">
+      <div class="top2">${b.img ? `<img src="${b.img}" alt="${esc(b.name)}" loading="lazy">` : `<div class="noimg">사진 없음</div>`}
+        <div style="min-width:0"><div class="name">${esc(b.name)}</div><div class="meta">${esc(b.company)} · ${esc(b.form)}</div>${flagChips(b.flags)}</div></div>
+      <div>${b.ingr.map(i => `<div class="ing"><span>${esc(i.short)} <b>${i.amount}${esc(i.unit)}</b></span><span class="r">${esc(i.role)}</span></div>`).join("")}
+        ${b.basis ? `<div class="meta" style="margin-top:4px">기준: ${esc(b.basis)}</div>` : ""}</div>
+      <div style="display:flex;gap:6px"><button class="btn sm ghost" data-cadd="b${i}">약통에</button><button class="btn sm" data-csame="b${i}">같은 성분 약</button></div>
+    </div>`; };
+  const groupRow = (g, gi) => `<div class="item" style="display:block">
+      <div class="name">${esc(g.key)} <span class="meta">· ${g.items.length}개 제품</span></div>
+      <div>${g.roles.map(r => `<span class="chip role">${esc(r)}</span>`).join("")}${flagChips(g.flags)}</div>
+      <details style="margin-top:4px"><summary class="meta">제품 보기</summary><div class="list">${g.items.slice(0, 30).map((x, k) => { pick[`g${gi}_${k}`] = x; return `
+        <div class="item"><div class="withimg">${thumb(x)}<div><div>${esc(x.name)}</div><div class="meta">${esc(x.company)}</div></div></div>
+        <button class="btn sm ghost" data-csame="g${gi}_${k}">같은 성분</button></div>`; }).join("")}
+        ${g.items.length > 30 ? `<p class="meta">외 ${g.items.length - 30}개</p>` : ""}</div></details></div>`;
+  $("#results").innerHTML = `
+    <div class="card">
+      <div class="name" style="font-size:18px">${esc(c.title)} 한눈에 보기</div>
+      <p class="meta" style="margin:2px 0 8px">약국 일반의약품 ${c.total}개 · 성분 조합 ${c.groupCount}가지 (식약처 허가정보 기준)</p>
+      <p style="margin:0">${esc(c.summary)}</p>
+      ${c.points.length ? `<ul class="pts">${c.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
+      <div class="warn 주의"><span class="lv">주의</span>${esc(c.cautions)}</div>
+    </div>
+    ${c.brands.length ? `<h2 class="sec">많이 찾는 브랜드 성분 비교</h2>
+      <p class="meta" style="margin:0 0 8px">1회 복용량 기준 성분과 각 성분의 역할입니다. 순서는 추천 순위가 아닙니다.</p>
+      <div class="bgrid">${c.brands.map(brandCard).join("")}</div>` : ""}
+    <h2 class="sec">성분 조합별로 보기</h2>
+    <p class="meta" style="margin:0 0 4px">같은 조합이면 효과는 같다고 보고, 가격·크기 차이는 제형·포장·브랜드에서 납니다.</p>
+    <div class="card list">${c.groups.map(groupRow).join("")}</div>
+    <p class="disc">식약처 허가정보 기반 참고 정보이며 특정 제품을 추천하지 않습니다. 증상·복용 중인 약을 약사에게 알리고 상담하세요.</p>`;
+  document.querySelectorAll("[data-csame]").forEach(b => b.onclick = () => { showSame(pick[b.dataset.csame]); window.scrollTo({top: 0}); });
+  document.querySelectorAll("[data-cadd]").forEach(b => b.onclick = () => addToCab(pick[b.dataset.cadd], b));
+}
+
 async function showSame(x) {
   $("#results").innerHTML = "";
   $("#same").innerHTML = `<div class="card spinner">'${esc(x.name)}'와 같은 성분 제품을 모으는 중… (처음 한 번은 데이터 내려받기로 몇 초 걸립니다)</div>`;
@@ -161,7 +234,7 @@ async function showSame(x) {
   const alt = r.alternatives;
   $("#same").innerHTML = `
     <div class="card">
-      <div class="name" style="font-size:17px">${esc(x.name)}</div>
+      <div class="withimg">${x.img ? `<img class="thumb" style="width:72px;height:72px" src="${x.img}" alt="">` : ""}<div class="name" style="font-size:17px">${esc(x.name)}</div></div>
       <div class="kv" style="margin-top:8px">
         <b>성분</b><span>${ing} <span class="muted">(${esc(t.basis)})</span></span>
         <b>제형</b><span>${esc(r.form)}</span>
@@ -171,8 +244,8 @@ async function showSame(x) {
     <div class="card">
       <div class="name">성분·함량·제형이 똑같은 제품 ${r.same.length}개</div>${r.note ? `<p class="muted">${esc(r.note)}</p>` : ""}
       <p class="meta" style="margin:2px 0 8px">같은 성분·같은 양이면 효과는 같다고 보는 게 원칙입니다. 가격 차이는 주로 브랜드 인지도·광고비, 포장 단위(10정/30정), 약국별 판매가에서 생깁니다.</p>
-      <div class="list">${r.same.map(s => `<div class="item"><div><div class="name">${esc(s.name)}</div>
-        <div class="meta">${esc(s.company)}</div>${flags(s.flags)}</div></div>`).join("") || `<p class="muted">찾지 못했습니다.</p>`}</div>
+      <div class="list">${r.same.map(s => `<div class="item"><div class="withimg">${thumb(s)}<div><div class="name">${esc(s.name)}</div>
+        <div class="meta">${esc(s.company)}</div>${flags(s.flags)}</div></div></div>`).join("") || `<p class="muted">찾지 못했습니다.</p>`}</div>
     </div>
     ${r.variants.length ? `<div class="card"><details><summary>같은 성분, 다른 제형·함량 ${r.variants.length}개</summary>
       <p class="meta">서방정은 천천히 녹아 오래 가는 대신 1회 용량·복용 간격이 다릅니다. 함량이 다르면 1회 복용 개수가 달라집니다.</p>

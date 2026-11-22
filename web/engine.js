@@ -1,15 +1,17 @@
 // 성분노트 판정 엔진 (브라우저용). engine.py의 JS 이식 — 규칙은 data/rules.json(export_rules.py)에서 읽는다.
 // 표현 원칙: 개인 판정·추천 금지, 정보 제공 + 약사 상담 권고.
 const Engine = (() => {
-  let DB = null, RULES = null, BYSEQ = null, loading = null;
+  let DB = null, RULES = null, BYSEQ = null, loading = null, CATS = null, IMGS = new Set();
 
   async function load() {
     if (DB) return;
     loading = loading || Promise.all([
       fetch("data/drugs.json").then(r => r.json()),
       fetch("data/rules.json").then(r => r.json()),
-    ]).then(([d, r]) => {
-      DB = d.items; RULES = r; BYSEQ = new Map(DB.map(x => [x.s, x]));
+      fetch("data/categories.json").then(r => r.json()),
+      fetch("data/images.json").then(r => r.ok ? r.json() : []).catch(() => []),
+    ]).then(([d, r, c, im]) => {
+      DB = d.items; RULES = r; CATS = c; IMGS = new Set(im); BYSEQ = new Map(DB.map(x => [x.s, x]));
       for (const x of DB) x._k = norm(x.n);
     });
     return loading;
@@ -19,7 +21,8 @@ const Engine = (() => {
   const otcLabel = x => x.o ? "일반의약품" : "전문의약품";
 
   function row(x) {
-    return { seq: x.s, name: x.n, company: x.c, otc: otcLabel(x), ingredients_en: x.e, atc: x.a, form: x.f };
+    return { seq: x.s, name: x.n, company: x.c, otc: otcLabel(x), ingredients_en: x.e, atc: x.a, form: x.f,
+             img: IMGS.has(x.s) ? `img/${x.s}.webp` : null };
   }
 
   function search(q) {
@@ -184,5 +187,75 @@ const Engine = (() => {
     return { rules: rules.map(r => ({ title: r.title, avoid: r.avoid, note: r.note })), nutrients, limited: res.some(r => r.limited) };
   }
 
-  return { load, search, same, check, pairingFor, get: seq => BYSEQ && BYSEQ.get(seq) };
+
+  // ── 증상·분류 키워드 검색 (예: '수면유도제', '종합감기약') ──
+  const JAMO = /[ㄱ-ㆎ]/g;  // 오타로 붙은 낱자(ㅐ, ㄱ 등)
+  const SUFFIX = /(추천|종류|비교|순위|브랜드|제품|뭐가좋아|뭐있어|좋은거|알려줘)+$/;
+  function findCategory(q) {
+    const nq = norm(q).replace(JAMO, "").replace(SUFFIX, "");
+    if (nq.length < 2) return null;
+    for (const c of CATS.categories) if (c.aliases.some(a => a === nq)) return c;
+    for (const c of CATS.categories)
+      if (c.aliases.some(a => (a.length >= 3 && a.startsWith(nq) && nq.length >= 3) || (nq.startsWith(a) && nq.length - a.length <= 1)))
+        return c;
+    return null;
+  }
+  function roleOf(name) {
+    for (const [k, label, flag] of CATS.roles) if (name.includes(k)) return { label, flag };
+    return null;
+  }
+  const SALT = /(브롬화수소산염수화물|염산염수화물|염산염|말레산염|숙신산염|석시네이트|나트륨|무수물|수화물|\s*\(.*\)|\s*건조엑스.*|\s*연조엑스.*|\s*유동엑스.*|엑스산|가루|파우더)$/;
+  const shortName = n => { let p; do { p = n; n = n.replace(SALT, "").trim(); } while (n !== p); return n || p; };
+  function rolesOf(x) {
+    const out = [], flags = new Set();
+    for (const i of ingredients(x)) {
+      const r = roleOf(i.name);
+      out.push({ name: i.name, short: shortName(i.name), amount: i.amount, unit: i.unit, role: r ? r.label : "" });
+      if (r && r.flag) flags.add(r.flag);
+    }
+    return { ingr: out, flags: [...flags] };
+  }
+  const UNIT = { "밀리그램": "mg", "그램": "g", "마이크로그램": "μg", "밀리리터": "mL", "단위": "단위", "국제단위": "IU" };
+  function card(x) {
+    const r = rolesOf(x);
+    return { ...row(x), ingr: r.ingr.map(i => ({ ...i, unit: UNIT[i.unit] || i.unit })), flags: r.flags,
+             basis: x.b || "", dosage: x.d ? x.d[2] : "" };
+  }
+  function inCategory(x, m) {
+    if (!x.o || !x.i || !x.i.length) return false;
+    if (!(m.atc || []).some(a => (x.a || "").startsWith(a))) return false;
+    const names = x.i.map(i => i[1]);
+    if ((m.excludeIngr || []).some(k => names.some(n => n.includes(k)))) return false;
+    const roles = names.map(n => (roleOf(n) || {}).label);
+    if (m.requireRole && !m.requireRole.some(r => roles.includes(r))) return false;
+    if (m.excludeRole && m.excludeRole.some(r => roles.includes(r))) return false;
+    return true;
+  }
+  function category(c) {
+    const items = DB.filter(x => inCategory(x, c.match));
+    const brands = [], seen = new Set();
+    for (const b of c.brands) {
+      const nb = norm(b);
+      const hit = DB.filter(x => x.o && x.i && x.i.length && x._k.startsWith(nb) && !/수출용/.test(x.n))
+        .sort((p, q) => (IMGS.has(q.s) - IMGS.has(p.s)) || p.n.length - q.n.length)[0];
+      if (hit && !seen.has(hit.s)) { seen.add(hit.s); brands.push(card(hit)); }
+    }
+    const groups = new Map();
+    for (const x of items) {
+      if (/수출용/.test(x.n)) continue;
+      const r = rolesOf(x);
+      const key = [...new Set(r.ingr.map(i => i.short))].sort().join(" + ");
+      if (!groups.has(key)) groups.set(key, { key, roles: [...new Set(r.ingr.map(i => i.role).filter(Boolean))], flags: r.flags, items: [] });
+      groups.get(key).items.push(row(x));
+    }
+    const gl = [...groups.values()].sort((a, b) => b.items.length - a.items.length);
+    gl.forEach(g => g.items.sort((a, b) => (!!b.img - !!a.img) || a.name.localeCompare(b.name, "ko")));
+    return { id: c.id, title: c.title, summary: c.summary, points: c.points || [], cautions: c.cautions,
+             total: items.filter(x => !/수출용/.test(x.n)).length, brands, groups: gl.slice(0, 12), groupCount: gl.length };
+  }
+  const categoryList = () => CATS.categories.map(c => ({ id: c.id, title: c.title }));
+  const categoryById = id => category(CATS.categories.find(c => c.id === id));
+
+  return { load, search, same, check, pairingFor, get: seq => BYSEQ && BYSEQ.get(seq),
+           findCategory: q => { const c = findCategory(q); return c ? category(c) : null; }, categoryList, categoryById };
 })();
