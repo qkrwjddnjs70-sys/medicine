@@ -3,3 +3,7 @@ __pycache__/
 *.pyc
 .env
 .claude/settings.local.json
+.dev.vars
+data/build/
+node_modules/
+.wrangler/

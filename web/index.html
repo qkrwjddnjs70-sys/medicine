@@ -112,6 +112,7 @@ nav button{white-space:nowrap}
 </main>
 <footer>식약처 의약품 허가정보(의약품안전나라) 기반 프로토타입 · 진단·처방이 아닌 참고 정보입니다</footer>
 
+<script src="engine.js"></script>
 <script>
 const NUT = {"비타민D":"μg (1μg=40IU)","비타민A":"μg RAE","비타민C":"mg","비타민E":"mg α-TE","비타민B6":"mg","엽산":"μg DFE","나이아신":"mg NE","아연":"mg","철":"mg","칼슘":"mg","마그네슘":"mg","셀레늄":"μg"};
 const $ = s => document.querySelector(s);
@@ -135,7 +136,7 @@ $("#sf").onsubmit = async e => {
   e.preventDefault();
   const q = $("#q").value.trim(); if (q.length < 2) return;
   $("#same").innerHTML = ""; $("#results").innerHTML = `<div class="spinner">검색 중…</div>`;
-  const r = await fetch("/api/search?q=" + encodeURIComponent(q)).then(r => r.json());
+  await Engine.load(); const r = Engine.search(q);
   if (!r.length) { $("#results").innerHTML = `<div class="card muted">검색 결과가 없습니다. 제품명을 조금 줄여 보세요.</div>`; return; }
   $("#results").innerHTML = `<div class="card list">` + r.map((x, i) => `
     <div class="item"><div><div class="name">${esc(x.name)}</div>
@@ -153,9 +154,8 @@ $("#sf").onsubmit = async e => {
 
 async function showSame(x) {
   $("#results").innerHTML = "";
-  $("#same").innerHTML = `<div class="card spinner">'${esc(x.name)}'와 같은 성분 제품을 모으는 중… (처음 조회는 10~20초)</div>`;
-  const r = await fetch(`/api/same?seq=${x.seq}&name=${encodeURIComponent(x.name)}`).then(r => r.json());
-  if (r.error) { $("#same").innerHTML = `<div class="card">오류: ${esc(r.error)}</div>`; return; }
+  $("#same").innerHTML = `<div class="card spinner">'${esc(x.name)}'와 같은 성분 제품을 모으는 중… (처음 한 번은 데이터 내려받기로 몇 초 걸립니다)</div>`;
+  await Engine.load(); const r = Engine.same(x.seq);
   const t = r.target, ing = t.ingredients.map(i => `${esc(i.name)} ${i.amount}${esc(i.unit)}`).join(" + ");
   const flags = f => f.map(s => `<span class="chip">${esc(s)}</span>`).join("");
   const alt = r.alternatives;
@@ -169,7 +169,7 @@ async function showSame(x) {
       </div>
     </div>
     <div class="card">
-      <div class="name">성분·함량·제형이 똑같은 제품 ${r.same.length}개</div>
+      <div class="name">성분·함량·제형이 똑같은 제품 ${r.same.length}개</div>${r.note ? `<p class="muted">${esc(r.note)}</p>` : ""}
       <p class="meta" style="margin:2px 0 8px">같은 성분·같은 양이면 효과는 같다고 보는 게 원칙입니다. 가격 차이는 주로 브랜드 인지도·광고비, 포장 단위(10정/30정), 약국별 판매가에서 생깁니다.</p>
       <div class="list">${r.same.map(s => `<div class="item"><div><div class="name">${esc(s.name)}</div>
         <div class="meta">${esc(s.company)}</div>${flags(s.flags)}</div></div>`).join("") || `<p class="muted">찾지 못했습니다.</p>`}</div>
@@ -188,7 +188,7 @@ async function showSame(x) {
 }
 
 async function loadPair(x) {
-  const p = await fetch(`/api/pair?seq=${x.seq}&name=${encodeURIComponent(x.name)}`).then(r => r.json()).catch(() => null);
+  const p = await Engine.pairingFor(x.seq).catch(() => null);
   const el = $("#pair"); if (!el) return;
   if (!p || p.error || (!p.rules.length && !p.nutrients.length)) {
     el.innerHTML = `<h2 style="margin-top:24px;font-size:17px">영양제와 함께 먹을 때</h2><div class="card muted">이 약에 대해 정리된 영양제 궁합 정보가 아직 없습니다.</div>`; return;
@@ -221,7 +221,7 @@ $("#ssf").onsubmit = async e => {
   e.preventDefault();
   const q = $("#sq").value.trim(); if (q.length < 2) return;
   $("#sres").innerHTML = `<div class="spinner">검색 중…</div>`;
-  const r = await fetch("/api/supp?q=" + encodeURIComponent(q)).then(r => r.json());
+  const r = await fetch("api/supp?q=" + encodeURIComponent(q)).then(r => r.json());
   $("#sres").innerHTML = r.items.length ? `<div class="list" style="margin-top:8px">${r.items.map(s => `<div class="item"><div><div class="name">${esc(s.name)}</div>
       <div class="meta">${esc(s.company)} · ${esc(s.intake)}</div>
       <div class="meta">${esc(Object.entries(s.nutrients).map(([k, v]) => k + " " + v.amount + v.unit).join(", ") || "표시 성분 없음")}</div></div>
@@ -234,7 +234,7 @@ $("#ssf").onsubmit = async e => {
 
 let PRICES = null;
 async function loadPrices(cat) {
-  if (!PRICES) PRICES = await fetch("/api/prices").then(r => r.json()).catch(() => ({categories: {}}));
+  if (!PRICES) PRICES = await fetch("data/otc_prices.json").then(r => r.json()).catch(() => ({categories: {}}));
   const cats = Object.keys(PRICES.categories || {});
   if (!cats.length) { $("#plist").innerHTML = `<div class="card muted">가격 데이터를 준비 중입니다.</div>`; return; }
   cat = cat || cats[0];
@@ -282,7 +282,7 @@ function renderCab() {
 async function runCheck() {
   if (cab.length < 1) { $("#check").innerHTML = ""; return; }
   $("#check").innerHTML = `<div class="spinner">성분 확인 중…</div>`;
-  const r = await fetch("/api/check", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({cabinet: cab})}).then(r => r.json());
+  await Engine.load(); const r = Engine.check(cab);
   if (r.error) { $("#check").innerHTML = `<div class="card">오류: ${esc(r.error)}</div>`; return; }
   $("#check").innerHTML = (r.warnings.length
       ? r.warnings.map(w => `<div class="warn ${w.level}"><span class="lv">${w.level}</span><b>${esc(w.kind)}</b><div>${esc(w.msg)}</div></div>`).join("")

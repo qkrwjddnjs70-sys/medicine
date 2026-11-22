@@ -17,7 +17,7 @@ os.makedirs(CACHE_DIR, exist_ok=True)
 UA = "Mozilla/5.0 (prototype; health-compare)"
 
 
-def _get(url, ttl=86400):
+def _get(url, ttl=86400, cache=True):
     key = hashlib.md5(url.encode()).hexdigest()
     path = os.path.join(CACHE_DIR, key + ".html")
     if os.path.exists(path) and time.time() - os.path.getmtime(path) < ttl:
@@ -26,8 +26,9 @@ def _get(url, ttl=86400):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=30) as r:
         body = r.read().decode("utf-8", "replace")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(body)
+    if cache:
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(body)
     return body
 
 
@@ -78,10 +79,10 @@ def _norm(rec):
     }
 
 
-def detail(seq):
+def detail(seq, cache=True):
     """상세: 성분코드별 함량, 기준단위(1정 중 등), 용법 문구."""
     url = f"{BASE}/pbp/CCBBB01/getItemDetail?itemSeq={seq}"
-    req_page = _get_ref(url)
+    req_page = _get_ref(url, cache)
     ingr, seen, basis = [], set(), ""
     for o in re.findall(r'var \w+ = (\{"dataSetRowTypeValue".*?\});', req_page):
         try:
@@ -132,7 +133,7 @@ def _to_mg(amt, unit):
     return None
 
 
-def _get_ref(url):
+def _get_ref(url, cache=True):
     key = hashlib.md5(url.encode()).hexdigest()
     path = os.path.join(CACHE_DIR, key + ".html")
     if os.path.exists(path) and time.time() - os.path.getmtime(path) < 7 * 86400:
@@ -143,8 +144,9 @@ def _get_ref(url):
         "Referer": BASE + "/searchDrug"})
     with urllib.request.urlopen(req, timeout=30) as r:
         body = r.read().decode("utf-8", "replace")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(body)
+    if cache:
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(body)
     return body
 
 
