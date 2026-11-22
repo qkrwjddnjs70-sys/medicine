@@ -1,5 +1,5 @@
-// Cloudflare Pages Function: GET /api/supp?q=비타민D
-// 식품안전나라 OpenAPI I0030 프록시 — 인증키(FOODSAFETY_API_KEY)는 Pages 환경변수(Secret)로만 보관.
+// GET /api/supp?q=비타민D — 식품안전나라 OpenAPI I0030 프록시 (src/worker.js에서 호출)
+// 인증키(FOODSAFETY_API_KEY)는 Worker Secret으로만 보관.
 // supp.py의 라벨 '표시량' 파서 JS 이식. 응답은 Cache API로 캐시.
 
 const NAME_ALIAS = { "셀렌": "셀레늄", "비타민D3": "비타민D", "나이아신아마이드": "나이아신", "철분": "철" };
@@ -49,7 +49,7 @@ const json = (obj, status = 200) => new Response(JSON.stringify(obj), {
   status, headers: { "content-type": "application/json; charset=utf-8",
     "cache-control": (obj.items || []).length ? "public, max-age=3600" : "no-store" } });
 
-export async function onRequestGet({ request, env, waitUntil }) {
+export async function handleSupp(request, env, ctx) {
   const q = (new URL(request.url).searchParams.get("q") || "").trim();
   const key = env.FOODSAFETY_API_KEY || "sample";
   if (q.length < 2) return json({ items: [], limited: key === "sample" });
@@ -77,6 +77,6 @@ export async function onRequestGet({ request, env, waitUntil }) {
   items.sort((a, b) => (!a.name.replace(/\s+/g, "").startsWith(nq)) - (!b.name.replace(/\s+/g, "").startsWith(nq)) ||
     (!Object.keys(a.nutrients).length) - (!Object.keys(b.nutrients).length) || a.name.length - b.name.length);
   const resp = json({ items: items.slice(0, 30), limited: key === "sample" });
-  if (items.length) waitUntil(cache.put(cacheKey, resp.clone()));  // 빈 응답(일시 오류)은 캐시 안 함
+  if (items.length) ctx.waitUntil(cache.put(cacheKey, resp.clone()));  // 빈 응답(일시 오류)은 캐시 안 함
   return resp;
 }

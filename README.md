@@ -2,26 +2,27 @@
 
 같은 성분 일반의약품 찾기 · 약/영양제 성분 중복 경고 · 약↔영양제 궁합 · 일반약 참고가 비교.
 
-## 구조 (Cloudflare Pages)
+## 구조 (Cloudflare Worker + 정적 에셋)
 ```
-web/                 정적 사이트 (Pages 출력 폴더)
+web/                 정적 사이트 (Worker assets 폴더)
   index.html         화면
   engine.js          판정 엔진 (브라우저에서 실행)
   data/drugs.json    의약품 DB (build_db.py로 생성: 일반약 성분·함량·용법 + 전문약 목록)
   data/rules.json    판정·궁합 규칙 (export_rules.py로 생성)
   data/otc_prices.json  일반약 참고가
-functions/api/supp.js   /api/supp — 식품안전나라 건기식 API 프록시 (인증키 숨김)
+src/worker.js        Worker 진입점: /api/supp 처리, 나머지는 web/ 정적 파일
+src/supp.js          식품안전나라 건기식 API 프록시 (인증키 숨김)
 ```
 
 ## Cloudflare 배포
-1. Cloudflare 대시보드 → Workers & Pages → Create → Pages → **Connect to Git** → 이 저장소 선택
-2. Build settings: Framework 없음, Build command 비움, **Build output directory: `web`**
-3. Settings → Variables and Secrets → **`FOODSAFETY_API_KEY`** (Secret) 추가 → 재배포
+1. Cloudflare 대시보드 → Workers & Pages → Create → **Import a repository** → 이 저장소 선택
+2. Build command 비움, Deploy command는 기본값 `npx wrangler deploy` 그대로 (wrangler.toml이 설정을 담고 있음)
+3. 배포 후 Settings → Variables and Secrets → **`FOODSAFETY_API_KEY`** (Secret) 추가
 4. 이후 `main`에 푸시하면 자동 배포
 
 ## 로컬 실행
 ```
-npx wrangler pages dev web --port 8788     # .dev.vars 에 FOODSAFETY_API_KEY=... (git 제외)
+npx wrangler dev --port 8788     # .dev.vars 에 FOODSAFETY_API_KEY=... (git 제외)
 ```
 
 ## 데이터 갱신
