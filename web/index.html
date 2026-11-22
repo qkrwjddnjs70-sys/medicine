@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>성분노트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f7f4; --card:#ffffff; --ink:#1d2421; --sub:#5d6862; --line:#e2e6e1;
+  --brand:#1f7a5c; --brand-soft:#e3f2ec;
+  --danger:#c0392b; --danger-soft:#fbeae8; --warn:#b7791f; --warn-soft:#fdf3e1; --info:#3b6ea5; --info-soft:#e8f0f9;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.top{display:flex;align-items:center;justify-content:space-between;height:56px}
+.logo{font-weight:700;font-size:18px;color:var(--brand)}
+.logo small{color:var(--sub);font-weight:400;font-size:12px;margin-left:6px}
+nav{display:flex;gap:4px}
+nav button{border:0;background:none;padding:8px 12px;border-radius:8px;font:inherit;color:var(--sub);cursor:pointer}
+nav button.on{background:var(--brand-soft);color:var(--brand);font-weight:700}
+.badge{display:inline-block;min-width:18px;padding:0 6px;border-radius:9px;background:var(--brand);color:#fff;font-size:11px;margin-left:4px}
+main{padding:20px 0 60px}
+h2{font-size:20px;margin:0 0 4px}
+.lead{color:var(--sub);margin:0 0 16px}
+.search{display:flex;gap:8px}
+input,select{font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-width:0}
+input:focus,select:focus{outline:2px solid var(--brand-soft);border-color:var(--brand)}
+.search input{flex:1}
+.btn{font:inherit;border:0;border-radius:10px;padding:10px 16px;background:var(--brand);color:#fff;font-weight:500;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:var(--brand-soft);color:var(--brand)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px}
+.list .item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.list .item:first-child{border-top:0}
+.name{font-weight:500}
+.meta{color:var(--sub);font-size:13px}
+.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--bg);color:var(--sub);margin:2px 4px 0 0}
+.chip.form{background:var(--info-soft);color:var(--info)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+.kv b{color:var(--sub);font-weight:500}
+.warn{border-radius:12px;padding:12px 14px;margin-top:10px;border-left:4px solid}
+.warn.위험{background:var(--danger-soft);border-color:var(--danger)}
+.warn.주의{background:var(--warn-soft);border-color:var(--warn)}
+.warn.참고{background:var(--info-soft);border-color:var(--info)}
+.warn .lv{font-weight:700;font-size:13px;margin-right:6px}
+.warn.위험 .lv{color:var(--danger)} .warn.주의 .lv{color:var(--warn)} .warn.참고 .lv{color:var(--info)}
+.ok{background:var(--brand-soft);color:var(--brand);border-radius:12px;padding:12px 14px;margin-top:10px}
+.disc{font-size:12px;color:var(--sub);margin-top:14px}
+.muted{color:var(--sub)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row > *{flex:1 1 120px}
+details summary{cursor:pointer;color:var(--brand);font-weight:500}
+.spinner{color:var(--sub);padding:12px 0}
+.alt{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:640px){.alt{grid-template-columns:1fr 1fr}}
+.alt .card{margin:0}
+.x{border:0;background:none;color:var(--sub);cursor:pointer;font-size:18px;padding:0 6px}
+footer{color:var(--sub);font-size:12px;text-align:center;padding:24px 16px}
+nav button{white-space:nowrap}
+@media(max-width:480px){.logo small{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <div class="logo">성분노트<small>같은 성분 · 중복 체크</small></div>
+  <nav>
+    <button data-tab="find" class="on">약 찾기</button>
+    <button data-tab="price">가격 비교</button>
+    <button data-tab="box">내 약통<span class="badge" id="cnt">0</span></button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <section id="find">
+    <h2>같은 성분 약 찾기</h2>
+    <p class="lead">제품명을 넣으면 성분·함량·제형이 똑같은 일반의약품을 모아 보여줍니다.</p>
+    <form class="search" id="sf"><input id="q" placeholder="예: 타이레놀정500, 판콜에스, 애드빌" autocomplete="off"><button class="btn">검색</button></form>
+    <div id="results"></div>
+    <div id="same"></div>
+  </section>
+
+  <section id="price" hidden>
+    <h2>같은 효능, 다른 가격</h2>
+    <p class="lead">자주 묻는 일반약 카테고리별로 성분·함량·포장·참고가를 나란히 비교합니다.</p>
+    <div id="pcats" class="row" style="gap:6px"></div>
+    <div id="plist"></div>
+  </section>
+
+  <section id="box" hidden>
+    <h2>내 약통 중복 체크</h2>
+    <p class="lead">지금 먹는 약과 영양제를 담으면 겹치는 성분과 하루 상한 초과 여부를 알려줍니다.</p>
+    <div class="card">
+      <div class="name" style="margin-bottom:8px">영양제 검색해서 담기</div>
+      <form class="search" id="ssf"><input id="sq" placeholder="예: 종합비타민, 비타민D, 오메가3" autocomplete="off"><button class="btn ghost">검색</button></form>
+      <div id="sres"></div>
+      <details style="margin-top:10px"><summary>직접 입력</summary>
+      <div class="row" style="margin-top:8px">
+        <input id="sname" placeholder="제품명 (예: 종합비타민)">
+        <select id="snut"></select>
+        <input id="samt" type="number" step="any" min="0" placeholder="1일 섭취량">
+        <button class="btn ghost" id="sadd" style="flex:0 0 auto">담기</button>
+      </div>
+      <p class="meta" id="unitHint" style="margin:6px 0 0"></p></details>
+    </div>
+    <div class="card list" id="cab"></div>
+    <div id="check"></div>
+  </section>
+</main>
+<footer>식약처 의약품 허가정보(의약품안전나라) 기반 프로토타입 · 진단·처방이 아닌 참고 정보입니다</footer>
+
+<script>
+const NUT = {"비타민D":"μg (1μg=40IU)","비타민A":"μg RAE","비타민C":"mg","비타민E":"mg α-TE","비타민B6":"mg","엽산":"μg DFE","나이아신":"mg NE","아연":"mg","철":"mg","칼슘":"mg","마그네슘":"mg","셀레늄":"μg"};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let cab = [];
+try { cab = JSON.parse(localStorage.getItem("cab") || "[]"); } catch(e) {}
+const save = () => { try { localStorage.setItem("cab", JSON.stringify(cab)); } catch(e) {} $("#cnt").textContent = cab.length; };
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  ["find", "price", "box"].forEach(t => $("#" + t).hidden = b.dataset.tab !== t);
+  if (b.dataset.tab === "box") renderCab();
+  if (b.dataset.tab === "price") loadPrices();
+});
+
+$("#snut").innerHTML = Object.keys(NUT).map(k => `<option>${k}</option>`).join("");
+const hint = () => $("#unitHint").textContent = "단위: " + NUT[$("#snut").value] + " — 제품 라벨의 1일 섭취량 기준";
+$("#snut").onchange = hint; hint();
+
+$("#sf").onsubmit = async e => {
+  e.preventDefault();
+  const q = $("#q").value.trim(); if (q.length < 2) return;
+  $("#same").innerHTML = ""; $("#results").innerHTML = `<div class="spinner">검색 중…</div>`;
+  const r = await fetch("/api/search?q=" + encodeURIComponent(q)).then(r => r.json());
+  if (!r.length) { $("#results").innerHTML = `<div class="card muted">검색 결과가 없습니다. 제품명을 조금 줄여 보세요.</div>`; return; }
+  $("#results").innerHTML = `<div class="card list">` + r.map((x, i) => `
+    <div class="item"><div><div class="name">${esc(x.name)}</div>
+      <div class="meta">${esc(x.company)} · ${esc(x.otc)} ${x.ingredients_en ? "· " + esc(x.ingredients_en) : ""}</div></div>
+      <div style="display:flex;gap:6px;flex:0 0 auto">
+        <button class="btn sm ghost" data-add="${i}">약통에</button>
+        <button class="btn sm" data-same="${i}">같은 성분</button></div></div>`).join("") + `</div>`;
+  document.querySelectorAll("[data-same]").forEach(b => b.onclick = () => showSame(r[b.dataset.same]));
+  document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => {
+    const x = r[b.dataset.add];
+    if (!cab.some(c => c.seq === x.seq)) cab.push({type:"drug", seq:x.seq, name:x.name});
+    save(); b.textContent = "담김 ✓"; b.disabled = true;
+  });
+};
+
+async function showSame(x) {
+  $("#results").innerHTML = "";
+  $("#same").innerHTML = `<div class="card spinner">'${esc(x.name)}'와 같은 성분 제품을 모으는 중… (처음 조회는 10~20초)</div>`;
+  const r = await fetch(`/api/same?seq=${x.seq}&name=${encodeURIComponent(x.name)}`).then(r => r.json());
+  if (r.error) { $("#same").innerHTML = `<div class="card">오류: ${esc(r.error)}</div>`; return; }
+  const t = r.target, ing = t.ingredients.map(i => `${esc(i.name)} ${i.amount}${esc(i.unit)}`).join(" + ");
+  const flags = f => f.map(s => `<span class="chip">${esc(s)}</span>`).join("");
+  const alt = r.alternatives;
+  $("#same").innerHTML = `
+    <div class="card">
+      <div class="name" style="font-size:17px">${esc(x.name)}</div>
+      <div class="kv" style="margin-top:8px">
+        <b>성분</b><span>${ing} <span class="muted">(${esc(t.basis)})</span></span>
+        <b>제형</b><span>${esc(r.form)}</span>
+        ${t.dosage ? `<b>용법</b><span>${esc(t.dosage.text)}</span>` : ""}
+      </div>
+    </div>
+    <div class="card">
+      <div class="name">성분·함량·제형이 똑같은 제품 ${r.same.length}개</div>
+      <p class="meta" style="margin:2px 0 8px">같은 성분·같은 양이면 효과는 같다고 보는 게 원칙입니다. 가격 차이는 주로 브랜드 인지도·광고비, 포장 단위(10정/30정), 약국별 판매가에서 생깁니다.</p>
+      <div class="list">${r.same.map(s => `<div class="item"><div><div class="name">${esc(s.name)}</div>
+        <div class="meta">${esc(s.company)}</div>${flags(s.flags)}</div></div>`).join("") || `<p class="muted">찾지 못했습니다.</p>`}</div>
+    </div>
+    ${r.variants.length ? `<div class="card"><details><summary>같은 성분, 다른 제형·함량 ${r.variants.length}개</summary>
+      <p class="meta">서방정은 천천히 녹아 오래 가는 대신 1회 용량·복용 간격이 다릅니다. 함량이 다르면 1회 복용 개수가 달라집니다.</p>
+      <div class="list">${r.variants.map(s => `<div class="item"><div><div class="name">${esc(s.name)}</div>
+      <div class="meta">${esc(s.company)} ${s.strength_mg ? "· " + s.strength_mg + "mg" : ""}</div><span class="chip form">${esc(s.form)}</span>${flags(s.flags)}</div></div>`).join("")}</div></details></div>` : ""}
+    ${alt ? `<h2 style="margin-top:24px;font-size:17px">같은 증상에 쓰는 다른 계열</h2>
+      <p class="meta">어느 쪽이 맞는지는 체질·병력에 따라 다르니 약사와 상의하세요.</p>
+      <div class="alt">${[alt.self, ...alt.others].map((a, i) => `<div class="card"><div class="name">${i ? "" : "현재: "}${esc(a.title)}</div>
+        <p style="margin:6px 0">${esc(a.about)}</p><p class="meta" style="margin:0">⚠ ${esc(a.caution)}</p></div>`).join("")}</div>` : ""}
+    <div id="pair"><div class="spinner">함께 챙길·피할 영양제 확인 중…</div></div>
+    <p class="disc">식약처 허가정보 기반 참고 정보이며 진단·처방이 아닙니다. 복용 전 약사와 상담하세요.</p>`;
+  loadPair(x);
+}
+
+async function loadPair(x) {
+  const p = await fetch(`/api/pair?seq=${x.seq}&name=${encodeURIComponent(x.name)}`).then(r => r.json()).catch(() => null);
+  const el = $("#pair"); if (!el) return;
+  if (!p || p.error || (!p.rules.length && !p.nutrients.length)) {
+    el.innerHTML = `<h2 style="margin-top:24px;font-size:17px">영양제와 함께 먹을 때</h2><div class="card muted">이 약에 대해 정리된 영양제 궁합 정보가 아직 없습니다.</div>`; return;
+  }
+  const avoid = p.rules.flatMap(r => r.avoid);
+  const notes = p.rules.map(r => r.note).filter(Boolean);
+  const prod = ps => ps.length ? `<div class="list" style="margin-top:6px">${ps.map(s => `<div class="item"><div><div class="name">${esc(s.name)}</div>
+      <div class="meta">${esc(s.company)} · ${esc(Object.entries(s.nutrients).slice(0, 4).map(([k, v]) => k + " " + v.amount + v.unit).join(", "))}</div></div>
+      <button class="btn sm ghost" data-sadd='${esc(JSON.stringify({name: s.name, nutrients: s.nutrients}))}'>약통에</button></div>`).join("")}</div>` : "";
+  el.innerHTML = `<h2 style="margin-top:24px;font-size:17px">영양제와 함께 먹을 때</h2>
+    ${p.nutrients.length ? `<div class="card"><div class="name">${p.nutrients.some(n => n.kind === "deplete") ? "오래 먹으면 부족해지기 쉬운 영양소" : "함께 살펴볼 영양소"}</div>
+      ${p.nutrients.map(n => `<div style="margin-top:12px"><b>${esc(n.nutrient)}</b> <span class="chip">근거 ${esc(n.evidence)}</span>
+        <div class="meta">${esc(n.why)}</div>${prod(n.products)}</div>`).join("")}
+      ${p.limited ? `<p class="meta">※ 시범 키라 영양제 예시는 최대 5개만 표시됩니다.</p>` : ""}</div>` : ""}
+    ${avoid.length ? `<div class="card"><div class="name">함께 먹을 때 피하거나 간격을 둘 것</div>
+      ${avoid.map(a => `<div class="warn ${a.level}"><span class="lv">${a.level}</span><b>${esc(a.what)}</b><div>${esc(a.why)}</div></div>`).join("")}</div>` : ""}
+    ${notes.map(n => `<p class="meta">💡 ${esc(n)}</p>`).join("")}`;
+  bindSuppAdd(el);
+}
+
+function bindSuppAdd(root) {
+  root.querySelectorAll("[data-sadd]").forEach(b => b.onclick = () => {
+    const s = JSON.parse(b.dataset.sadd);
+    if (!cab.some(c => c.type === "supp" && c.name === s.name)) cab.push({type: "supp", name: s.name, nutrients: s.nutrients});
+    save(); b.textContent = "담김 ✓"; b.disabled = true;
+  });
+}
+
+$("#ssf").onsubmit = async e => {
+  e.preventDefault();
+  const q = $("#sq").value.trim(); if (q.length < 2) return;
+  $("#sres").innerHTML = `<div class="spinner">검색 중…</div>`;
+  const r = await fetch("/api/supp?q=" + encodeURIComponent(q)).then(r => r.json());
+  $("#sres").innerHTML = r.items.length ? `<div class="list" style="margin-top:8px">${r.items.map(s => `<div class="item"><div><div class="name">${esc(s.name)}</div>
+      <div class="meta">${esc(s.company)} · ${esc(s.intake)}</div>
+      <div class="meta">${esc(Object.entries(s.nutrients).map(([k, v]) => k + " " + v.amount + v.unit).join(", ") || "표시 성분 없음")}</div></div>
+      <button class="btn sm ghost" data-sadd='${esc(JSON.stringify({name: s.name, nutrients: s.nutrients}))}'>담기</button></div>`).join("")}</div>
+      ${r.limited ? `<p class="meta">※ 시범 키라 검색 결과가 최대 5개입니다.</p>` : ""}`
+    : `<p class="muted">결과가 없습니다.</p>`;
+  bindSuppAdd($("#sres"));
+  $("#sres").querySelectorAll("[data-sadd]").forEach(b => b.addEventListener("click", renderCab));
+};
+
+let PRICES = null;
+async function loadPrices(cat) {
+  if (!PRICES) PRICES = await fetch("/api/prices").then(r => r.json()).catch(() => ({categories: {}}));
+  const cats = Object.keys(PRICES.categories || {});
+  if (!cats.length) { $("#plist").innerHTML = `<div class="card muted">가격 데이터를 준비 중입니다.</div>`; return; }
+  cat = cat || cats[0];
+  $("#pcats").innerHTML = cats.map(c => `<button class="btn sm ${c === cat ? "" : "ghost"}" style="flex:0 0 auto" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+  $("#pcats").querySelectorAll("[data-cat]").forEach(b => b.onclick = () => loadPrices(b.dataset.cat));
+  const C = PRICES.categories[cat];
+  const won = v => v == null ? "" : Number(v).toLocaleString() + "원";
+  const price = p => p.price_krw == null ? `<span class="muted">가격 미확인</span>`
+    : typeof p.price_krw === "object" ? `${won(p.price_krw.min)}${p.price_krw.max && p.price_krw.max !== p.price_krw.min ? " ~ " + won(p.price_krw.max) : ""}${p.price_krw.avg ? `<div class="meta" style="text-align:right">평균 ${won(p.price_krw.avg)}</div>` : ""}` : won(p.price_krw);
+  const ingr = p => Array.isArray(p.ingredients) ? p.ingredients.map(i => typeof i === "string" ? i : `${i.name ?? ""} ${i.amount_per_unit ?? i.amount ?? ""}`).join(", ") : (p.ingredients ?? "");
+  $("#plist").innerHTML = `<div class="card"><p style="margin:0">${esc(C.about || "")}</p></div>` +
+    (C.products || []).map(p => `<div class="card">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><div class="name" style="font-size:16px">${esc(p.name)}</div><div class="name" style="white-space:nowrap">${price(p)}</div></div>
+      <div class="meta">${esc(p.company || "")}${p.pack ? " · " + esc(p.pack) : ""}${p.unit_price_note ? " · " + esc(p.unit_price_note) : ""}</div>
+      <div class="kv" style="margin-top:8px">
+        <b>성분</b><span>${esc(ingr(p))}</span>
+        ${p.dose ? `<b>복용</b><span>${esc(p.dose)}</span>` : ""}
+        ${p.size_note ? `<b>제형</b><span>${esc(p.size_note)}</span>` : ""}
+        ${p.notes ? `<b>차이</b><span>${esc(p.notes)}</span>` : ""}
+      </div>
+      ${p.price_source ? `<p class="meta" style="margin:8px 0 0">참고가 출처: <a href="${esc(p.price_source)}" target="_blank" rel="noopener">${esc((p.price_source.match(/\/\/([^/]+)/) || [])[1] || "링크")}</a> ${esc(p.price_date || "")}</p>` : ""}
+    </div>`).join("") +
+    `<p class="disc">일반의약품 가격은 약국이 정하므로 매장마다 다릅니다. 표시 가격은 날짜가 있는 공개 자료의 참고가입니다. 업데이트: ${esc(PRICES.updated || "")}</p>`;
+}
+
+$("#sadd").onclick = () => {
+  const name = $("#sname").value.trim() || "영양제", nut = $("#snut").value, amt = parseFloat($("#samt").value);
+  if (!(amt > 0)) { $("#samt").focus(); return; }
+  let s = cab.find(c => c.type === "supp" && c.name === name);
+  if (!s) { s = {type:"supp", name, nutrients:{}}; cab.push(s); }
+  s.nutrients[nut] = amt; save(); $("#samt").value = ""; renderCab();
+};
+
+function renderCab() {
+  save();
+  $("#cab").innerHTML = cab.length ? cab.map((c, i) => `<div class="item"><div>
+      <div class="name">${c.type === "drug" ? "💊" : "🌿"} ${esc(c.name)}</div>
+      <div class="meta">${c.type === "drug" ? "의약품" : esc(Object.entries(c.nutrients).slice(0, 6).map(([k, v]) => typeof v === "object" ? k + " " + v.amount + v.unit : k + " " + v).join(", "))}</div></div>
+      <button class="x" data-del="${i}" aria-label="삭제">×</button></div>`).join("")
+    : `<p class="muted" style="margin:0">비어 있어요. '약 찾기'에서 약을 담거나 위에서 영양제를 추가하세요.</p>`;
+  document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { cab.splice(+b.dataset.del, 1); renderCab(); });
+  runCheck();
+}
+
+async function runCheck() {
+  if (cab.length < 1) { $("#check").innerHTML = ""; return; }
+  $("#check").innerHTML = `<div class="spinner">성분 확인 중…</div>`;
+  const r = await fetch("/api/check", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({cabinet: cab})}).then(r => r.json());
+  if (r.error) { $("#check").innerHTML = `<div class="card">오류: ${esc(r.error)}</div>`; return; }
+  $("#check").innerHTML = (r.warnings.length
+      ? r.warnings.map(w => `<div class="warn ${w.level}"><span class="lv">${w.level}</span><b>${esc(w.kind)}</b><div>${esc(w.msg)}</div></div>`).join("")
+      : `<div class="ok">겹치는 성분이 발견되지 않았습니다.</div>`)
+    + `<p class="disc">${esc(r.disclaimer)} 영양제 상한은 한국인 영양소 섭취기준(성인) 기준입니다.</p>`;
+}
+save();
+</script>
+</body>
+</html>
