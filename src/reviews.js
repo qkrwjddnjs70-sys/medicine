@@ -39,9 +39,13 @@ const PROMPT = (name, posts) => `아래는 네이버 블로그·카페에서 '${
 - 글에 적힌 내용만 쓰고, 지어내지 마세요. 효능을 단정하지 말고 "~라는 후기가 많다"처럼 전하는 말투로 쓰세요.
 - 제품을 추천하거나 복용을 권하지 마세요. 의학적 판단도 하지 마세요.
 - '${name}'과 상관없는 글(동명 다른 상품, 단순 나열)은 무시하세요.
+- 사용자가 직접 겪은 경험(효과 체감, 맛·크기·삼키기, 가격, 졸림 등)만 담으세요.
+  약 설명서·허가사항 같은 일반 정보("임산부 주의", "의사와 상담", "일반의약품이라 처방 없이 구매")는 넣지 마세요.
+- side에는 약을 먹고 '새로 생긴' 불편(졸림, 속쓰림 등)만 넣으세요. 약을 먹은 이유인 증상(두통·몸살·기침 등)은 부작용이 아닙니다.
+- 짧게 쓰세요. 항목은 각 20자 이내의 명사형("다음날 멍함", "알약이 큼")으로. 글에 근거가 없으면 빈 배열로 두세요.
 
 아래 JSON 형식으로만 답하세요:
-{"overview":"전체 분위기 2~3문장","good":["자주 나온 좋은 점(최대 4개, 각 25자 이내)"],"bad":["자주 나온 아쉬운 점·불편(최대 4개)"],"side":["후기에 언급된 부작용·주의 경험(없으면 빈 배열)"],"tips":["복용 시점·방법 등 사람들이 공유한 팁(최대 3개)"],"relevant":관련있는 글 수}
+{"overview":"후기 전체 분위기 2문장, 100자 이내","good":["자주 나온 좋은 경험(최대 4개)"],"bad":["자주 나온 아쉬운 점·불편(최대 4개)"],"side":["후기에 나온 부작용 경험(최대 4개)"],"tips":["복용 시점·방법 등 사람들이 공유한 팁(최대 3개)"],"relevant":관련있는 글 수}
 
 글 목록:
 ${posts.map((p, i) => `${i + 1}. [${p.kind}${p.ad ? "·광고의심" : ""}] ${p.title} — ${p.text}`).join("\n")}`;
@@ -59,7 +63,11 @@ export async function summarize(env, name, posts) {
       const r = await env.AI.run(model, {
         messages: [{ role: "user", content: PROMPT(name, posts) }], max_tokens: 900, temperature: 0.2 });
       const out = parseJson(r.response ?? r);
-      if (out && out.overview) return { ...out, model };
+      if (out && out.overview) {
+        const list = (a, n) => (Array.isArray(a) ? a : []).map(String).filter(t => t && t.length <= 40 && !/[぀-ヿ一-鿿]/.test(t)).slice(0, n);
+        return { overview: String(out.overview).slice(0, 220), good: list(out.good, 4), bad: list(out.bad, 4),
+          side: list(out.side, 4), tips: list(out.tips, 3), relevant: out.relevant, model };
+      }
     } catch (e) { /* 다음 모델로 */ }
   }
   return null;
@@ -74,7 +82,7 @@ export async function handleReviews(request, env, ctx) {
     return json({ name, ready: false, searchUrl }, false);
 
   const cache = caches.default;
-  const cacheKey = new Request(`https://cache.local/__reviews/v1?q=${encodeURIComponent(name)}`);
+  const cacheKey = new Request(`https://cache.local/__reviews/v3?q=${encodeURIComponent(name)}`);
   const hit = await cache.match(cacheKey);
   if (hit) return hit;
 
