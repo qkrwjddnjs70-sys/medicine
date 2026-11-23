@@ -602,7 +602,9 @@ function toast(msg) {
 function cmpSummary(items, names, common) {
   const nm = b => `<b>${esc(brandStem(b.name))}</b>`;
   const uniq = b => [...new Set(b.ingr.map(i => i.short))];
-  const purposes = b => [...new Set(b.ingr.map(i => (i.role || "").replace(/\(.*?\)/g, "").trim()).filter(Boolean))];
+  const purposes = b => [...new Set(b.ingr.map(i => (i.role || "").replace(/\(.*?\)/g, "").trim()).filter(p => p && p !== "생약"))];
+  // 쓰임새 낱말('기침·가래' → 기침, 가래)이 하나라도 겹치면 같은 증상 쪽으로 본다
+  const words = b => new Set(purposes(b).flatMap(p => p.split(/[·,\s/]+/)).filter(w => w.length >= 2 && !/^(보조|완화|억제|촉진|보호|묽게)$/.test(w)));
   const herbal = b => { const r = b.ingr.filter(i => /생약/.test(i.role || "")).length; return r && r >= b.ingr.length / 2; };
   const kind = b => { const n = uniq(b).length; return n === 1 ? "한 가지 성분만 든 단일제" : `${n}가지 성분을 섞은 복합제${herbal(b) ? "(생약 위주)" : ""}`; };
   const lines = items.map(b => {
@@ -611,13 +613,13 @@ function cmpSummary(items, names, common) {
   });
   const out = [];
   if (items.length > 1) {
-    const pSets = items.map(b => new Set(purposes(b)));
-    const sharedP = [...pSets[0]].filter(p => pSets.every(s => s.has(p)));
+    const wSets = items.map(words);
+    const sharedP = [...wSets[0]].filter(w => wSets.every(s => s.has(w)));
     const amtStr = (b, n) => { const i = b.ingr.find(i => i.short === n); return `${i.amount}${i.unit}`; };
     if (!common.length) {
       out.push(sharedP.length
-        ? `${items.length === 2 ? "둘 다" : "모두"} <b>${esc(sharedP[0])}</b> 쪽 약이지만 <b>겹치는 성분이 없어요</b>. 같은 증상을 다른 방식으로 다루는 약이에요.`
-        : `<b>겹치는 성분이 없고</b> 쓰임새도 달라요. 서로 다른 증상에 쓰는 약이에요.`);
+        ? `${items.length === 2 ? "둘 다" : "모두"} <b>${sharedP.slice(0, 2).map(esc).join("·")}</b> 쪽 약이지만 <b>겹치는 성분이 없어요</b>. 같은 증상을 서로 다른 성분으로 다뤄요.`
+        : `<b>겹치는 성분이 없고</b> 성분 역할도 서로 달라 보여요.`);
     } else {
       const diffAmt = common.filter(n => new Set(items.map(b => amtStr(b, n))).size > 1);
       out.push(`공통 성분: <b>${common.map(esc).join(", ")}</b>` +
@@ -635,7 +637,7 @@ function cmpSummary(items, names, common) {
     });
     if (allF.length && allF.every(f => items.every(b => b.flags.includes(f)))) out.push(`모두 <b>${allF.map(esc).join(", ")}</b> 주의 표시가 있어요.`);
     const singles = items.filter(b => uniq(b).length === 1), combos = items.filter(b => uniq(b).length > 2);
-    if (singles.length && combos.length) out.push(`단일제는 한 가지 증상을 겨냥하고, 복합제는 여러 증상을 한 번에 다루는 대신 필요 없는 성분까지 먹게 될 수 있어요.`);
+    if (singles.length && combos.length) out.push(`단일제는 한 가지 증상을 겨냥하고, 복합제는 여러 증상을 한 번에 다뤄요. 대신 복합제에는 지금 증상과 상관없는 성분이 함께 들어 있을 수 있어요.`);
   }
   return `<div class="card csum"><div class="cst">🔎 한눈에 보기</div>
     <ul>${lines.map(l => `<li>${l}</li>`).join("")}</ul>
