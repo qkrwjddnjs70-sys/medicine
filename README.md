@@ -30,6 +30,7 @@ npx wrangler dev --port 8788     # .dev.vars 에 FOODSAFETY_API_KEY=... (git 제
 python build_db.py        # 의약품안전나라 수집(재개 가능) → web/data/drugs.json
 python export_rules.py    # engine.py·pairing.py 규칙 → web/data/rules.json
 python build_popularity.py  # 브랜드 인기순(네이버 후기 글 수) → web/data/popularity.json (월 1회)
+python build_prices.py      # 브랜드 참고가(발키리 약국 등록가 최저·최고·평균) → web/data/otc_prices.json (월 1회, 1초 간격). 잘못 잡히는 브랜드는 BLOCK에
 node build_pages.mjs        # 검색엔진용 정적 페이지 + sitemap.xml (데이터 바꾸면 항상 마지막에)
 ```
 - 정적 페이지: /drug/{품목코드} · /cat/{종류} · /ingr/{n} · /pair/{a}-{b} · /list/. 얇은 제품 페이지는 noindex.

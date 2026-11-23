@@ -543,15 +543,22 @@ $("#ssf").onsubmit = async e => {
 let PRICES = null;
 const pricesReady = fetch("data/otc_prices.json").then(r => r.json()).catch(() => ({ categories: {} }))
   .then(d => { PRICES = Object.values(d.categories || {}).flatMap(c => c.products || []).filter(p => p.price_krw); });
-const priceFor = name => (PRICES || []).find(p => brandStem(p.name) === brandStem(name)) || null;
+// 괄호·공백·'밀리그램' 뗀 이름이 참고가 제품명으로 시작해야 같은 제품(판시딜액5% ≠ 판시딜캡슐, 알마겔정 ≠ 알마겔현탁액)
+const pkey = n => n.replace(/\(.*?\)|\[.*?\]/g, "").replace(/\s+/g, "").replace(/(밀리그램|밀리그람|mg)/gi, "").replace(/캅셀/g, "캡슐");
+function priceFor(name) {
+  if (!PRICES) return null;
+  const k = pkey(name);
+  return PRICES.filter(p => k.startsWith(pkey(p.name))).sort((a, b) => pkey(b.name).length - pkey(a.name).length)[0] || null;
+}
 const won = v => Number(v).toLocaleString("ko-KR") + "원";
 function priceText(p) {
   if (!p) return "";
-  const k = p.price_krw, v = k.avg || k.min;
+  const k = p.price_krw;
+  const amount = k.avg ? `평균 ${won(k.avg)}` : k.max && k.max !== k.min ? `${won(k.min)}~${won(k.max)}` : won(k.min);
   const pack = (p.pack || "").replace(/\s*\(.*?\)/g, "");
-  const per = ((p.unit_price_note || "").match(/(1회분|1일)(\([^)]*\))?\s*약?\s*[\d,]+원/) || [])[0] || "";
-  const n = ((p.unit_price_note || "").match(/인증 ?(약국 )?(\d+)곳/) || [])[2];
-  return `${k.avg ? "평균 " : ""}${won(v)}${pack ? ` (${pack})` : ""}${per ? " · " + per.replace(/\s+/g, " ") : ""}${n ? ` · 인증 약국 ${n}곳` : ""}`;
+  const per = ((p.unit_price_note || "").match(/(1회분|1일|1(정|캡슐|포|병|매)당)(\([^)]*\))?\s*약?\s*[\d,]+원/) || [])[0] || "";
+  const n = p.pharmacies || ((p.unit_price_note || "").match(/인증 ?(약국 )?(\d+)곳/) || [])[2];
+  return `${amount}${pack ? ` (${pack})` : ""}${per ? " · " + per.replace(/\s+/g, " ") : ""}${n ? ` · 인증 약국 ${n}곳` : ""}`;
 }
 const priceLine = name => { const t = priceText(priceFor(name)); return t ? `<div class="pline">💰 참고가 ${esc(t)}</div>` : ""; };
 

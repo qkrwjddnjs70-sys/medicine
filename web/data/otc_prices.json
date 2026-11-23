@@ -1,261 +1,1362 @@
 {
-  "updated": "2026-11",
-  "price_disclaimer": "가격은 모두 '참고가'. 일반의약품은 약국 자율가격이라 약국마다 다름. 주 출처는 발키리(barkiri.com) 영수증 인증 약국 판매가(최저~최고·평균, 인증 약국 수 적음). 사이트 스스로 정확성 비보장 명시.",
-  "categories": {
-    "수면유도제": {
-      "about": "약국 수면유도제는 모두 1세대 항히스타민제로, 디펜히드라민(1회 50mg)과 독시라민(1회 25mg) 두 계열이 있으며 효과 강도는 비슷하다고 알려져 있다. 독시라민은 반감기가 더 길어 수면 유지 시간이 평균 6~8시간(디펜히드라민 4~6시간)으로 길고, 그만큼 다음날 아침 졸림·멍함이 남을 가능성도 커서 디펜히드라민은 취침 직전, 독시라민은 수면 30분 전 복용하도록 되어 있다(헬스조선 2024-07 기사·허가사항 기준 일반 정보). 두 계열 모두 항콜린 작용이 있어 녹내장·전립선비대(배뇨장애) 환자, 15세 미만, 수유부는 금기이고 65세 이상 고령자는 인지저하·섬망 위험 때문에 권장되지 않으며, 음주 병용·2~3주 이상 연용은 피해야 한다. 같은 성분이라도 크기·가격이 다른 이유는 제형(액상 연질캡슐 vs 필름코팅정), 한 알 함량(슬리펠은 25mg 정제를 2정 복용, 연질캡슐은 50mg 1캡슐), 첨가제(코팅제·유당·색소), 포장단위(10정 vs 20정), 브랜드·광고비와 약국별 마진 차이 때문이다. 1회분 참고가는 약 100~420원 수준으로, 제네릭 정제(아졸·아론)가 가장 싸고 브랜드 제품(슬리펠·쿨드림)이 비싼 편이다.",
-      "products": [
-        {
-          "name": "슬리펠정",
-          "company": "한미약품",
-          "category": "수면유도제",
-          "ingredients": [{"name": "디펜히드라민염산염", "amount_per_unit": "25mg/정"}],
-          "dose": "성인 1일 1회 취침 전 2정(50mg). 과도한 진정 시 1정(25mg)",
-          "pack": "20정 (10정 PTP×2)",
-          "price_krw": {"min": 3400, "max": 5000, "avg": 4180},
-          "price_source": "https://barkiri.com/products/p863",
-          "price_date": "2026-11",
-          "unit_price_note": "참고가. 평균 4,180원/20정 → 정당 약 209원, 1회분(2정) 약 418원(10회분). 인증 약국 5곳",
-          "size_note": "흰색 원형 필름코팅정(25mg). 첨가제에 유당 포함(유당불내증 관련 금기). 출처: 한미약품 제품설명서 PDF(2024-04 개정)",
-          "notes": "디펜히드라민 계열 대표 브랜드. 다른 제품과 달리 25mg 저함량 정제라 1회 2정 복용(진정 과다 시 1정으로 감량 가능). 1회분 단가가 이 카테고리에서 가장 비싼 편."
-        },
-        {
-          "name": "쿨드림연질캡슐",
-          "company": "GC녹십자 (위탁제조 알피바이오)",
-          "category": "수면유도제",
-          "ingredients": [{"name": "디펜히드라민염산염", "amount_per_unit": "50mg/캡슐"}],
-          "dose": "성인 1일 1회 취침 전 1캡슐(50mg). 과도한 진정 시 25mg",
-          "pack": "10캡슐",
-          "price_krw": {"min": 1500, "max": 3000, "avg": 2269},
-          "price_source": "https://barkiri.com/products/p982",
-          "price_date": "2026-11",
-          "unit_price_note": "참고가. 평균 2,269원/10캡슐 → 1회분 약 227원. 인증 약국 16곳(표본 가장 많음)",
-          "size_note": "연청록색 볼록한 타원형 연질캡슐, 내용물은 투명 액상(1캡슐 총 560mg). 첨가제: 젤라틴·소르비톨글리세린블렌드·PEG400·청색1호",
-          "notes": "디펜히드라민 50mg 1캡슐형. 액상 연질캡슐이라 정제보다 크지만 1캡슐로 1회량 충족. 제로민연질캡슐과 성상·첨가제가 동일(같은 위탁제조사 알피바이오 계열)."
-        },
-        {
-          "name": "제로민연질캡슐",
-          "company": "한솔신약 (위탁제조 알피바이오)",
-          "category": "수면유도제",
-          "ingredients": [{"name": "디펜히드라민염산염", "amount_per_unit": "50mg/캡슐"}],
-          "dose": "성인 1일 1회 취침 전 1캡슐(50mg). 과도한 진정 시 25mg",
-          "pack": "10캡슐",
-          "price_krw": {"min": 3000, "max": 3000},
-          "price_source": "https://barkiri.com/products/p551",
-          "price_date": "2025-10",
-          "unit_price_note": "참고가. 3,000원/10캡슐 → 1회분 약 300원. 공개 인증 1곳·1년 전 자료라 신뢰도 낮음",
-          "size_note": "연청록색 볼록한 타원형 연질캡슐(1캡슐 560mg), 첨가제 구성이 쿨드림과 동일",
-          "notes": "쿨드림과 성분·함량·제형·첨가제가 같은 동일처방 계열 제품. 가격 표본이 적어 비교 시 주의."
-        },
-        {
-          "name": "아론정",
-          "company": "알리코제약",
-          "category": "수면유도제",
-          "ingredients": [{"name": "독시라민숙신산염", "amount_per_unit": "25mg/정"}],
-          "dose": "성인 1일 1회 1정(25mg), 반드시 수면 30분 전 복용",
-          "pack": "10정 (PTP)",
-          "price_krw": {"min": 1200, "max": 2000, "avg": 1640},
-          "price_source": "https://barkiri.com/products/p411",
-          "price_date": "2026-11",
-          "unit_price_note": "참고가. 평균 1,640원/10정 → 1회분 약 164원. 인증 약국 5곳",
-          "size_note": "흰색 타원형 필름코팅정, 장축 10.2mm·단축 5.1mm·두께 3.3mm (health.kr 성상 정보)",
-          "notes": "독시라민 계열 대표 제품. 25mg 1정이 1회량이라 알약 수가 적음. 디펜히드라민보다 작용 시간이 길어 다음날 졸림 가능성 상대적으로 큼."
-        },
-        {
-          "name": "아졸정",
-          "company": "알파제약",
-          "category": "수면유도제",
-          "ingredients": [{"name": "독시라민숙신산염", "amount_per_unit": "25mg/정"}],
-          "dose": "성인 1일 1회 1정(25mg), 수면 30분 전 복용",
-          "pack": "10정",
-          "price_krw": {"min": 1000, "max": 1000},
-          "price_source": "https://barkiri.com/products/p340",
-          "price_date": "2026-08",
-          "unit_price_note": "참고가. 1,000원/10정 → 1회분 약 100원(조사 제품 중 최저). 공개 인증 1곳",
-          "size_note": "연한 청색 타원형 정제(health.kr). 코팅 여부·크기 mm 정보 없음",
-          "notes": "아론정과 같은 독시라민 25mg. 색소(청색) 정제로 외형만 다름. 가격 표본 1곳이라 대표성 낮음."
-        },
-        {
-          "name": "자멘쏙정",
-          "company": "일양약품",
-          "category": "수면유도제",
-          "ingredients": [{"name": "독시라민숙신산염", "amount_per_unit": "25mg/정"}],
-          "dose": "성인 1일 1회 1정(25mg), 수면 30분 전 복용",
-          "pack": "20정 (10정 PTP×2)",
-          "price_krw": {"min": 2500, "max": 5000, "avg": 3750},
-          "price_source": "https://barkiri.com/products/p2061",
-          "price_date": "2026-11",
-          "unit_price_note": "참고가. 평균 3,750원/20정 → 1회분 약 188원. 인증 약국 2곳",
-          "size_note": "연청색 타원형 정제. 첨가제: 미결정셀룰로오스·유당수화물·청색1호 등 (health.kr, 허가 2021-10)",
-          "notes": "2021년 허가된 비교적 신규 독시라민 제품. 20정 포장이라 상자 가격은 높지만 1회분은 아론정과 비슷."
-        },
-        {
-          "name": "자미솔정",
-          "company": "초당약품공업",
-          "category": "수면유도제",
-          "ingredients": [{"name": "독시라민숙신산염", "amount_per_unit": "25mg/정"}],
-          "dose": "성인 1일 1회 1정(25mg), 수면 30분 전 복용",
-          "pack": "10정 (PTP)",
-          "price_krw": null,
-          "price_source": null,
-          "price_date": null,
-          "unit_price_note": null,
-          "size_note": "흰색~거의 흰색 원형 필름코팅정. 첨가제에 유당수화물 포함 (health.kr, 허가 2025-10)",
-          "notes": "요청서의 '자미슬'은 확인되지 않아 이름이 가장 가까운 자미솔정(2025-10 신규 허가)으로 대체. 약국 판매가 출처 미확인."
-        }
-      ]
+ "updated": "2026-11",
+ "price_disclaimer": "가격은 모두 '참고가'. 일반의약품은 약국 자율가격이라 약국마다 다름. 주 출처는 발키리(barkiri.com) 영수증 인증 약국 판매가(최저~최고·평균, 인증 약국 수 적음). 사이트 스스로 정확성 비보장 명시.",
+ "categories": {
+  "수면유도제": {
+   "about": "약국 수면유도제는 모두 1세대 항히스타민제로, 디펜히드라민(1회 50mg)과 독시라민(1회 25mg) 두 계열이 있으며 효과 강도는 비슷하다고 알려져 있다. 독시라민은 반감기가 더 길어 수면 유지 시간이 평균 6~8시간(디펜히드라민 4~6시간)으로 길고, 그만큼 다음날 아침 졸림·멍함이 남을 가능성도 커서 디펜히드라민은 취침 직전, 독시라민은 수면 30분 전 복용하도록 되어 있다(헬스조선 2024-07 기사·허가사항 기준 일반 정보). 두 계열 모두 항콜린 작용이 있어 녹내장·전립선비대(배뇨장애) 환자, 15세 미만, 수유부는 금기이고 65세 이상 고령자는 인지저하·섬망 위험 때문에 권장되지 않으며, 음주 병용·2~3주 이상 연용은 피해야 한다. 같은 성분이라도 크기·가격이 다른 이유는 제형(액상 연질캡슐 vs 필름코팅정), 한 알 함량(슬리펠은 25mg 정제를 2정 복용, 연질캡슐은 50mg 1캡슐), 첨가제(코팅제·유당·색소), 포장단위(10정 vs 20정), 브랜드·광고비와 약국별 마진 차이 때문이다. 1회분 참고가는 약 100~420원 수준으로, 제네릭 정제(아졸·아론)가 가장 싸고 브랜드 제품(슬리펠·쿨드림)이 비싼 편이다.",
+   "products": [
+    {
+     "name": "슬리펠정",
+     "company": "한미약품",
+     "category": "수면유도제",
+     "ingredients": [
+      {
+       "name": "디펜히드라민염산염",
+       "amount_per_unit": "25mg/정"
+      }
+     ],
+     "dose": "성인 1일 1회 취침 전 2정(50mg). 과도한 진정 시 1정(25mg)",
+     "pack": "20정 (10정 PTP×2)",
+     "price_krw": {
+      "min": 3400,
+      "max": 5000,
+      "avg": 4180
+     },
+     "price_source": "https://barkiri.com/products/p863",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가. 평균 4,180원/20정 → 정당 약 209원, 1회분(2정) 약 418원(10회분). 인증 약국 5곳",
+     "size_note": "흰색 원형 필름코팅정(25mg). 첨가제에 유당 포함(유당불내증 관련 금기). 출처: 한미약품 제품설명서 PDF(2024-04 개정)",
+     "notes": "디펜히드라민 계열 대표 브랜드. 다른 제품과 달리 25mg 저함량 정제라 1회 2정 복용(진정 과다 시 1정으로 감량 가능). 1회분 단가가 이 카테고리에서 가장 비싼 편."
     },
-    "모발영양": {
-      "about": "판시딜 계열 경구 모발영양제는 독일 멀츠(Merz)의 판토가(Pantogar, 1976년 출시·국내 2002년 허가) 처방을 따른 복합제로, 조사한 7개 제품 모두 1캡슐에 약용효모 100mg·L-시스틴 20mg·케라틴 20mg·판토텐산칼슘 60mg·티아민질산염 60mg·p-아미노벤조산 20mg의 6성분 동일 함량이다(약학정보원·의약품안전나라 확인). 성인 1회 1캡슐 1일 3회 식후 복용이 공통이며, 효능은 손상된 모발·손톱 발육부진·탈모의 '보조치료'로 남성형(안드로겐성) 탈모에는 쓰지 않고 3~4개월 복용해도 개선 없으면 중단·상담하도록 되어 있다. 성분이 같으니 차이는 첨가제(미결정셀룰로오스·크로스포비돈·전분글리콜산나트륨 등)와 캡슐 색상 정도로, 모두 경질캡슐(1캡슐 약 394mg)이라 크기 차이는 거의 없다. 가격은 브랜드와 포장단위에 따라 크게 달라 캡슐당 약 170원(마이녹실에스·케라시딜 대용량)부터 약 670원(판토가 90캡슐)까지 4배 가까이 벌어지며, 같은 판시딜도 180캡슐보다 360캡슐이 캡슐당 약 25% 싸다. 미녹시딜이 든 바르는 '판시딜액'·'마이녹실액'은 다른 약(외용 탈모치료제)이므로 이 비교에서 제외했다.",
-      "products": [
-        {
-          "name": "판시딜캡슐",
-          "company": "동국제약",
-          "category": "모발영양",
-          "ingredients": [
-            {"name": "약용효모", "amount_per_unit": "100mg/캡슐"},
-            {"name": "L-시스틴", "amount_per_unit": "20mg/캡슐"},
-            {"name": "케라틴", "amount_per_unit": "20mg/캡슐"},
-            {"name": "판토텐산칼슘", "amount_per_unit": "60mg/캡슐"},
-            {"name": "티아민질산염", "amount_per_unit": "60mg/캡슐"},
-            {"name": "p-아미노벤조산", "amount_per_unit": "20mg/캡슐"}
-          ],
-          "dose": "성인 1회 1캡슐, 1일 3회 식후 (12세 이상 소아 1일 1~2회)",
-          "pack": "270캡슐 (허가 포장 120/180/270/360캡슐)",
-          "price_krw": {"min": 80000, "max": 110000, "avg": 88455},
-          "price_source": "https://barkiri.com/products/p735",
-          "price_date": "2026-11",
-          "unit_price_note": "참고가(270캡슐, 인증 11곳): 평균 기준 캡슐당 약 328원, 1일(3캡슐) 약 983원. 180캡슐 65,000~85,000원(평균 73,750원 → 캡슐당 약 410원, https://barkiri.com/products/p676), 360캡슐 100,000~120,000원(평균 108,333원 → 캡슐당 약 301원, 1일 약 903원, https://barkiri.com/products/p1367). 모두 2026-11 기준",
-          "size_note": "경질캡슐(상부 녹색·하부 미황색, 연회색 가루). 첨가제: 미결정셀룰로오스·스테아르산마그네슘·콜로이드성이산화규소",
-          "notes": "국내 판매 1위급 대표 브랜드(오리지널은 멀츠 판토가). 성분·함량은 경쟁 제품과 완전히 동일한데 캡슐당 가격은 마이녹실에스·케라시딜의 약 1.7~2배."
-        },
-        {
-          "name": "판토가캡슐",
-          "company": "멀츠(독일) 원개발 / 수입사 메디팁 (2021년 씨앤씨헬스케어 독점판매 계약 보도)",
-          "category": "모발영양",
-          "ingredients": [
-            {"name": "약용효모", "amount_per_unit": "100mg/캡슐"},
-            {"name": "L-시스틴", "amount_per_unit": "20mg/캡슐"},
-            {"name": "케라틴", "amount_per_unit": "20mg/캡슐"},
-            {"name": "판토텐산칼슘", "amount_per_unit": "60mg/캡슐"},
-            {"name": "티아민질산염", "amount_per_unit": "60mg/캡슐"},
-            {"name": "p-아미노벤조산", "amount_per_unit": "20mg/캡슐"}
-          ],
-          "dose": "성인 1회 1캡슐, 1일 3회 식후",
-          "pack": "90캡슐 (15캡슐 PTP×6)",
-          "price_krw": {"min": 60000, "max": 60000},
-          "price_source": "https://barkiri.com/products/p2028",
-          "price_date": "2026-02",
-          "unit_price_note": "참고가. 60,000원/90캡슐 → 캡슐당 약 667원, 1일 약 2,000원(조사 제품 중 최고). 공개 인증 1곳",
-          "size_note": "경질캡슐(상부 진녹색·하부 미황색). 첨가제에 산화철·이산화티탄·청색2호 등 착색제 포함",
-          "notes": "이 처방의 오리지널(멀츠, 1976년 출시). 2020년 제조소 변경으로 수입 중단됐다가 2021년 재출시 계약 보도(데일리팜 2021-06). 성분은 판시딜과 동일, 90캡슐 소포장이라 단가가 가장 높음."
-        },
-        {
-          "name": "마이녹실에스캡슐",
-          "company": "현대약품",
-          "category": "모발영양",
-          "ingredients": [
-            {"name": "약용효모", "amount_per_unit": "100mg/캡슐"},
-            {"name": "L-시스틴", "amount_per_unit": "20mg/캡슐"},
-            {"name": "케라틴", "amount_per_unit": "20mg/캡슐"},
-            {"name": "판토텐산칼슘", "amount_per_unit": "60mg/캡슐"},
-            {"name": "티아민질산염", "amount_per_unit": "60mg/캡슐"},
-            {"name": "p-아미노벤조산", "amount_per_unit": "20mg/캡슐"}
-          ],
-          "dose": "성인 1회 1캡슐, 1일 3회 식후",
-          "pack": "180캡슐 (허가 포장 90/120/180/360캡슐, 500캡슐 병)",
-          "price_krw": {"min": 30000, "max": 34000, "avg": 31333},
-          "price_source": "https://barkiri.com/products/p2019",
-          "price_date": "2026-11",
-          "unit_price_note": "참고가(180캡슐, 인증 3곳): 캡슐당 약 174원, 1일 약 522원. 360캡슐은 60,000~100,000원(평균 69,286원 → 캡슐당 약 192원, 인증 7곳, https://barkiri.com/products/p1487)",
-          "size_note": "경질캡슐(상부 적갈색·하부 미황색). 첨가제: 미결정셀룰로오스·탤크·포비돈 등",
-          "notes": "요청서의 '마이녹실캡슐'에 해당(정식명 마이녹실에스캡슐). 판시딜과 동일 6성분·동일 함량이면서 캡슐당 가격은 약 절반 수준 — 가성비 최상위권."
-        },
-        {
-          "name": "케라민캡슐",
-          "company": "동성제약 (위탁제조 맥널티제약)",
-          "category": "모발영양",
-          "ingredients": [
-            {"name": "약용효모", "amount_per_unit": "100mg/캡슐"},
-            {"name": "L-시스틴", "amount_per_unit": "20mg/캡슐"},
-            {"name": "케라틴", "amount_per_unit": "20mg/캡슐"},
-            {"name": "판토텐산칼슘", "amount_per_unit": "60mg/캡슐"},
-            {"name": "티아민질산염", "amount_per_unit": "60mg/캡슐"},
-            {"name": "p-아미노벤조산", "amount_per_unit": "20mg/캡슐"}
-          ],
-          "dose": "성인 1회 1캡슐, 1일 3회 식후",
-          "pack": "90캡슐 (10캡슐 PTP×9)",
-          "price_krw": {"min": 52000, "max": 70000, "avg": 59250},
-          "price_source": "https://barkiri.com/products/p530",
-          "price_date": "2026-11",
-          "unit_price_note": "참고가. 평균 59,250원/90캡슐 → 캡슐당 약 658원, 1일 약 1,975원. 인증 약국 4곳",
-          "size_note": "경질캡슐(상·하부 모두 미황색, 1캡슐 394mg). 첨가제: 경질무수규산·스테아르산마그네슘·전분글리콜산나트륨",
-          "notes": "동일 6성분·동일 함량. 90캡슐 소포장만 있어 캡슐당 가격이 판토가와 함께 최고 수준."
-        },
-        {
-          "name": "케라시딜캡슐",
-          "company": "마더스제약 (약국 판매명 '대웅 케라시딜'로도 표기)",
-          "category": "모발영양",
-          "ingredients": [
-            {"name": "약용효모", "amount_per_unit": "100mg/캡슐"},
-            {"name": "L-시스틴", "amount_per_unit": "20mg/캡슐"},
-            {"name": "케라틴", "amount_per_unit": "20mg/캡슐"},
-            {"name": "판토텐산칼슘", "amount_per_unit": "60mg/캡슐"},
-            {"name": "티아민질산염", "amount_per_unit": "60mg/캡슐"},
-            {"name": "p-아미노벤조산", "amount_per_unit": "20mg/캡슐"}
-          ],
-          "dose": "성인 1회 1캡슐, 1일 3회 식후",
-          "pack": "360캡슐 (허가 포장 90~360캡슐, 500캡슐 병)",
-          "price_krw": {"min": 54900, "max": 71000, "avg": 62880},
-          "price_source": "https://barkiri.com/products/p817",
-          "price_date": "2026-11",
-          "unit_price_note": "참고가(360캡슐, 인증 10곳): 캡슐당 약 175원, 1일 약 524원. 150캡슐 30,000원(캡슐당 200원), 300캡슐 60,000~70,000원 표기도 있음(barkiri 검색 목록)",
-          "size_note": "경질캡슐(상부 녹색·하부 미황색, 판시딜과 같은 색 조합). 첨가제: 크로스포비돈·콜로이드성이산화규소 등",
-          "notes": "동일 6성분·동일 함량. 대용량 기준 마이녹실에스와 함께 가장 저렴한 축. 마더스제약은 마이시딜 위탁제조사이기도 함."
-        },
-        {
-          "name": "케라티모캡슐",
-          "company": "정우신약 허가 / 제일헬스사이언스 판매(2023-10 출시 보도)",
-          "category": "모발영양",
-          "ingredients": [
-            {"name": "약용효모", "amount_per_unit": "100mg/캡슐"},
-            {"name": "L-시스틴", "amount_per_unit": "20mg/캡슐"},
-            {"name": "케라틴", "amount_per_unit": "20mg/캡슐"},
-            {"name": "판토텐산칼슘", "amount_per_unit": "60mg/캡슐"},
-            {"name": "티아민질산염", "amount_per_unit": "60mg/캡슐"},
-            {"name": "p-아미노벤조산", "amount_per_unit": "20mg/캡슐"}
-          ],
-          "dose": "성인 1회 1캡슐, 1일 3회 식후",
-          "pack": "180캡슐 (허가 포장 PTP 90/180/360, 병 270/360/500캡슐)",
-          "price_krw": {"min": 33000, "max": 35000, "avg": 34000},
-          "price_source": "https://barkiri.com/products/p1244",
-          "price_date": "2026-11",
-          "unit_price_note": "참고가(180캡슐, 인증 2곳): 캡슐당 약 189원, 1일 약 567원. 360캡슐은 65,000~100,000원 표기(barkiri 검색 목록)",
-          "size_note": "경질캡슐(상부 녹색·하부 미황색)",
-          "notes": "동일 6성분·동일 함량의 후발 제품. 180캡슐 기준 판시딜 대비 캡슐당 절반 이하."
-        },
-        {
-          "name": "마이시딜캡슐",
-          "company": "원광제약 (위탁제조 마더스제약)",
-          "category": "모발영양",
-          "ingredients": [
-            {"name": "약용효모", "amount_per_unit": "100mg/캡슐"},
-            {"name": "L-시스틴", "amount_per_unit": "20mg/캡슐"},
-            {"name": "케라틴", "amount_per_unit": "20mg/캡슐"},
-            {"name": "판토텐산칼슘", "amount_per_unit": "60mg/캡슐"},
-            {"name": "티아민질산염", "amount_per_unit": "60mg/캡슐"},
-            {"name": "p-아미노벤조산", "amount_per_unit": "20mg/캡슐"}
-          ],
-          "dose": "성인 1회 1캡슐, 1일 3회 식후",
-          "pack": "90캡슐 (10캡슐 PTP×9)",
-          "price_krw": {"min": 45000, "max": 45000},
-          "price_source": "https://barkiri.com/products/p2664",
-          "price_date": "2026-09",
-          "unit_price_note": "참고가. 45,000원/90캡슐 → 캡슐당 500원, 1일 1,500원. 공개 인증 1곳",
-          "size_note": "경질캡슐(상부 녹색·하부 미황색, 1캡슐 394mg). 의약품안전나라 품목기준코드 202001196, 허가 2020-02",
-          "notes": "케라시딜과 같은 마더스제약 위탁제조·같은 첨가제 계열. 90캡슐 소포장이라 단가는 대용량 제품보다 높음."
-        }
-      ]
+    {
+     "name": "쿨드림연질캡슐",
+     "company": "GC녹십자 (위탁제조 알피바이오)",
+     "category": "수면유도제",
+     "ingredients": [
+      {
+       "name": "디펜히드라민염산염",
+       "amount_per_unit": "50mg/캡슐"
+      }
+     ],
+     "dose": "성인 1일 1회 취침 전 1캡슐(50mg). 과도한 진정 시 25mg",
+     "pack": "10캡슐",
+     "price_krw": {
+      "min": 1500,
+      "max": 3000,
+      "avg": 2269
+     },
+     "price_source": "https://barkiri.com/products/p982",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가. 평균 2,269원/10캡슐 → 1회분 약 227원. 인증 약국 16곳(표본 가장 많음)",
+     "size_note": "연청록색 볼록한 타원형 연질캡슐, 내용물은 투명 액상(1캡슐 총 560mg). 첨가제: 젤라틴·소르비톨글리세린블렌드·PEG400·청색1호",
+     "notes": "디펜히드라민 50mg 1캡슐형. 액상 연질캡슐이라 정제보다 크지만 1캡슐로 1회량 충족. 제로민연질캡슐과 성상·첨가제가 동일(같은 위탁제조사 알피바이오 계열)."
+    },
+    {
+     "name": "제로민연질캡슐",
+     "company": "한솔신약 (위탁제조 알피바이오)",
+     "category": "수면유도제",
+     "ingredients": [
+      {
+       "name": "디펜히드라민염산염",
+       "amount_per_unit": "50mg/캡슐"
+      }
+     ],
+     "dose": "성인 1일 1회 취침 전 1캡슐(50mg). 과도한 진정 시 25mg",
+     "pack": "10캡슐",
+     "price_krw": {
+      "min": 3000,
+      "max": 3000
+     },
+     "price_source": "https://barkiri.com/products/p551",
+     "price_date": "2025-10",
+     "unit_price_note": "참고가. 3,000원/10캡슐 → 1회분 약 300원. 공개 인증 1곳·1년 전 자료라 신뢰도 낮음",
+     "size_note": "연청록색 볼록한 타원형 연질캡슐(1캡슐 560mg), 첨가제 구성이 쿨드림과 동일",
+     "notes": "쿨드림과 성분·함량·제형·첨가제가 같은 동일처방 계열 제품. 가격 표본이 적어 비교 시 주의."
+    },
+    {
+     "name": "아론정",
+     "company": "알리코제약",
+     "category": "수면유도제",
+     "ingredients": [
+      {
+       "name": "독시라민숙신산염",
+       "amount_per_unit": "25mg/정"
+      }
+     ],
+     "dose": "성인 1일 1회 1정(25mg), 반드시 수면 30분 전 복용",
+     "pack": "10정 (PTP)",
+     "price_krw": {
+      "min": 1200,
+      "max": 2000,
+      "avg": 1640
+     },
+     "price_source": "https://barkiri.com/products/p411",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가. 평균 1,640원/10정 → 1회분 약 164원. 인증 약국 5곳",
+     "size_note": "흰색 타원형 필름코팅정, 장축 10.2mm·단축 5.1mm·두께 3.3mm (health.kr 성상 정보)",
+     "notes": "독시라민 계열 대표 제품. 25mg 1정이 1회량이라 알약 수가 적음. 디펜히드라민보다 작용 시간이 길어 다음날 졸림 가능성 상대적으로 큼."
+    },
+    {
+     "name": "아졸정",
+     "company": "알파제약",
+     "category": "수면유도제",
+     "ingredients": [
+      {
+       "name": "독시라민숙신산염",
+       "amount_per_unit": "25mg/정"
+      }
+     ],
+     "dose": "성인 1일 1회 1정(25mg), 수면 30분 전 복용",
+     "pack": "10정",
+     "price_krw": {
+      "min": 1000,
+      "max": 1000
+     },
+     "price_source": "https://barkiri.com/products/p340",
+     "price_date": "2026-08",
+     "unit_price_note": "참고가. 1,000원/10정 → 1회분 약 100원(조사 제품 중 최저). 공개 인증 1곳",
+     "size_note": "연한 청색 타원형 정제(health.kr). 코팅 여부·크기 mm 정보 없음",
+     "notes": "아론정과 같은 독시라민 25mg. 색소(청색) 정제로 외형만 다름. 가격 표본 1곳이라 대표성 낮음."
+    },
+    {
+     "name": "자멘쏙정",
+     "company": "일양약품",
+     "category": "수면유도제",
+     "ingredients": [
+      {
+       "name": "독시라민숙신산염",
+       "amount_per_unit": "25mg/정"
+      }
+     ],
+     "dose": "성인 1일 1회 1정(25mg), 수면 30분 전 복용",
+     "pack": "20정 (10정 PTP×2)",
+     "price_krw": {
+      "min": 2500,
+      "max": 5000,
+      "avg": 3750
+     },
+     "price_source": "https://barkiri.com/products/p2061",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가. 평균 3,750원/20정 → 1회분 약 188원. 인증 약국 2곳",
+     "size_note": "연청색 타원형 정제. 첨가제: 미결정셀룰로오스·유당수화물·청색1호 등 (health.kr, 허가 2021-10)",
+     "notes": "2021년 허가된 비교적 신규 독시라민 제품. 20정 포장이라 상자 가격은 높지만 1회분은 아론정과 비슷."
+    },
+    {
+     "name": "자미솔정",
+     "company": "초당약품공업",
+     "category": "수면유도제",
+     "ingredients": [
+      {
+       "name": "독시라민숙신산염",
+       "amount_per_unit": "25mg/정"
+      }
+     ],
+     "dose": "성인 1일 1회 1정(25mg), 수면 30분 전 복용",
+     "pack": "10정 (PTP)",
+     "price_krw": null,
+     "price_source": null,
+     "price_date": null,
+     "unit_price_note": null,
+     "size_note": "흰색~거의 흰색 원형 필름코팅정. 첨가제에 유당수화물 포함 (health.kr, 허가 2025-10)",
+     "notes": "요청서의 '자미슬'은 확인되지 않아 이름이 가장 가까운 자미솔정(2025-10 신규 허가)으로 대체. 약국 판매가 출처 미확인."
+    },
+    {
+     "name": "레돌민정",
+     "barkiri_name": "레돌민정 20정",
+     "category": "수면유도제",
+     "pack": "20정",
+     "price_krw": {
+      "min": 9000,
+      "max": 15000,
+      "avg": 11129
+     },
+     "pharmacies": 7,
+     "price_source": "https://barkiri.com/products/p1378",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 9,000~15,000원/20정 → 1정당 약 556원. 약국 7곳 등록가",
+     "auto": true
     }
+   ]
+  },
+  "모발영양": {
+   "about": "판시딜 계열 경구 모발영양제는 독일 멀츠(Merz)의 판토가(Pantogar, 1976년 출시·국내 2002년 허가) 처방을 따른 복합제로, 조사한 7개 제품 모두 1캡슐에 약용효모 100mg·L-시스틴 20mg·케라틴 20mg·판토텐산칼슘 60mg·티아민질산염 60mg·p-아미노벤조산 20mg의 6성분 동일 함량이다(약학정보원·의약품안전나라 확인). 성인 1회 1캡슐 1일 3회 식후 복용이 공통이며, 효능은 손상된 모발·손톱 발육부진·탈모의 '보조치료'로 남성형(안드로겐성) 탈모에는 쓰지 않고 3~4개월 복용해도 개선 없으면 중단·상담하도록 되어 있다. 성분이 같으니 차이는 첨가제(미결정셀룰로오스·크로스포비돈·전분글리콜산나트륨 등)와 캡슐 색상 정도로, 모두 경질캡슐(1캡슐 약 394mg)이라 크기 차이는 거의 없다. 가격은 브랜드와 포장단위에 따라 크게 달라 캡슐당 약 170원(마이녹실에스·케라시딜 대용량)부터 약 670원(판토가 90캡슐)까지 4배 가까이 벌어지며, 같은 판시딜도 180캡슐보다 360캡슐이 캡슐당 약 25% 싸다. 미녹시딜이 든 바르는 '판시딜액'·'마이녹실액'은 다른 약(외용 탈모치료제)이므로 이 비교에서 제외했다.",
+   "products": [
+    {
+     "name": "판시딜캡슐",
+     "company": "동국제약",
+     "category": "모발영양",
+     "ingredients": [
+      {
+       "name": "약용효모",
+       "amount_per_unit": "100mg/캡슐"
+      },
+      {
+       "name": "L-시스틴",
+       "amount_per_unit": "20mg/캡슐"
+      },
+      {
+       "name": "케라틴",
+       "amount_per_unit": "20mg/캡슐"
+      },
+      {
+       "name": "판토텐산칼슘",
+       "amount_per_unit": "60mg/캡슐"
+      },
+      {
+       "name": "티아민질산염",
+       "amount_per_unit": "60mg/캡슐"
+      },
+      {
+       "name": "p-아미노벤조산",
+       "amount_per_unit": "20mg/캡슐"
+      }
+     ],
+     "dose": "성인 1회 1캡슐, 1일 3회 식후 (12세 이상 소아 1일 1~2회)",
+     "pack": "270캡슐 (허가 포장 120/180/270/360캡슐)",
+     "price_krw": {
+      "min": 80000,
+      "max": 110000,
+      "avg": 88455
+     },
+     "price_source": "https://barkiri.com/products/p735",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가(270캡슐, 인증 11곳): 평균 기준 캡슐당 약 328원, 1일(3캡슐) 약 983원. 180캡슐 65,000~85,000원(평균 73,750원 → 캡슐당 약 410원, https://barkiri.com/products/p676), 360캡슐 100,000~120,000원(평균 108,333원 → 캡슐당 약 301원, 1일 약 903원, https://barkiri.com/products/p1367). 모두 2026-11 기준",
+     "size_note": "경질캡슐(상부 녹색·하부 미황색, 연회색 가루). 첨가제: 미결정셀룰로오스·스테아르산마그네슘·콜로이드성이산화규소",
+     "notes": "국내 판매 1위급 대표 브랜드(오리지널은 멀츠 판토가). 성분·함량은 경쟁 제품과 완전히 동일한데 캡슐당 가격은 마이녹실에스·케라시딜의 약 1.7~2배."
+    },
+    {
+     "name": "판토가캡슐",
+     "company": "멀츠(독일) 원개발 / 수입사 메디팁 (2021년 씨앤씨헬스케어 독점판매 계약 보도)",
+     "category": "모발영양",
+     "ingredients": [
+      {
+       "name": "약용효모",
+       "amount_per_unit": "100mg/캡슐"
+      },
+      {
+       "name": "L-시스틴",
+       "amount_per_unit": "20mg/캡슐"
+      },
+      {
+       "name": "케라틴",
+       "amount_per_unit": "20mg/캡슐"
+      },
+      {
+       "name": "판토텐산칼슘",
+       "amount_per_unit": "60mg/캡슐"
+      },
+      {
+       "name": "티아민질산염",
+       "amount_per_unit": "60mg/캡슐"
+      },
+      {
+       "name": "p-아미노벤조산",
+       "amount_per_unit": "20mg/캡슐"
+      }
+     ],
+     "dose": "성인 1회 1캡슐, 1일 3회 식후",
+     "pack": "90캡슐 (15캡슐 PTP×6)",
+     "price_krw": {
+      "min": 60000,
+      "max": 60000
+     },
+     "price_source": "https://barkiri.com/products/p2028",
+     "price_date": "2026-02",
+     "unit_price_note": "참고가. 60,000원/90캡슐 → 캡슐당 약 667원, 1일 약 2,000원(조사 제품 중 최고). 공개 인증 1곳",
+     "size_note": "경질캡슐(상부 진녹색·하부 미황색). 첨가제에 산화철·이산화티탄·청색2호 등 착색제 포함",
+     "notes": "이 처방의 오리지널(멀츠, 1976년 출시). 2020년 제조소 변경으로 수입 중단됐다가 2021년 재출시 계약 보도(데일리팜 2021-06). 성분은 판시딜과 동일, 90캡슐 소포장이라 단가가 가장 높음."
+    },
+    {
+     "name": "마이녹실에스캡슐",
+     "company": "현대약품",
+     "category": "모발영양",
+     "ingredients": [
+      {
+       "name": "약용효모",
+       "amount_per_unit": "100mg/캡슐"
+      },
+      {
+       "name": "L-시스틴",
+       "amount_per_unit": "20mg/캡슐"
+      },
+      {
+       "name": "케라틴",
+       "amount_per_unit": "20mg/캡슐"
+      },
+      {
+       "name": "판토텐산칼슘",
+       "amount_per_unit": "60mg/캡슐"
+      },
+      {
+       "name": "티아민질산염",
+       "amount_per_unit": "60mg/캡슐"
+      },
+      {
+       "name": "p-아미노벤조산",
+       "amount_per_unit": "20mg/캡슐"
+      }
+     ],
+     "dose": "성인 1회 1캡슐, 1일 3회 식후",
+     "pack": "180캡슐 (허가 포장 90/120/180/360캡슐, 500캡슐 병)",
+     "price_krw": {
+      "min": 30000,
+      "max": 34000,
+      "avg": 31333
+     },
+     "price_source": "https://barkiri.com/products/p2019",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가(180캡슐, 인증 3곳): 캡슐당 약 174원, 1일 약 522원. 360캡슐은 60,000~100,000원(평균 69,286원 → 캡슐당 약 192원, 인증 7곳, https://barkiri.com/products/p1487)",
+     "size_note": "경질캡슐(상부 적갈색·하부 미황색). 첨가제: 미결정셀룰로오스·탤크·포비돈 등",
+     "notes": "요청서의 '마이녹실캡슐'에 해당(정식명 마이녹실에스캡슐). 판시딜과 동일 6성분·동일 함량이면서 캡슐당 가격은 약 절반 수준 — 가성비 최상위권."
+    },
+    {
+     "name": "케라민캡슐",
+     "company": "동성제약 (위탁제조 맥널티제약)",
+     "category": "모발영양",
+     "ingredients": [
+      {
+       "name": "약용효모",
+       "amount_per_unit": "100mg/캡슐"
+      },
+      {
+       "name": "L-시스틴",
+       "amount_per_unit": "20mg/캡슐"
+      },
+      {
+       "name": "케라틴",
+       "amount_per_unit": "20mg/캡슐"
+      },
+      {
+       "name": "판토텐산칼슘",
+       "amount_per_unit": "60mg/캡슐"
+      },
+      {
+       "name": "티아민질산염",
+       "amount_per_unit": "60mg/캡슐"
+      },
+      {
+       "name": "p-아미노벤조산",
+       "amount_per_unit": "20mg/캡슐"
+      }
+     ],
+     "dose": "성인 1회 1캡슐, 1일 3회 식후",
+     "pack": "90캡슐 (10캡슐 PTP×9)",
+     "price_krw": {
+      "min": 52000,
+      "max": 70000,
+      "avg": 59250
+     },
+     "price_source": "https://barkiri.com/products/p530",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가. 평균 59,250원/90캡슐 → 캡슐당 약 658원, 1일 약 1,975원. 인증 약국 4곳",
+     "size_note": "경질캡슐(상·하부 모두 미황색, 1캡슐 394mg). 첨가제: 경질무수규산·스테아르산마그네슘·전분글리콜산나트륨",
+     "notes": "동일 6성분·동일 함량. 90캡슐 소포장만 있어 캡슐당 가격이 판토가와 함께 최고 수준."
+    },
+    {
+     "name": "케라시딜캡슐",
+     "company": "마더스제약 (약국 판매명 '대웅 케라시딜'로도 표기)",
+     "category": "모발영양",
+     "ingredients": [
+      {
+       "name": "약용효모",
+       "amount_per_unit": "100mg/캡슐"
+      },
+      {
+       "name": "L-시스틴",
+       "amount_per_unit": "20mg/캡슐"
+      },
+      {
+       "name": "케라틴",
+       "amount_per_unit": "20mg/캡슐"
+      },
+      {
+       "name": "판토텐산칼슘",
+       "amount_per_unit": "60mg/캡슐"
+      },
+      {
+       "name": "티아민질산염",
+       "amount_per_unit": "60mg/캡슐"
+      },
+      {
+       "name": "p-아미노벤조산",
+       "amount_per_unit": "20mg/캡슐"
+      }
+     ],
+     "dose": "성인 1회 1캡슐, 1일 3회 식후",
+     "pack": "360캡슐 (허가 포장 90~360캡슐, 500캡슐 병)",
+     "price_krw": {
+      "min": 54900,
+      "max": 71000,
+      "avg": 62880
+     },
+     "price_source": "https://barkiri.com/products/p817",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가(360캡슐, 인증 10곳): 캡슐당 약 175원, 1일 약 524원. 150캡슐 30,000원(캡슐당 200원), 300캡슐 60,000~70,000원 표기도 있음(barkiri 검색 목록)",
+     "size_note": "경질캡슐(상부 녹색·하부 미황색, 판시딜과 같은 색 조합). 첨가제: 크로스포비돈·콜로이드성이산화규소 등",
+     "notes": "동일 6성분·동일 함량. 대용량 기준 마이녹실에스와 함께 가장 저렴한 축. 마더스제약은 마이시딜 위탁제조사이기도 함."
+    },
+    {
+     "name": "케라티모캡슐",
+     "company": "정우신약 허가 / 제일헬스사이언스 판매(2023-10 출시 보도)",
+     "category": "모발영양",
+     "ingredients": [
+      {
+       "name": "약용효모",
+       "amount_per_unit": "100mg/캡슐"
+      },
+      {
+       "name": "L-시스틴",
+       "amount_per_unit": "20mg/캡슐"
+      },
+      {
+       "name": "케라틴",
+       "amount_per_unit": "20mg/캡슐"
+      },
+      {
+       "name": "판토텐산칼슘",
+       "amount_per_unit": "60mg/캡슐"
+      },
+      {
+       "name": "티아민질산염",
+       "amount_per_unit": "60mg/캡슐"
+      },
+      {
+       "name": "p-아미노벤조산",
+       "amount_per_unit": "20mg/캡슐"
+      }
+     ],
+     "dose": "성인 1회 1캡슐, 1일 3회 식후",
+     "pack": "180캡슐 (허가 포장 PTP 90/180/360, 병 270/360/500캡슐)",
+     "price_krw": {
+      "min": 33000,
+      "max": 35000,
+      "avg": 34000
+     },
+     "price_source": "https://barkiri.com/products/p1244",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가(180캡슐, 인증 2곳): 캡슐당 약 189원, 1일 약 567원. 360캡슐은 65,000~100,000원 표기(barkiri 검색 목록)",
+     "size_note": "경질캡슐(상부 녹색·하부 미황색)",
+     "notes": "동일 6성분·동일 함량의 후발 제품. 180캡슐 기준 판시딜 대비 캡슐당 절반 이하."
+    },
+    {
+     "name": "마이시딜캡슐",
+     "company": "원광제약 (위탁제조 마더스제약)",
+     "category": "모발영양",
+     "ingredients": [
+      {
+       "name": "약용효모",
+       "amount_per_unit": "100mg/캡슐"
+      },
+      {
+       "name": "L-시스틴",
+       "amount_per_unit": "20mg/캡슐"
+      },
+      {
+       "name": "케라틴",
+       "amount_per_unit": "20mg/캡슐"
+      },
+      {
+       "name": "판토텐산칼슘",
+       "amount_per_unit": "60mg/캡슐"
+      },
+      {
+       "name": "티아민질산염",
+       "amount_per_unit": "60mg/캡슐"
+      },
+      {
+       "name": "p-아미노벤조산",
+       "amount_per_unit": "20mg/캡슐"
+      }
+     ],
+     "dose": "성인 1회 1캡슐, 1일 3회 식후",
+     "pack": "90캡슐 (10캡슐 PTP×9)",
+     "price_krw": {
+      "min": 45000,
+      "max": 45000
+     },
+     "price_source": "https://barkiri.com/products/p2664",
+     "price_date": "2026-09",
+     "unit_price_note": "참고가. 45,000원/90캡슐 → 캡슐당 500원, 1일 1,500원. 공개 인증 1곳",
+     "size_note": "경질캡슐(상부 녹색·하부 미황색, 1캡슐 394mg). 의약품안전나라 품목기준코드 202001196, 허가 2020-02",
+     "notes": "케라시딜과 같은 마더스제약 위탁제조·같은 첨가제 계열. 90캡슐 소포장이라 단가는 대용량 제품보다 높음."
+    }
+   ]
+  },
+  "종합감기약": {
+   "about": "",
+   "products": [
+    {
+     "name": "판콜에스내복액",
+     "barkiri_name": "판콜 에스 내복액 30ml 5병",
+     "category": "종합감기약",
+     "pack": "30ml×5병",
+     "price_krw": {
+      "min": 2490,
+      "max": 3500,
+      "avg": 2823
+     },
+     "pharmacies": 44,
+     "price_source": "https://barkiri.com/products/p242",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 2,490~3,500원/30ml×5병 → 1병당 약 565원. 약국 44곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "판콜에이내복액",
+     "barkiri_name": "판콜 에이 내복액 30ml 3병",
+     "category": "종합감기약",
+     "pack": "30ml×3병",
+     "price_krw": {
+      "min": 2600,
+      "max": 2600,
+      "avg": 2600
+     },
+     "pharmacies": 1,
+     "price_source": "https://barkiri.com/products/p13",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 2,600~2,600원/30ml×3병 → 1병당 약 867원. 약국 1곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "판피린큐액",
+     "barkiri_name": "판피린큐액 20ml 5병",
+     "category": "종합감기약",
+     "pack": "20ml×5병",
+     "price_krw": {
+      "min": 2500,
+      "max": 3500,
+      "avg": 2672
+     },
+     "pharmacies": 29,
+     "price_source": "https://barkiri.com/products/p250",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 2,500~3,500원/20ml×5병 → 1병당 약 534원. 약국 29곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "판피린티정",
+     "barkiri_name": "판피린티정 3정",
+     "category": "종합감기약",
+     "pack": "3정",
+     "price_krw": {
+      "min": 1800,
+      "max": 1800,
+      "avg": 1800
+     },
+     "pharmacies": 2,
+     "price_source": "https://barkiri.com/products/p12",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 1,800~1,800원/3정 → 1정당 약 600원. 약국 2곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "화이투벤씨플러스캡슐",
+     "barkiri_name": "화이투벤 씨플러스 캡슐 10캡슐",
+     "category": "종합감기약",
+     "pack": "10캡슐",
+     "price_krw": {
+      "min": 3000,
+      "max": 3000,
+      "avg": 3000
+     },
+     "pharmacies": 2,
+     "price_source": "https://barkiri.com/products/p1657",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 3,000~3,000원/10캡슐 → 1캡슐당 약 300원. 약국 2곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "화이투벤큐연질캡슐",
+     "barkiri_name": "화이투벤 큐 연질캡슐 10연질캡슐",
+     "category": "종합감기약",
+     "pack": "",
+     "price_krw": {
+      "min": 1500,
+      "max": 3000,
+      "avg": 1933
+     },
+     "pharmacies": 12,
+     "price_source": "https://barkiri.com/products/p359",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 1,500~3,000원/포장. 약국 12곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "테라플루나이트타임",
+     "barkiri_name": "테라플루 나이트타임 건조시럽 6개입",
+     "category": "종합감기약",
+     "pack": "6개",
+     "price_krw": {
+      "min": 5500,
+      "max": 10000,
+      "avg": 6961
+     },
+     "pharmacies": 28,
+     "price_source": "https://barkiri.com/products/p106",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 5,500~10,000원/6개. 약국 28곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "테라플루데이타임",
+     "barkiri_name": "테라플루 데이타임 건조시럽 6개입",
+     "category": "종합감기약",
+     "pack": "6개",
+     "price_krw": {
+      "min": 5600,
+      "max": 9000,
+      "avg": 6825
+     },
+     "pharmacies": 12,
+     "price_source": "https://barkiri.com/products/p105",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 5,600~9,000원/6개. 약국 12곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "콘택골드캡슐",
+     "barkiri_name": "콘택 골드 캡슐 10캡슐",
+     "category": "종합감기약",
+     "pack": "10캡슐",
+     "price_krw": {
+      "min": 1800,
+      "max": 3500,
+      "avg": 2683
+     },
+     "pharmacies": 12,
+     "price_source": "https://barkiri.com/products/p442",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 1,800~3,500원/10캡슐 → 1캡슐당 약 268원. 약국 12곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "씨콜드프리미엄정",
+     "barkiri_name": "씨콜드 프리미엄정 10정",
+     "category": "종합감기약",
+     "pack": "10정",
+     "price_krw": {
+      "min": 2000,
+      "max": 3000,
+      "avg": 2358
+     },
+     "pharmacies": 6,
+     "price_source": "https://barkiri.com/products/p1774",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 2,000~3,000원/10정 → 1정당 약 236원. 약국 6곳 등록가",
+     "auto": true
+    }
+   ]
+  },
+  "해열진통제": {
+   "about": "",
+   "products": [
+    {
+     "name": "타이레놀정500",
+     "barkiri_name": "타이레놀정 500mg 10정",
+     "category": "해열진통제",
+     "pack": "10정",
+     "price_krw": {
+      "min": 2200,
+      "max": 4000,
+      "avg": 2720
+     },
+     "pharmacies": 103,
+     "price_source": "https://barkiri.com/products/p88",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 2,200~4,000원/10정 → 1정당 약 272원. 약국 103곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "타이레놀8시간",
+     "barkiri_name": "타이레놀 8시간 이알 서방정 6정",
+     "category": "해열진통제",
+     "pack": "6정",
+     "price_krw": {
+      "min": 1700,
+      "max": 4000,
+      "avg": 2212
+     },
+     "pharmacies": 33,
+     "price_source": "https://barkiri.com/products/p87",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 1,700~4,000원/6정 → 1정당 약 369원. 약국 33곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "펜잘큐정",
+     "barkiri_name": "펜잘 큐 정 10정",
+     "category": "해열진통제",
+     "pack": "10정",
+     "price_krw": {
+      "min": 2300,
+      "max": 3000,
+      "avg": 2560
+     },
+     "pharmacies": 5,
+     "price_source": "https://barkiri.com/products/p86",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 2,300~3,000원/10정 → 1정당 약 256원. 약국 5곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "게보린정",
+     "barkiri_name": "게보린정 10정",
+     "category": "해열진통제",
+     "pack": "10정",
+     "price_krw": {
+      "min": 2800,
+      "max": 4000,
+      "avg": 3145
+     },
+     "pharmacies": 20,
+     "price_source": "https://barkiri.com/products/p78",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 2,800~4,000원/10정 → 1정당 약 314원. 약국 20곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "애드빌리퀴겔",
+     "barkiri_name": "애드빌 리퀴겔 연질캡슐 10연질캡슐",
+     "category": "해열진통제",
+     "pack": "",
+     "price_krw": {
+      "min": 2000,
+      "max": 3500,
+      "avg": 2592
+     },
+     "pharmacies": 12,
+     "price_source": "https://barkiri.com/products/p267",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 2,000~3,500원/포장. 약국 12곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "이지엔6애니",
+     "barkiri_name": "이지엔6애니 연질캡슐 10캡슐",
+     "category": "해열진통제",
+     "pack": "10캡슐",
+     "price_krw": {
+      "min": 1500,
+      "max": 4000,
+      "avg": 2089
+     },
+     "pharmacies": 19,
+     "price_source": "https://barkiri.com/products/p212",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 1,500~4,000원/10캡슐 → 1캡슐당 약 209원. 약국 19곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "이지엔6프로",
+     "barkiri_name": "이지엔6프로 연질캡슐 30캡슐",
+     "category": "해열진통제",
+     "pack": "30캡슐",
+     "price_krw": {
+      "min": 1700,
+      "max": 8000,
+      "avg": 5349
+     },
+     "pharmacies": 46,
+     "price_source": "https://barkiri.com/products/p701",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 1,700~8,000원/30캡슐 → 1캡슐당 약 178원. 약국 46곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "탁센연질캡슐",
+     "barkiri_name": "탁센 연질캡슐 10캡슐",
+     "category": "해열진통제",
+     "pack": "10캡슐",
+     "price_krw": {
+      "min": 1400,
+      "max": 3000,
+      "avg": 1960
+     },
+     "pharmacies": 88,
+     "price_source": "https://barkiri.com/products/p81",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 1,400~3,000원/10캡슐 → 1캡슐당 약 196원. 약국 88곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "바이엘아스피린정500",
+     "barkiri_name": "바이엘 아스피린정 500mg 20정",
+     "category": "해열진통제",
+     "pack": "20정",
+     "price_krw": {
+      "min": 3800,
+      "max": 5000,
+      "avg": 4111
+     },
+     "pharmacies": 9,
+     "price_source": "https://barkiri.com/products/p478",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 3,800~5,000원/20정 → 1정당 약 206원. 약국 9곳 등록가",
+     "auto": true
+    }
+   ]
+  },
+  "소화제": {
+   "about": "",
+   "products": [
+    {
+     "name": "베아제정",
+     "barkiri_name": "베아제정 10정",
+     "category": "소화제",
+     "pack": "10정",
+     "price_krw": {
+      "min": 2200,
+      "max": 3000,
+      "avg": 2758
+     },
+     "pharmacies": 12,
+     "price_source": "https://barkiri.com/products/p644",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 2,200~3,000원/10정 → 1정당 약 276원. 약국 12곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "닥터베아제정",
+     "barkiri_name": "닥터 베아제정 10정",
+     "category": "소화제",
+     "pack": "10정",
+     "price_krw": {
+      "min": 2500,
+      "max": 3500,
+      "avg": 2875
+     },
+     "pharmacies": 28,
+     "price_source": "https://barkiri.com/products/p89",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 2,500~3,500원/10정 → 1정당 약 288원. 약국 28곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "훼스탈플러스정",
+     "barkiri_name": "훼스탈 플러스정 20정",
+     "category": "소화제",
+     "pack": "20정",
+     "price_krw": {
+      "min": 3000,
+      "max": 5000,
+      "avg": 4328
+     },
+     "pharmacies": 18,
+     "price_source": "https://barkiri.com/products/p459",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 3,000~5,000원/20정 → 1정당 약 216원. 약국 18곳 등록가",
+     "auto": true
+    }
+   ]
+  },
+  "위장약(속쓰림)": {
+   "about": "",
+   "products": [
+    {
+     "name": "겔포스엠현탁액",
+     "barkiri_name": "겔포스엠 현탁액 20g 4포",
+     "category": "위장약(속쓰림)",
+     "pack": "20g×4포",
+     "price_krw": {
+      "min": 3400,
+      "max": 5000,
+      "avg": 4150
+     },
+     "pharmacies": 10,
+     "price_source": "https://barkiri.com/products/p369",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 3,400~5,000원/20g×4포 → 1포당 약 1,038원. 약국 10곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "알마겔현탁액",
+     "barkiri_name": "알마겔 현탁액 15ml 20포",
+     "category": "위장약(속쓰림)",
+     "pack": "15ml×20포",
+     "price_krw": {
+      "min": 1700,
+      "max": 7000,
+      "avg": 2464
+     },
+     "pharmacies": 14,
+     "price_source": "https://barkiri.com/products/p561",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 1,700~7,000원/15ml×20포 → 1포당 약 123원. 약국 14곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "개비스콘더블액션",
+     "barkiri_name": "개비스콘 더블액션 현탁액 10ml 12포",
+     "category": "위장약(속쓰림)",
+     "pack": "10ml×12포",
+     "price_krw": {
+      "min": 11900,
+      "max": 15500,
+      "avg": 13036
+     },
+     "pharmacies": 11,
+     "price_source": "https://barkiri.com/products/p496",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 11,900~15,500원/10ml×12포 → 1포당 약 1,086원. 약국 11곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "트리겔정",
+     "barkiri_name": "트리겔정 20정",
+     "category": "위장약(속쓰림)",
+     "pack": "20정",
+     "price_krw": {
+      "min": 4000,
+      "max": 4000,
+      "avg": 4000
+     },
+     "pharmacies": 3,
+     "price_source": "https://barkiri.com/products/p2339",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 4,000~4,000원/20정 → 1정당 약 200원. 약국 3곳 등록가",
+     "auto": true
+    }
+   ]
+  },
+  "지사제(설사약)": {
+   "about": "",
+   "products": [
+    {
+     "name": "로프민캡슐",
+     "barkiri_name": "로프민캡슐 10캡슐",
+     "category": "지사제(설사약)",
+     "pack": "10캡슐",
+     "price_krw": {
+      "min": 1500,
+      "max": 3000,
+      "avg": 2250
+     },
+     "pharmacies": 2,
+     "price_source": "https://barkiri.com/products/p774",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 1,500~3,000원/10캡슐 → 1캡슐당 약 225원. 약국 2곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "메디락디에스",
+     "barkiri_name": "메디락 디에스 장용캡슐 100캡슐",
+     "category": "지사제(설사약)",
+     "pack": "100캡슐",
+     "price_krw": {
+      "min": 9600,
+      "max": 18000,
+      "avg": 11346
+     },
+     "pharmacies": 13,
+     "price_source": "https://barkiri.com/products/p753",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 9,600~18,000원/100캡슐 → 1캡슐당 약 113원. 약국 13곳 등록가",
+     "auto": true
+    }
+   ]
+  },
+  "변비약": {
+   "about": "",
+   "products": [
+    {
+     "name": "둘코락스에스장용정",
+     "barkiri_name": "둘코락스 에스 장용정 40용정",
+     "category": "변비약",
+     "pack": "",
+     "price_krw": {
+      "min": 5000,
+      "max": 11000,
+      "avg": 9213
+     },
+     "pharmacies": 8,
+     "price_source": "https://barkiri.com/products/p85",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 5,000~11,000원/포장. 약국 8곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "메이킨큐장용정",
+     "barkiri_name": "메이킨큐 40장용정",
+     "category": "변비약",
+     "pack": "",
+     "price_krw": {
+      "min": 7500,
+      "max": 9000,
+      "avg": 8379
+     },
+     "pharmacies": 14,
+     "price_source": "https://barkiri.com/products/p434",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 7,500~9,000원/포장. 약국 14곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "마그밀정",
+     "barkiri_name": "마그밀정 210정",
+     "category": "변비약",
+     "pack": "210정",
+     "price_krw": {
+      "min": 11000,
+      "max": 15000,
+      "avg": 12164
+     },
+     "pharmacies": 14,
+     "price_source": "https://barkiri.com/products/p1125",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 11,000~15,000원/210정 → 1정당 약 58원. 약국 14곳 등록가",
+     "auto": true
+    }
+   ]
+  },
+  "알레르기·비염약": {
+   "about": "",
+   "products": [
+    {
+     "name": "지르텍정",
+     "barkiri_name": "지르텍정 10정",
+     "category": "알레르기·비염약",
+     "pack": "10정",
+     "price_krw": {
+      "min": 3800,
+      "max": 8000,
+      "avg": 4534
+     },
+     "pharmacies": 29,
+     "price_source": "https://barkiri.com/products/p234",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 3,800~8,000원/10정 → 1정당 약 453원. 약국 29곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "알레그라정",
+     "barkiri_name": "알레그라정 120mg 20정",
+     "category": "알레르기·비염약",
+     "pack": "20정",
+     "price_krw": {
+      "min": 3000,
+      "max": 9000,
+      "avg": 7281
+     },
+     "pharmacies": 13,
+     "price_source": "https://barkiri.com/products/p1271",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 3,000~9,000원/20정 → 1정당 약 364원. 약국 13곳 등록가",
+     "auto": true
+    }
+   ]
+  },
+  "멀미약": {
+   "about": "",
+   "products": [
+    {
+     "name": "키미테패취",
+     "barkiri_name": "키미테 패취 2매입",
+     "category": "멀미약",
+     "pack": "2매",
+     "price_krw": {
+      "min": 3800,
+      "max": 6000,
+      "avg": 4460
+     },
+     "pharmacies": 5,
+     "price_source": "https://barkiri.com/products/p942",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 3,800~6,000원/2매 → 1매당 약 2,230원. 약국 5곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "보나링츄어블정",
+     "barkiri_name": "보나링 츄어블정 4정",
+     "category": "멀미약",
+     "pack": "4정",
+     "price_krw": {
+      "min": 1000,
+      "max": 2500,
+      "avg": 1472
+     },
+     "pharmacies": 18,
+     "price_source": "https://barkiri.com/products/p903",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 1,000~2,500원/4정 → 1정당 약 368원. 약국 18곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "이지롱내복액",
+     "barkiri_name": "이지롱 내복액 30ml",
+     "category": "멀미약",
+     "pack": "",
+     "price_krw": {
+      "min": 500,
+      "max": 600,
+      "avg": 550
+     },
+     "pharmacies": 2,
+     "price_source": "https://barkiri.com/products/p2135",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 500~600원/포장. 약국 2곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "소보민시럽",
+     "barkiri_name": "소보민시럽 6ml 2포",
+     "category": "멀미약",
+     "pack": "6ml×2포",
+     "price_krw": {
+      "min": 1200,
+      "max": 2000,
+      "avg": 1444
+     },
+     "pharmacies": 9,
+     "price_source": "https://barkiri.com/products/p906",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 1,200~2,000원/6ml×2포 → 1포당 약 722원. 약국 9곳 등록가",
+     "auto": true
+    }
+   ]
+  },
+  "탈모·모발영양": {
+   "about": "",
+   "products": [
+    {
+     "name": "마이녹실액5%",
+     "barkiri_name": "마이녹실액 5% 360ml",
+     "category": "탈모·모발영양",
+     "pack": "",
+     "price_krw": {
+      "min": 41900,
+      "max": 60000,
+      "avg": 49363
+     },
+     "pharmacies": 8,
+     "price_source": "https://barkiri.com/products/p1279",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 41,900~60,000원/포장. 약국 8곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "마이녹실액3%",
+     "barkiri_name": "마이녹실액 3% 60ml",
+     "category": "탈모·모발영양",
+     "pack": "",
+     "price_krw": {
+      "min": 12000,
+      "max": 13000,
+      "avg": 12750
+     },
+     "pharmacies": 4,
+     "price_source": "https://barkiri.com/products/p2029",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 12,000~13,000원/포장. 약국 4곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "판시딜액5%",
+     "barkiri_name": "판시딜액 5% 240ml",
+     "category": "탈모·모발영양",
+     "pack": "",
+     "price_krw": {
+      "min": 22900,
+      "max": 40000,
+      "avg": 27992
+     },
+     "pharmacies": 13,
+     "price_source": "https://barkiri.com/products/p1445",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 22,900~40,000원/포장. 약국 13곳 등록가",
+     "auto": true
+    }
+   ]
+  },
+  "코막힘 스프레이": {
+   "about": "",
+   "products": [
+    {
+     "name": "화이투벤나잘스프레이0.1%",
+     "barkiri_name": "화이투벤 나잘 스프레이 무향 10ml",
+     "category": "코막힘 스프레이",
+     "pack": "",
+     "price_krw": {
+      "min": 7500,
+      "max": 10000,
+      "avg": 8750
+     },
+     "pharmacies": 2,
+     "price_source": "https://barkiri.com/products/p183",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 7,500~10,000원/포장. 약국 2곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "코앤쿨나잘스프레이",
+     "barkiri_name": "코앤쿨 나잘 스프레이 20ml",
+     "category": "코막힘 스프레이",
+     "pack": "",
+     "price_krw": {
+      "min": 4900,
+      "max": 10000,
+      "avg": 7044
+     },
+     "pharmacies": 9,
+     "price_source": "https://barkiri.com/products/p179",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 4,900~10,000원/포장. 약국 9곳 등록가",
+     "auto": true
+    }
+   ]
+  },
+  "기침·가래약": {
+   "about": "",
+   "products": [
+    {
+     "name": "뮤코펙트정",
+     "barkiri_name": "뮤코펙트정 10정",
+     "category": "기침·가래약",
+     "pack": "10정",
+     "price_krw": {
+      "min": 2000,
+      "max": 3000,
+      "avg": 2500
+     },
+     "pharmacies": 2,
+     "price_source": "https://barkiri.com/products/p1709",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 2,000~3,000원/10정 → 1정당 약 250원. 약국 2곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "엘도스캡슐",
+     "barkiri_name": "엘도스캡슐 10캡슐",
+     "category": "기침·가래약",
+     "pack": "10캡슐",
+     "price_krw": {
+      "min": 3000,
+      "max": 5000,
+      "avg": 3667
+     },
+     "pharmacies": 3,
+     "price_source": "https://barkiri.com/products/p1922",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 3,000~5,000원/10캡슐 → 1캡슐당 약 367원. 약국 3곳 등록가",
+     "auto": true
+    }
+   ]
+  },
+  "숙취해소제·간장약": {
+   "about": "",
+   "products": [
+    {
+     "name": "헤파토스시럽",
+     "barkiri_name": "헤파토스시럽 20ml 30앰플",
+     "category": "숙취해소제·간장약",
+     "pack": "",
+     "price_krw": {
+      "min": 53000,
+      "max": 100000,
+      "avg": 68667
+     },
+     "pharmacies": 3,
+     "price_source": "https://barkiri.com/products/p1124",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 53,000~100,000원/포장. 약국 3곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "대웅우루사연질캡슐",
+     "barkiri_name": "대웅 우루사 연질캡슐 50mg 120캡슐",
+     "category": "숙취해소제·간장약",
+     "pack": "120캡슐",
+     "price_krw": {
+      "min": 33100,
+      "max": 40000,
+      "avg": 35375
+     },
+     "pharmacies": 8,
+     "price_source": "https://barkiri.com/products/p27",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 33,100~40,000원/120캡슐 → 1캡슐당 약 295원. 약국 8곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "레가론캡슐140",
+     "barkiri_name": "레가론캡슐140 100캡슐",
+     "category": "숙취해소제·간장약",
+     "pack": "100캡슐",
+     "price_krw": {
+      "min": 24500,
+      "max": 27000,
+      "avg": 25833
+     },
+     "pharmacies": 3,
+     "price_source": "https://barkiri.com/products/p878",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 24,500~27,000원/100캡슐 → 1캡슐당 약 258원. 약국 3곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "레보골드액",
+     "barkiri_name": "레보골드액 15ml 60바이알",
+     "category": "숙취해소제·간장약",
+     "pack": "",
+     "price_krw": {
+      "min": 80000,
+      "max": 130000,
+      "avg": 101667
+     },
+     "pharmacies": 3,
+     "price_source": "https://barkiri.com/products/p1544",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 80,000~130,000원/포장. 약국 3곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "쓸기담50밀리그램연질캡슐",
+     "barkiri_name": "쓸기담 50mg 60연질캡슐",
+     "category": "숙취해소제·간장약",
+     "pack": "",
+     "price_krw": {
+      "min": 15000,
+      "max": 15000,
+      "avg": 15000
+     },
+     "pharmacies": 1,
+     "price_source": "https://barkiri.com/products/p2005",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 15,000~15,000원/포장. 약국 1곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "리버만프리미엄연질캡슐",
+     "barkiri_name": "리버만 프리미엄 연질캡슐 120캡슐",
+     "category": "숙취해소제·간장약",
+     "pack": "120캡슐",
+     "price_krw": {
+      "min": 32000,
+      "max": 40000,
+      "avg": 36000
+     },
+     "pharmacies": 2,
+     "price_source": "https://barkiri.com/products/p1857",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 32,000~40,000원/120캡슐 → 1캡슐당 약 300원. 약국 2곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "간프로액",
+     "barkiri_name": "간프로액 15g 5포 6개입",
+     "category": "숙취해소제·간장약",
+     "pack": "15g×5포",
+     "price_krw": {
+      "min": 35000,
+      "max": 35000,
+      "avg": 35000
+     },
+     "pharmacies": 3,
+     "price_source": "https://barkiri.com/products/p391",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 35,000~35,000원/15g×5포 → 1포당 약 7,000원. 약국 3곳 등록가",
+     "auto": true
+    }
+   ]
   }
+ }
 }
