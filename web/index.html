@@ -623,19 +623,20 @@ function cmpSummary(items, names, common) {
     } else {
       const diffAmt = common.filter(n => new Set(items.map(b => amtStr(b, n))).size > 1);
       out.push(`공통 성분: <b>${common.map(esc).join(", ")}</b>` +
-        (diffAmt.length ? ` (함량 다름: ${diffAmt.slice(0, 2).map(n => `${esc(n)} ${items.map(b => esc(amtStr(b, n))).join(" / ")}`).join(", ")})` : ""));
+        (diffAmt.length ? `<br>함량은 달라요: ${diffAmt.slice(0, 2).map(n => `${esc(n)} ${items.map(b => `${esc(brandStem(b.name))} ${esc(amtStr(b, n))}`).join(" · ")}`).join(" / ")}` : ""));
       items.forEach(b => {
-        const only = uniq(b).filter(n => !common.includes(n));
+        const only = uniq(b).filter(n => !items.some(o => o !== b && o.ingr.some(i => i.short === n)));
         if (only.length) out.push(`${nm(b)}에만 있는 것: ${only.slice(0, 4).map(n => { const r = (b.ingr.find(i => i.short === n) || {}).role; return esc(n) + (r ? `(${esc(r.replace(/\(.*?\)/g, ""))})` : ""); }).join(", ")}${only.length > 4 ? ` 외 ${only.length - 4}가지` : ""}`);
       });
-      out.push(`⚠️ 같이 먹으면 <b>${common.slice(0, 3).map(esc).join(", ")}</b>이(가) 겹쳐요. 함께 먹기 전에 약사에게 물어보세요.`);
+      out.push(`⚠️ 같이 먹으면 <b>${common.slice(0, 3).map(esc).join(", ")}</b> 성분이 겹쳐요. 함께 먹기 전에 약사에게 물어보세요.`);
     }
     const allF = [...new Set(items.flatMap(b => b.flags))];
     allF.forEach(f => {
       const has = items.filter(b => b.flags.includes(f));
-      if (has.length < items.length) out.push(`${has.map(nm).join(", ")}에만 <b>${esc(f)}</b> 주의 표시가 있어요.`);
+      if (has.length < items.length) out.push(`${has.map(nm).join(", ")}에만 <b>${esc(f.replace(/\s*주의$/, ""))}</b> 주의 표시가 있어요.`);
     });
-    if (allF.length && allF.every(f => items.every(b => b.flags.includes(f)))) out.push(`모두 <b>${allF.map(esc).join(", ")}</b> 주의 표시가 있어요.`);
+    const bothF = allF.filter(f => items.every(b => b.flags.includes(f)));
+    if (bothF.length) out.push(`${items.length === 2 ? "둘 다" : "모두"} <b>${bothF.map(f => esc(f.replace(/\s*주의$/, ""))).join(", ")}</b> 주의 표시가 있어요.`);
     const singles = items.filter(b => uniq(b).length === 1), combos = items.filter(b => uniq(b).length > 2);
     if (singles.length && combos.length) out.push(`단일제는 한 가지 증상을 겨냥하고, 복합제는 여러 증상을 한 번에 다뤄요. 대신 복합제에는 지금 증상과 상관없는 성분이 함께 들어 있을 수 있어요.`);
   }
