@@ -28,7 +28,12 @@ def clean(n):  # src/reviews.js cleanName과 같은 규칙
 FORM = re.compile(r"(내복액|연질캡슐|현탁액|장용정|츄어블정|시럽|캡슐|캅셀|과립)$")
 
 
+ALIAS = {"대웅우루사연질캡슐": "우루사"}  # 후기에서 실제로 부르는 이름이 정식명과 크게 다를 때
+
+
 def search_name(b):  # '판콜에스내복액' → '판콜에스' (사람들이 실제로 쓰는 이름)
+    if b in ALIAS:
+        return ALIAS[b]
     n = clean(b)
     m = FORM.sub("", n)
     return m if len(m) >= 3 else n

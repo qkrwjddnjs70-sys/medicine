@@ -15,8 +15,8 @@
 <meta name="description" content="약국 일반의약품 성분 비교, 같은 성분 약 찾기, 감기약·진통제·영양제 같이 먹을 때 겹치는 성분 확인. 식약처 허가정보 기반.">
 <link rel="canonical" href="https://medicine.qkrwjddnjs70.workers.dev/">
 <meta name="naver-site-verification" content="d8c3f881783b4ca252640382da6b4b5114601431" />
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{
   --bg:#f6f7f4; --card:#ffffff; --ink:#1d2421; --sub:#5d6862; --line:#e2e6e1;
@@ -24,7 +24,7 @@
   --danger:#c0392b; --danger-soft:#fbeae8; --warn:#b7791f; --warn-soft:#fdf3e1; --info:#3b6ea5; --info-soft:#e8f0f9;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:-.2px}
 header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top)}
 .wrap{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
 .top{display:flex;align-items:center;justify-content:space-between;height:56px}
@@ -108,11 +108,118 @@ ul.pts{margin:8px 0 0;padding-left:18px} ul.pts li{margin:3px 0}
 footer{color:var(--sub);font-size:12px;text-align:center;padding:24px 16px calc(24px + env(safe-area-inset-bottom))}
 nav button{white-space:nowrap}
 @media(max-width:480px){.logo small{display:none}}
+
+/* ── 귀여운 테마 (2026-11-23) ── */
+:root{
+  --bg:#fff8ef; --card:#ffffff; --ink:#3a342e; --sub:#74685e; --line:#f1e6d8;
+  --brand:#158a5d; --brand-dk:#0f6b48; --brand-soft:#dcf5ea;
+  --pink:#ff8fa3; --pink-soft:#ffe9ee; --yel:#ffcf5c; --yel-soft:#fff4d6; --sky:#6aa8f0; --sky-soft:#e8f2ff;
+  --danger:#e5534b; --danger-soft:#ffecea; --warn:#d48a10; --warn-soft:#fff3d6; --info:#4a88d9; --info-soft:#e8f1fd;
+  --shadow:0 6px 18px rgba(150,110,70,.10); --cute:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+}
+body{background:var(--bg)}
+header{background:var(--bg);border-bottom:0}  /* backdrop-filter 금지: 안의 fixed 탭바가 header 기준으로 붙어버림 */
+.top{height:60px}
+.logo{display:flex;align-items:center;gap:8px;font-family:var(--cute);font-weight:800;font-size:21px;color:var(--brand-dk);letter-spacing:-.3px}
+.logo svg{width:34px;height:34px;flex:0 0 auto;animation:wob 3.2s ease-in-out infinite}
+.logo small{font-weight:500;letter-spacing:0}
+@keyframes wob{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) translateY(-2px)}}
+h2,.sec{font-family:var(--cute);font-weight:800;color:var(--ink)}
+h2{font-size:23px;letter-spacing:-.6px}
+h2::before{content:attr(data-emo);margin-right:6px}
+.lead{font-size:14px}
+input,select{border:2px solid var(--line);border-radius:16px;padding:12px 14px}
+input:focus,select:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-soft)}
+.search input{border-radius:999px;padding-left:18px;background:#fff}
+.btn{font-family:var(--cute);font-weight:700;font-size:15px;border-radius:999px;padding:10px 18px;background:var(--brand);box-shadow:0 3px 0 var(--brand-dk);transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--brand-dk)}
+.btn.ghost{background:var(--brand-soft);color:var(--brand-dk);box-shadow:0 3px 0 #b8e6d2}
+.btn.sm{font-size:13px;padding:7px 13px;box-shadow:none}
+.btn.sm:active{transform:scale(.96);box-shadow:none}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:2px}
+.act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-radius:16px;padding:8px 2px 7px;font:600 12px/1.2 var(--cute);letter-spacing:-.3px;text-decoration:none;cursor:pointer;transition:transform .12s}
+.act i{font-style:normal;font-size:19px;line-height:1}
+.act:active{transform:scale(.94)}
+.act.a1{background:var(--brand-soft);color:var(--brand-dk)}
+.act.a2{background:var(--sky-soft);color:#2a5c9e}
+.act.a3{background:var(--pink-soft);color:#b3385a}
+.act.a4{background:var(--yel-soft);color:#875c00}
+.card,.bcard{border:0;border-radius:24px;box-shadow:var(--shadow)}
+.card{padding:18px}
+.thumb,.bcard img{border:0;border-radius:16px;background:#fff;box-shadow:0 2px 8px rgba(150,110,70,.10)}
+.bcard .noimg{border-radius:16px;background:var(--pink-soft);color:var(--pink)}
+.chip{border-radius:999px;background:#f7efe6}
+.chip.role{background:var(--brand-soft);color:var(--brand-dk)}
+.ing{border-top:2px dotted var(--line)}
+.cats{gap:8px}
+.cats button{border:0;border-radius:999px;padding:7px 14px;font-family:var(--cute);font-weight:600;font-size:14px;box-shadow:0 2px 0 rgba(0,0,0,.05)}
+.cats button:nth-child(4n+1){background:var(--brand-soft);color:var(--brand-dk)}
+.cats button:nth-child(4n+2){background:var(--pink-soft);color:#c94a68}
+.cats button:nth-child(4n+3){background:var(--yel-soft);color:#9a6a00}
+.cats button:nth-child(4n){background:var(--sky-soft);color:#2f66ad}
+.cats button:hover{filter:brightness(.97)}
+.warn{border-left:0;border-radius:20px;border:2px solid transparent}
+.warn.위험{border-color:#ffc9c4} .warn.주의{border-color:#fbdc9c} .warn.참고{border-color:#c6dbf7}
+.ok{border-radius:20px}
+.ok::before{content:"🙆 "}
+.sheet{background:rgba(58,52,46,.42)}
+.sheet .box{border-radius:28px 28px 0 0}
+.sheet .box::before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:var(--line);margin:-6px auto 12px}
+@media(min-width:640px){.sheet .box{border-radius:28px}.sheet .box::before{display:none}}
+.bdg{border-radius:999px;font-weight:500}
+details summary{color:var(--brand-dk)}
+footer a{color:var(--sub)}
+nav button{font-family:var(--cute);font-weight:600;font-size:15px;border-radius:999px}
+nav button.on{background:var(--brand-soft);color:var(--brand-dk);font-weight:800}
+.badge{background:#d9446b;font-weight:700}
+/* 휴대폰: 아래 탭바 */
+@media(max-width:639px){
+  nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;background:#fff;border-radius:26px;box-shadow:0 8px 28px rgba(120,85,50,.18);padding:6px;justify-content:space-around}
+  nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 4px;font-size:14px;position:relative;color:var(--sub);border-radius:20px}
+  nav button::before{font-size:22px;line-height:1.2;transition:transform .2s}
+  nav button.on::before{transform:scale(1.15) rotate(-6deg)}
+  nav button[data-tab=find]::before{content:"🔍"}
+  nav button[data-tab=price]::before{content:"🏷️"}
+  nav button[data-tab=box]::before{content:"💊"}
+  nav .badge{position:absolute;top:2px;left:calc(50% + 6px);margin:0}
+  main{padding-bottom:110px}
+  footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+}
+/* 인트로 */
+#intro{position:fixed;inset:0;z-index:100;background:var(--brand);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;text-align:center;padding:24px;transition:opacity .45s ease,visibility .45s}
+#intro.bye{opacity:0;visibility:hidden}
+#intro svg{width:132px;height:132px;animation:hop 1s ease-in-out infinite}
+#intro .t1{font-family:var(--cute);font-weight:800;font-size:25px;margin:14px 0 0;opacity:0;animation:up .6s .35s ease-out forwards;letter-spacing:-.3px}
+#intro .t2{font-family:var(--cute);font-weight:600;font-size:16px;margin:0;opacity:0;color:#fff;animation:up .6s .65s ease-out forwards}
+#intro .bub{position:absolute;border-radius:50%;background:rgba(255,255,255,.14)}
+@keyframes hop{0%,100%{transform:translateY(0) rotate(-10deg)}50%{transform:translateY(-16px) rotate(6deg)}}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#intro svg,.logo svg{animation:none}#intro .t1,#intro .t2{animation:none;opacity:1}}
 </style>
 </head>
 <body>
+<div id="intro" role="dialog" aria-label="성분노트 시작 화면">
+  <span class="bub" style="width:180px;height:180px;top:-40px;left:-50px"></span>
+  <span class="bub" style="width:120px;height:120px;bottom:12%;right:-30px"></span>
+  <span class="bub" style="width:56px;height:56px;top:22%;right:18%"></span>
+  <svg viewBox="0 0 120 120" aria-hidden="true"><use href="#pill"/></svg>
+  <p class="t1">당신의 건강을 위한 모든 것</p>
+  <p class="t2">성분노트</p>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <g id="pill" transform="rotate(-32 60 60)">
+    <rect x="14" y="36" width="92" height="48" rx="24" fill="#fff"/>
+    <path d="M60 36h22a24 24 0 0 1 0 48H60z" fill="#ffb3c1"/>
+    <rect x="14" y="36" width="92" height="48" rx="24" fill="none" stroke="#3a342e" stroke-width="4"/>
+    <line x1="60" y1="37" x2="60" y2="83" stroke="#3a342e" stroke-width="3"/>
+    <circle cx="36" cy="56" r="4.2" fill="#3a342e"/><circle cx="52" cy="56" r="4.2" fill="#3a342e"/>
+    <path d="M38 65q6 6 12 0" fill="none" stroke="#3a342e" stroke-width="3.2" stroke-linecap="round"/>
+    <ellipse cx="29" cy="66" rx="5" ry="3.2" fill="#ff8fa3" opacity=".75"/><ellipse cx="59" cy="66" rx="5" ry="3.2" fill="#ff8fa3" opacity=".75"/>
+    <circle cx="80" cy="50" r="3" fill="#fff" opacity=".8"/>
+  </g>
+</defs></svg>
 <header><div class="wrap top">
-  <div class="logo">성분노트<small>같은 성분 · 중복 체크</small></div>
+  <div class="logo"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#pill"/></svg>성분노트<small>같은 성분 · 중복 체크</small></div>
   <nav>
     <button data-tab="find" class="on">약 찾기</button>
     <button data-tab="price">가격 비교</button>
@@ -122,7 +229,7 @@ nav button{white-space:nowrap}
 
 <main class="wrap">
   <section id="find">
-    <h2>같은 성분 약 찾기</h2>
+    <h2 data-emo="🔍">같은 성분 약 찾기</h2>
     <p class="lead">제품명을 넣으면 성분이 똑같은 약을, '수면유도제'처럼 종류를 넣으면 브랜드별 성분 비교와 종합평을 보여줍니다.</p>
     <form class="search" id="sf"><input id="q" placeholder="제품명 또는 종류 (예: 타이레놀, 수면유도제, 종합감기약)" autocomplete="off"><button class="btn">검색</button></form>
     <div class="cats" id="catchips"></div>
@@ -131,14 +238,14 @@ nav button{white-space:nowrap}
   </section>
 
   <section id="price" hidden>
-    <h2>같은 효능, 다른 가격</h2>
+    <h2 data-emo="🏷️">같은 효능, 다른 가격</h2>
     <p class="lead">자주 묻는 일반약 카테고리별로 성분·함량·포장·참고가를 나란히 비교합니다.</p>
     <div id="pcats" class="row" style="gap:6px"></div>
     <div id="plist"></div>
   </section>
 
   <section id="box" hidden>
-    <h2>내 약통 중복 체크</h2>
+    <h2 data-emo="💊">내 약통 중복 체크</h2>
     <p class="lead">지금 먹는 약과 영양제를 담으면 겹치는 성분과 하루 상한 초과 여부를 알려줍니다.</p>
     <div class="card">
       <div class="name" style="margin-bottom:8px">영양제 검색해서 담기</div>
@@ -157,7 +264,7 @@ nav button{white-space:nowrap}
     <div id="check"></div>
   </section>
 </main>
-<footer>식약처 의약품 허가정보(의약품안전나라) 기반 프로토타입 · 진단·처방이 아닌 참고 정보입니다<br><a href="/cat/sleep">수면유도제 비교</a> · <a href="/cat/cold">종합감기약 비교</a> · <a href="/cat/pain">해열진통제 비교</a> · <a href="/cat/digest">소화제 비교</a> · <a href="/cat/stomach">위장약(속쓰림) 비교</a> · <a href="/cat/diarrhea">지사제(설사약) 비교</a> · <a href="/cat/constipation">변비약 비교</a> · <a href="/cat/allergy">알레르기·비염약 비교</a> · <a href="/cat/motion">멀미약 비교</a> · <a href="/cat/hair">탈모·모발영양 비교</a> · <a href="/cat/nose">코막힘 스프레이 비교</a> · <a href="/cat/cough">기침·가래약 비교</a> · <a href="/list/">일반의약품 전체 목록</a></footer>
+<footer>식약처 의약품 허가정보(의약품안전나라) 기반 프로토타입 · 진단·처방이 아닌 참고 정보입니다<br><a href="/cat/sleep">수면유도제 비교</a> · <a href="/cat/cold">종합감기약 비교</a> · <a href="/cat/pain">해열진통제 비교</a> · <a href="/cat/digest">소화제 비교</a> · <a href="/cat/stomach">위장약(속쓰림) 비교</a> · <a href="/cat/diarrhea">지사제(설사약) 비교</a> · <a href="/cat/constipation">변비약 비교</a> · <a href="/cat/allergy">알레르기·비염약 비교</a> · <a href="/cat/motion">멀미약 비교</a> · <a href="/cat/hair">탈모·모발영양 비교</a> · <a href="/cat/nose">코막힘 스프레이 비교</a> · <a href="/cat/cough">기침·가래약 비교</a> · <a href="/cat/hangover">숙취해소제·간장약 비교</a> · <a href="/list/">일반의약품 전체 목록</a></footer>
 
 <script src="engine.js"></script>
 <script>
@@ -166,7 +273,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let cab = [];
 try { cab = JSON.parse(localStorage.getItem("cab") || "[]"); } catch(e) {}
-const save = () => { try { localStorage.setItem("cab", JSON.stringify(cab)); } catch(e) {} $("#cnt").textContent = cab.length; };
+const save = () => { try { localStorage.setItem("cab", JSON.stringify(cab)); } catch(e) {} $("#cnt").textContent = cab.length; $("#cnt").hidden = !cab.length; };
 
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
@@ -211,6 +318,7 @@ const brandStem = n => {
 };
 const priceUrl = n => "/go/price?q=" + encodeURIComponent(n);
 const priceBtn = (n, cls = "btn sm ghost") => `<a class="${cls}" style="text-decoration:none;display:inline-block" href="${priceUrl(n)}" target="_blank" rel="noopener" title="발키리(약국 영수증 인증 가격)에서 '${esc(brandStem(n))}' 검색">💰 약국별 가격 ↗</a>`;
+const priceAct = n => `<a class="act a4" href="${priceUrl(n)}" target="_blank" rel="noopener" title="발키리(약국 영수증 인증 가격)에서 '${esc(brandStem(n))}' 검색"><i>💰</i>약국 가격</a>`;
 const fmtN = n => n >= 10000 ? (Math.round(n / 1000) / 10) + "만" : n.toLocaleString("ko-KR");
 const thumb = x => x.img ? `<img class="thumb" src="${x.img}" alt="" loading="lazy">` : "";
 
@@ -239,7 +347,7 @@ function showCategory(c) {
       ${b.badges && b.badges.length ? `<div class="bdgs">${b.badges.map(g => `<span class="bdg ${g.k}" title="${esc(g.h)}">${g.k === "pop" ? "🏆 " : g.k === "free" ? "✓ " : ""}${esc(g.t)}</span>`).join("")}</div>` : ""}
       <div>${b.ingr.map(i => `<div class="ing"><span>${esc(i.short)} <b>${i.amount}${esc(i.unit)}</b></span><span class="r">${esc(i.role)}</span></div>`).join("")}
         ${b.basis ? `<div class="meta" style="margin-top:4px">기준: ${esc(b.basis)}</div>` : ""}</div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm ghost" data-cadd="b${i}">약통에</button><button class="btn sm" data-csame="b${i}">같은 성분 약</button><button class="btn sm ghost" data-crv="b${i}">💬 리뷰</button>${priceBtn(b.name)}</div>
+      <div class="acts"><button class="act a1" data-cadd="b${i}"><i>➕</i>약통 담기</button><button class="act a2" data-csame="b${i}"><i>🔁</i>같은 성분</button><button class="act a3" data-crv="b${i}"><i>💬</i>리뷰</button>${priceAct(b.name)}</div>
     </div>`; };
   const groupRow = (g, gi) => `<div class="item" style="display:block">
       <div class="name">${esc(g.key)} <span class="meta">· ${g.items.length}개 제품</span></div>
@@ -450,6 +558,17 @@ async function runCheck() {
     + `<p class="disc">${esc(r.disclaimer)} 영양제 상한은 한국인 영양소 섭취기준(성인) 기준입니다.</p>`;
 }
 save();
+</script>
+<script>
+// 인트로: 앱을 열 때 한 번(세션당). 검색에서 바로 들어온 링크(?seq ?cat)는 건너뜀. 탭하면 바로 닫힘.
+(() => {
+  const el = document.getElementById("intro");
+  let seen = false; try { seen = sessionStorage.getItem("intro") === "1"; sessionStorage.setItem("intro", "1"); } catch (e) {}
+  if (seen || /[?&](seq|cat)=/.test(location.search)) { el.remove(); return; }
+  const bye = () => { el.classList.add("bye"); setTimeout(() => el.remove(), 500); };
+  el.addEventListener("click", bye);
+  setTimeout(bye, 2200);
+})();
 </script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));</script>
 </body>
