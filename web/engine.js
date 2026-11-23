@@ -222,6 +222,43 @@ const Engine = (() => {
     return { ...row(x), ingr: r.ingr.map(i => ({ ...i, unit: UNIT[i.unit] || i.unit })), flags: r.flags,
              basis: x.b || "", dosage: x.d ? x.d[2] : "" };
   }
+  // 같은 분류(같은 묶음) 브랜드끼리 비교한 '특징' 뱃지. 사실 비교만 — 효능 우열·추천 표현 금지.
+  const FORMS = [
+    [/서방|8시간|이알/, "서방형(천천히 녹음)"], [/츄어블/, "씹어 먹는 제형"], [/패취|패치/, "붙이는 제형"],
+    [/스프레이|분무/, "뿌리는 제형"], [/폼/, "폼 제형"], [/연질캡슐|리퀴겔|리퀴캡/, "연질캡슐"],
+    [/내복액|시럽|현탁액|드링크|액(?!\d)/, "액상형"], [/산$|과립/, "가루형"],
+  ];
+  const formOf = b => { const n = b.name.replace(/\(.*?\)/g, ""); const f = FORMS.find(([re]) => re.test(n)); return f ? f[1] : null; };
+  const hasFlag = (b, re) => b.flags.some(f => re.test(f));
+  function addBadges(bs) {
+    bs.forEach(b => b.badges = []);
+    if (bs.length < 2) return;
+    const top = bs.filter(b => b.reviews != null).sort((p, q) => q.reviews - p.reviews);
+    if (top.length >= 2 && top[0].reviews > top[1].reviews * 1.2) top[0].badges.push({ t: "후기 최다", k: "pop", h: "이 분류 대표 브랜드 중 네이버 후기 글이 가장 많음" });
+    const nIng = b => new Set(b.ingr.map(i => i.short)).size;
+    const counts = bs.map(nIng), lo = Math.min(...counts), hi = Math.max(...counts);
+    const minority = k => k > 0 && k <= bs.length / 2;  // 절반 이하만 가진 특징이어야 '특장점'
+    const singles = counts.filter(x => x === 1).length;
+    if (hi > lo) bs.forEach(b => {
+      const n = nIng(b);
+      if (n === 1 && minority(singles)) b.badges.push({ t: "단일 성분", k: "info", h: "다른 브랜드는 여러 성분을 섞었지만 이 제품은 한 가지 성분" });
+      else if (n === lo && n > 1 && counts.filter(x => x === lo).length === 1) b.badges.push({ t: `성분 ${n}가지로 가장 단순`, k: "info", h: "이 분류 대표 브랜드 중 성분 수가 가장 적음" });
+      if (n === hi && hi >= 4 && counts.filter(x => x === hi).length === 1) b.badges.push({ t: `성분 ${n}가지로 가장 많음`, k: "info", h: "여러 증상 성분을 한 번에 담은 복합제" });
+    });
+    for (const [re, label, why] of [[/카페인/, "카페인 없음", "다른 브랜드 일부에는 카페인이 들어 있음"],
+                                     [/졸림/, "졸림 성분 없음", "다른 브랜드 일부에는 졸릴 수 있는 성분이 들어 있음"],
+                                     [/혈압/, "혈압 주의 성분 없음", "다른 브랜드 일부에는 혈압을 올릴 수 있는 성분이 들어 있음"]]) {
+      const withF = bs.filter(b => hasFlag(b, re));
+      if (withF.length && minority(bs.length - withF.length)) bs.filter(b => !hasFlag(b, re)).forEach(b => b.badges.push({ t: label, k: "free", h: why }));
+    }
+    const forms = bs.map(formOf);
+    bs.forEach((b, i) => { const f = forms[i]; if (f && forms.filter(x => x === f).length <= Math.max(1, Math.floor(bs.length / 3))) b.badges.push({ t: f, k: "form", h: "이 분류에서 흔하지 않은 제형" }); });
+    bs.forEach(b => {
+      const n = same(b.seq).same.length - 1;
+      if (n >= 5) b.badges.push({ t: `같은 성분 제품 ${n}개`, k: "info", h: "성분·함량·제형이 똑같은 다른 회사 제품 수" });
+    });
+  }
+
   function inCategory(x, m) {
     if (!x.o || !x.i || !x.i.length) return false;
     if (!(m.atc || []).some(a => (x.a || "").startsWith(a))) return false;
@@ -251,6 +288,8 @@ const Engine = (() => {
       }
     }
     brands.sort((p, q) => (q.reviews ?? -1) - (p.reviews ?? -1));  // 인기순(후기 글 수) 내림차순
+    const parts = c.split ? c.split.length : 1;
+    for (let pi = 0; pi < parts; pi++) addBadges(brands.filter(b => !c.split || b.part === pi));
     const groups = new Map();
     for (const x of items) {
       if (/수출용/.test(x.n)) continue;

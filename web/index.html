@@ -88,6 +88,12 @@ ul.pts{margin:8px 0 0;padding-left:18px} ul.pts li{margin:3px 0}
 .rvsec ul{margin:0;padding-left:18px}.rvsec li{margin:2px 0}
 .rvpost{display:block;padding:8px 0;border-top:1px dashed var(--line);color:var(--ink);text-decoration:none;font-size:14px}
 .rvpost .meta{font-size:12px}
+.bdgs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.bdg{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid transparent;white-space:nowrap;cursor:help}
+.bdg.pop{background:#fff4d6;color:#8a5a00;border-color:#f3d48a}
+.bdg.free{background:#e3f6ea;color:#17683a;border-color:#b5e2c4}
+.bdg.form{background:#e6efff;color:#2950a3;border-color:#bccdf3}
+.bdg.info{background:var(--bg);color:var(--ink);border-color:var(--line)}
 footer{color:var(--sub);font-size:12px;text-align:center;padding:24px 16px}
 nav button{white-space:nowrap}
 @media(max-width:480px){.logo small{display:none}}
@@ -206,6 +212,7 @@ function showCategory(c) {
   const brandCard = (b, i) => { pick["b" + i] = b; return `<div class="bcard">
       <div class="top2">${b.img ? `<img src="${b.img}" alt="${esc(b.name)}" loading="lazy">` : `<div class="noimg">사진 없음</div>`}
         <div style="min-width:0"><div class="name">${esc(b.name)}</div><div class="meta">${esc(b.company)} · ${esc(b.form)}</div>${b.reviews != null ? `<div class="meta">💬 후기 글 약 ${fmtN(b.reviews)}개</div>` : ""}${flagChips(b.flags)}</div></div>
+      ${b.badges && b.badges.length ? `<div class="bdgs">${b.badges.map(g => `<span class="bdg ${g.k}" title="${esc(g.h)}">${g.k === "pop" ? "🏆 " : g.k === "free" ? "✓ " : ""}${esc(g.t)}</span>`).join("")}</div>` : ""}
       <div>${b.ingr.map(i => `<div class="ing"><span>${esc(i.short)} <b>${i.amount}${esc(i.unit)}</b></span><span class="r">${esc(i.role)}</span></div>`).join("")}
         ${b.basis ? `<div class="meta" style="margin-top:4px">기준: ${esc(b.basis)}</div>` : ""}</div>
       <div style="display:flex;gap:6px"><button class="btn sm ghost" data-cadd="b${i}">약통에</button><button class="btn sm" data-csame="b${i}">같은 성분 약</button><button class="btn sm ghost" data-crv="b${i}">💬 리뷰</button></div>
@@ -230,7 +237,7 @@ function showCategory(c) {
       const gs = c.groups.map((g, i) => [g, i]).filter(([g]) => !c.parts || g.part === pi);
       return `${pt ? `<h2 class="sec" style="font-size:19px;margin-top:28px;border-bottom:2px solid var(--brand);padding-bottom:4px">${esc(pt)}</h2>` : ""}
       ${bs.length ? `<h2 class="sec">많이 찾는 브랜드 성분 비교</h2>
-        <p class="meta" style="margin:0 0 8px">네이버 블로그·카페 후기 글이 많은 순서입니다(${esc(c.popUpdated || "")} 기준, 추천 순위 아님). 성분은 1회 복용량 기준입니다.</p>
+        <p class="meta" style="margin:0 0 8px">네이버 블로그·카페 후기 글이 많은 순서입니다(${esc(c.popUpdated || "")} 기준, 추천 순위 아님). 성분은 1회 복용량 기준입니다. 뱃지는 아래 브랜드끼리 비교한 사실 정보예요(우열 아님).</p>
         <div class="bgrid">${bs.map(([b, i]) => brandCard(b, i)).join("")}</div>` : ""}
       ${gs.length ? `<h2 class="sec">성분 조합별로 보기</h2>
         <p class="meta" style="margin:0 0 4px">같은 조합이면 효과는 같다고 보고, 가격·크기 차이는 제형·포장·브랜드에서 납니다.</p>
