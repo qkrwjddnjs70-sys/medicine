@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /go/
+
+Sitemap: https://medicine.qkrwjddnjs70.workers.dev/sitemap.xml

@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>성분노트</title>
+<title>성분노트 — 같은 성분 약 찾기·약 영양제 중복 체크</title>
+<meta name="description" content="약국 일반의약품 성분 비교, 같은 성분 약 찾기, 감기약·진통제·영양제 같이 먹을 때 겹치는 성분 확인. 식약처 허가정보 기반.">
+<link rel="canonical" href="https://medicine.qkrwjddnjs70.workers.dev/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -146,7 +148,7 @@ nav button{white-space:nowrap}
     <div id="check"></div>
   </section>
 </main>
-<footer>식약처 의약품 허가정보(의약품안전나라) 기반 프로토타입 · 진단·처방이 아닌 참고 정보입니다</footer>
+<footer>식약처 의약품 허가정보(의약품안전나라) 기반 프로토타입 · 진단·처방이 아닌 참고 정보입니다<br><a href="/cat/sleep">수면유도제 비교</a> · <a href="/cat/cold">종합감기약 비교</a> · <a href="/cat/pain">해열진통제 비교</a> · <a href="/cat/digest">소화제 비교</a> · <a href="/cat/stomach">위장약(속쓰림) 비교</a> · <a href="/cat/diarrhea">지사제(설사약) 비교</a> · <a href="/cat/constipation">변비약 비교</a> · <a href="/cat/allergy">알레르기·비염약 비교</a> · <a href="/cat/motion">멀미약 비교</a> · <a href="/cat/hair">탈모·모발영양 비교</a> · <a href="/cat/nose">코막힘 스프레이 비교</a> · <a href="/cat/cough">기침·가래약 비교</a> · <a href="/list/">일반의약품 전체 목록</a></footer>
 
 <script src="engine.js"></script>
 <script>
@@ -206,6 +208,11 @@ const thumb = x => x.img ? `<img class="thumb" src="${x.img}" alt="" loading="la
 Engine.load().then(() => {
   $("#catchips").innerHTML = Engine.categoryList().map(c => `<button data-cat="${c.id}">${esc(c.title)}</button>`).join("");
   document.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { $("#q").value = b.textContent; showCategory(Engine.categoryById(b.dataset.cat)); });
+  // 정적 페이지(/drug/…, /cat/…)에서 넘어온 링크: /?seq=…(&rv=1), /?cat=…
+  const qs = new URLSearchParams(location.search);
+  const x = qs.get("seq") && Engine.row(qs.get("seq"));
+  if (x) { $("#q").value = x.name; showSame(x); if (qs.get("rv")) showReviews(x.name); }
+  else if (qs.get("cat")) { const c = Engine.categoryById(qs.get("cat")); if (c) { $("#q").value = c.title; showCategory(c); } }
 });
 
 function addToCab(x, btn) {

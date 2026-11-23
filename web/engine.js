@@ -310,5 +310,8 @@ const Engine = (() => {
   const categoryById = id => category(CATS.categories.find(c => c.id === id));
 
   return { load, search, same, check, pairingFor, get: seq => BYSEQ && BYSEQ.get(seq),
-           findCategory: q => { const c = findCategory(q); return c ? category(c) : null; }, categoryList, categoryById };
+           findCategory: q => { const c = findCategory(q); return c ? category(c) : null; }, categoryList, categoryById,
+           row: seq => BYSEQ && BYSEQ.has(seq) ? row(BYSEQ.get(seq)) : null,
+           // 정적 페이지 생성기(build_pages.mjs)용
+           _x: () => ({ DB, RULES, CATS, rolesOf, shortName, card, inCategory, findPairing, ingredients, enSet }) };
 })();
