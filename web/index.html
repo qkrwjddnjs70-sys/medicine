@@ -2,7 +2,15 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="성분노트">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>성분노트 — 같은 성분 약 찾기·약 영양제 중복 체크</title>
 <meta name="description" content="약국 일반의약품 성분 비교, 같은 성분 약 찾기, 감기약·진통제·영양제 같이 먹을 때 겹치는 성분 확인. 식약처 허가정보 기반.">
 <link rel="canonical" href="https://medicine.qkrwjddnjs70.workers.dev/">
@@ -17,8 +25,8 @@
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif}
-header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top)}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
 .top{display:flex;align-items:center;justify-content:space-between;height:56px}
 .logo{font-weight:700;font-size:18px;color:var(--brand)}
 .logo small{color:var(--sub);font-weight:400;font-size:12px;margin-left:6px}
@@ -83,7 +91,7 @@ details summary{cursor:pointer;color:var(--brand);font-weight:500}
 ul.pts{margin:8px 0 0;padding-left:18px} ul.pts li{margin:3px 0}
 .rvbtn{margin-top:10px}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
-.sheet .box{background:var(--card);color:var(--ink);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px 24px}
+.sheet .box{background:var(--card);color:var(--ink);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
 @media(min-width:640px){.sheet{align-items:center}.sheet .box{border-radius:18px}}
 .sheet .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .sheet .x{border:0;background:none;font-size:22px;color:var(--sub);cursor:pointer}
@@ -97,7 +105,7 @@ ul.pts{margin:8px 0 0;padding-left:18px} ul.pts li{margin:3px 0}
 .bdg.free{background:#e3f6ea;color:#17683a;border-color:#b5e2c4}
 .bdg.form{background:#e6efff;color:#2950a3;border-color:#bccdf3}
 .bdg.info{background:var(--bg);color:var(--ink);border-color:var(--line)}
-footer{color:var(--sub);font-size:12px;text-align:center;padding:24px 16px}
+footer{color:var(--sub);font-size:12px;text-align:center;padding:24px 16px calc(24px + env(safe-area-inset-bottom))}
 nav button{white-space:nowrap}
 @media(max-width:480px){.logo small{display:none}}
 </style>
@@ -443,5 +451,6 @@ async function runCheck() {
 }
 save();
 </script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));</script>
 </body>
 </html>
