@@ -186,6 +186,7 @@ $("#sf").onsubmit = async e => {
 };
 
 
+const fmtN = n => n >= 10000 ? (Math.round(n / 1000) / 10) + "만" : n.toLocaleString("ko-KR");
 const thumb = x => x.img ? `<img class="thumb" src="${x.img}" alt="" loading="lazy">` : "";
 
 Engine.load().then(() => {
@@ -204,7 +205,7 @@ function showCategory(c) {
   const pick = {};
   const brandCard = (b, i) => { pick["b" + i] = b; return `<div class="bcard">
       <div class="top2">${b.img ? `<img src="${b.img}" alt="${esc(b.name)}" loading="lazy">` : `<div class="noimg">사진 없음</div>`}
-        <div style="min-width:0"><div class="name">${esc(b.name)}</div><div class="meta">${esc(b.company)} · ${esc(b.form)}</div>${flagChips(b.flags)}</div></div>
+        <div style="min-width:0"><div class="name">${esc(b.name)}</div><div class="meta">${esc(b.company)} · ${esc(b.form)}</div>${b.reviews != null ? `<div class="meta">💬 후기 글 약 ${fmtN(b.reviews)}개</div>` : ""}${flagChips(b.flags)}</div></div>
       <div>${b.ingr.map(i => `<div class="ing"><span>${esc(i.short)} <b>${i.amount}${esc(i.unit)}</b></span><span class="r">${esc(i.role)}</span></div>`).join("")}
         ${b.basis ? `<div class="meta" style="margin-top:4px">기준: ${esc(b.basis)}</div>` : ""}</div>
       <div style="display:flex;gap:6px"><button class="btn sm ghost" data-cadd="b${i}">약통에</button><button class="btn sm" data-csame="b${i}">같은 성분 약</button><button class="btn sm ghost" data-crv="b${i}">💬 리뷰</button></div>
@@ -224,12 +225,17 @@ function showCategory(c) {
       ${c.points.length ? `<ul class="pts">${c.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
       <div class="warn 주의"><span class="lv">주의</span>${esc(c.cautions)}</div>
     </div>
-    ${c.brands.length ? `<h2 class="sec">많이 찾는 브랜드 성분 비교</h2>
-      <p class="meta" style="margin:0 0 8px">1회 복용량 기준 성분과 각 성분의 역할입니다. 순서는 추천 순위가 아닙니다.</p>
-      <div class="bgrid">${c.brands.map(brandCard).join("")}</div>` : ""}
-    <h2 class="sec">성분 조합별로 보기</h2>
-    <p class="meta" style="margin:0 0 4px">같은 조합이면 효과는 같다고 보고, 가격·크기 차이는 제형·포장·브랜드에서 납니다.</p>
-    <div class="card list">${c.groups.map(groupRow).join("")}</div>
+    ${(c.parts || [null]).map((pt, pi) => {
+      const bs = c.brands.map((b, i) => [b, i]).filter(([b]) => !c.parts || b.part === pi);
+      const gs = c.groups.map((g, i) => [g, i]).filter(([g]) => !c.parts || g.part === pi);
+      return `${pt ? `<h2 class="sec" style="font-size:19px;margin-top:28px;border-bottom:2px solid var(--brand);padding-bottom:4px">${esc(pt)}</h2>` : ""}
+      ${bs.length ? `<h2 class="sec">많이 찾는 브랜드 성분 비교</h2>
+        <p class="meta" style="margin:0 0 8px">네이버 블로그·카페 후기 글이 많은 순서입니다(${esc(c.popUpdated || "")} 기준, 추천 순위 아님). 성분은 1회 복용량 기준입니다.</p>
+        <div class="bgrid">${bs.map(([b, i]) => brandCard(b, i)).join("")}</div>` : ""}
+      ${gs.length ? `<h2 class="sec">성분 조합별로 보기</h2>
+        <p class="meta" style="margin:0 0 4px">같은 조합이면 효과는 같다고 보고, 가격·크기 차이는 제형·포장·브랜드에서 납니다.</p>
+        <div class="card list">${gs.map(([g, i]) => groupRow(g, i)).join("")}</div>` : ""}`;
+    }).join("")}
     <p class="disc">식약처 허가정보 기반 참고 정보이며 특정 제품을 추천하지 않습니다. 증상·복용 중인 약을 약사에게 알리고 상담하세요.</p>`;
   document.querySelectorAll("[data-csame]").forEach(b => b.onclick = () => { showSame(pick[b.dataset.csame]); window.scrollTo({top: 0}); });
   document.querySelectorAll("[data-cadd]").forEach(b => b.onclick = () => addToCab(pick[b.dataset.cadd], b));
@@ -259,10 +265,10 @@ async function showReviews(name) {
   const s = r.summary, li = a => (a || []).filter(Boolean).map(t => `<li>${esc(t)}</li>`).join("");
   const sec = (title, a) => a && a.length ? `<div class="rvsec"><h3>${title}</h3><ul>${li(a)}</ul></div>` : "";
   body.innerHTML = `
-    <p class="meta" style="margin:4px 0 0">'${esc(r.name)} 후기' 글 ${r.count}개 기준 · ${esc(r.at || "")}${r.adCount ? ` · 광고·체험단 표시 ${r.adCount}개 포함` : ""}</p>
+    <p class="meta" style="margin:4px 0 0">'${esc(r.name)}'을 직접 다룬 후기 글 ${r.count}개 기준 · ${esc(r.at || "")}${r.adCount ? ` · 광고·체험단 표시 ${r.adCount}개 포함` : ""}</p>
     ${s ? `<p style="margin:10px 0 0">${esc(s.overview)}</p>
       ${sec("👍 자주 나온 좋은 점", s.good)}${sec("👎 아쉬운 점", s.bad)}${sec("⚠ 후기에 나온 불편·부작용 경험", s.side)}${sec("💡 사람들이 공유한 팁", s.tips)}`
-      : `<p class="muted" style="margin-top:10px">요약할 만큼 글이 충분하지 않습니다.</p>`}
+      : `<p class="muted" style="margin-top:10px">이 제품을 직접 다룬 후기 글이 적어서 요약하지 않았어요${r.count ? ` (관련 글 ${r.count}개)` : ""}. 제품명을 줄여서 네이버에서 찾아보세요.</p>`}
     ${r.posts && r.posts.length ? `<div class="rvsec"><h3>원문 글</h3>${r.posts.map(p => `<a class="rvpost" href="${esc(p.link)}" target="_blank" rel="noopener">
       ${esc(p.title)}<div class="meta">${esc(p.kind)} · ${esc(p.source)} ${esc(p.date)}${p.ad ? ` · <span style="color:var(--warn)">광고·체험단 표시</span>` : ""}</div></a>`).join("")}</div>` : ""}
     ${link}
@@ -316,7 +322,8 @@ async function loadPair(x) {
   const notes = p.rules.map(r => r.note).filter(Boolean);
   const prod = ps => ps.length ? `<div class="list" style="margin-top:6px">${ps.map(s => `<div class="item"><div><div class="name">${esc(s.name)}</div>
       <div class="meta">${esc(s.company)} · ${esc(Object.entries(s.nutrients).slice(0, 4).map(([k, v]) => k + " " + v.amount + v.unit).join(", "))}</div></div>
-      <button class="btn sm ghost" data-sadd='${esc(JSON.stringify({name: s.name, nutrients: s.nutrients}))}'>약통에</button></div>`).join("")}</div>` : "";
+      <div style="display:flex;gap:6px;flex:0 0 auto"><button class="btn sm ghost" data-srv="${esc(s.name)}">💬 리뷰</button>
+      <button class="btn sm ghost" data-sadd='${esc(JSON.stringify({name: s.name, nutrients: s.nutrients}))}'>약통에</button></div></div>`).join("")}</div>` : "";
   el.innerHTML = `<h2 style="margin-top:24px;font-size:17px">영양제와 함께 먹을 때</h2>
     ${p.nutrients.length ? `<div class="card"><div class="name">${p.nutrients.some(n => n.kind === "deplete") ? "오래 먹으면 부족해지기 쉬운 영양소" : "함께 살펴볼 영양소"}</div>
       ${p.nutrients.map(n => `<div style="margin-top:12px"><b>${esc(n.nutrient)}</b> <span class="chip">근거 ${esc(n.evidence)}</span>
@@ -329,6 +336,7 @@ async function loadPair(x) {
 }
 
 function bindSuppAdd(root) {
+  root.querySelectorAll("[data-srv]").forEach(b => b.onclick = () => showReviews(b.dataset.srv));
   root.querySelectorAll("[data-sadd]").forEach(b => b.onclick = () => {
     const s = JSON.parse(b.dataset.sadd);
     if (!cab.some(c => c.type === "supp" && c.name === s.name)) cab.push({type: "supp", name: s.name, nutrients: s.nutrients});
@@ -344,7 +352,8 @@ $("#ssf").onsubmit = async e => {
   $("#sres").innerHTML = r.items.length ? `<div class="list" style="margin-top:8px">${r.items.map(s => `<div class="item"><div><div class="name">${esc(s.name)}</div>
       <div class="meta">${esc(s.company)} · ${esc(s.intake)}</div>
       <div class="meta">${esc(Object.entries(s.nutrients).map(([k, v]) => k + " " + v.amount + v.unit).join(", ") || "표시 성분 없음")}</div></div>
-      <button class="btn sm ghost" data-sadd='${esc(JSON.stringify({name: s.name, nutrients: s.nutrients}))}'>담기</button></div>`).join("")}</div>
+      <div style="display:flex;gap:6px;flex:0 0 auto"><button class="btn sm ghost" data-srv="${esc(s.name)}">💬 리뷰</button>
+      <button class="btn sm ghost" data-sadd='${esc(JSON.stringify({name: s.name, nutrients: s.nutrients}))}'>담기</button></div></div>`).join("")}</div>
       ${r.limited ? `<p class="meta">※ 시범 키라 검색 결과가 최대 5개입니다.</p>` : ""}`
     : `<p class="muted">결과가 없습니다.</p>`;
   bindSuppAdd($("#sres"));

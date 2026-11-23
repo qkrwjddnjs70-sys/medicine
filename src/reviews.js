@@ -41,6 +41,7 @@ const PROMPT = (name, posts) => `아래는 네이버 블로그·카페에서 '${
 - '${name}'과 상관없는 글(동명 다른 상품, 단순 나열)은 무시하세요.
 - 사용자가 직접 겪은 경험(효과 체감, 맛·크기·삼키기, 가격, 졸림 등)만 담으세요.
   약 설명서·허가사항 같은 일반 정보("임산부 주의", "의사와 상담", "일반의약품이라 처방 없이 구매")는 넣지 마세요.
+- 모든 항목은 글 목록에 그 내용이 실제로 적혀 있을 때만 쓰세요. 흔히 알려진 부작용이라도 글에 없으면 쓰지 마세요.
 - side에는 약을 먹고 '새로 생긴' 불편(졸림, 속쓰림 등)만 넣으세요. 약을 먹은 이유인 증상(두통·몸살·기침 등)은 부작용이 아닙니다.
 - 짧게 쓰세요. 항목은 각 20자 이내의 명사형("다음날 멍함", "알약이 큼")으로. 글에 근거가 없으면 빈 배열로 두세요.
 
@@ -64,7 +65,7 @@ export async function summarize(env, name, posts) {
         messages: [{ role: "user", content: PROMPT(name, posts) }], max_tokens: 900, temperature: 0.2 });
       const out = parseJson(r.response ?? r);
       if (out && out.overview) {
-        const list = (a, n) => (Array.isArray(a) ? a : []).map(String).filter(t => t && t.length <= 40 && !/[぀-ヿ一-鿿]/.test(t)).slice(0, n);
+        const list = (a, n) => (Array.isArray(a) ? a : []).map(String).filter(t => t && t.length <= 40 && !/^(없음|없다|해당 ?없음|-)$/.test(t.trim()) && !/[぀-ヿ一-鿿]/.test(t)).slice(0, n);
         return { overview: String(out.overview).slice(0, 220), good: list(out.good, 4), bad: list(out.bad, 4),
           side: list(out.side, 4), tips: list(out.tips, 3), relevant: out.relevant, model };
       }
@@ -82,7 +83,7 @@ export async function handleReviews(request, env, ctx) {
     return json({ name, ready: false, searchUrl }, false);
 
   const cache = caches.default;
-  const cacheKey = new Request(`https://cache.local/__reviews/v3?q=${encodeURIComponent(name)}`);
+  const cacheKey = new Request(`https://cache.local/__reviews/v6?q=${encodeURIComponent(name)}`);
   const hit = await cache.match(cacheKey);
   if (hit) return hit;
 
@@ -94,6 +95,11 @@ export async function handleReviews(request, env, ctx) {
   } catch (e) {
     return json({ name, ready: true, searchUrl, error: "네이버 검색을 불러오지 못했습니다." }, false);
   }
+  // 관련 글만: 제품명의 모든 낱말(공백 무시)이 제목·본문에 들어간 글. '광동 비타민D' 검색에 '광동 오메가3' 글이 섞이는 것 방지
+  const sq = t => t.replace(/\s+/g, "").toLowerCase();
+  const whole = sq(name);
+  const strict = posts.filter(p => sq(p.title + " " + p.text).includes(whole));
+  posts = strict;  // 다른 제품 글로 요약을 지어내느니, 직접 다룬 글이 적으면 요약을 건너뛴다
   posts.forEach(p => p.ad = AD.test(p.title + " " + p.text));
   const summary = posts.length >= 3 && env.AI ? await summarize(env, name, posts.slice(0, 50)) : null;
   const body = JSON.stringify({ name, ready: true, searchUrl, count: posts.length,
