@@ -569,7 +569,7 @@
      "name": "화이투벤큐연질캡슐",
      "barkiri_name": "화이투벤 큐 연질캡슐 10연질캡슐",
      "category": "종합감기약",
-     "pack": "",
+     "pack": "10캡슐",
      "price_krw": {
       "min": 1500,
       "max": 3000,
@@ -578,7 +578,7 @@
      "pharmacies": 12,
      "price_source": "https://barkiri.com/products/p359",
      "price_date": "2026-11",
-     "unit_price_note": "참고가 1,500~3,000원/포장. 약국 12곳 등록가",
+     "unit_price_note": "참고가 1,500~3,000원/10캡슐 → 1캡슐당 약 193원. 약국 12곳 등록가",
      "auto": true
     },
     {
@@ -718,7 +718,7 @@
      "name": "애드빌리퀴겔",
      "barkiri_name": "애드빌 리퀴겔 연질캡슐 10연질캡슐",
      "category": "해열진통제",
-     "pack": "",
+     "pack": "10캡슐",
      "price_krw": {
       "min": 2000,
       "max": 3500,
@@ -727,7 +727,7 @@
      "pharmacies": 12,
      "price_source": "https://barkiri.com/products/p267",
      "price_date": "2026-11",
-     "unit_price_note": "참고가 2,000~3,500원/포장. 약국 12곳 등록가",
+     "unit_price_note": "참고가 2,000~3,500원/10캡슐 → 1캡슐당 약 259원. 약국 12곳 등록가",
      "auto": true
     },
     {
@@ -978,7 +978,7 @@
      "name": "메이킨큐장용정",
      "barkiri_name": "메이킨큐 40장용정",
      "category": "변비약",
-     "pack": "",
+     "pack": "40정",
      "price_krw": {
       "min": 7500,
       "max": 9000,
@@ -987,7 +987,7 @@
      "pharmacies": 14,
      "price_source": "https://barkiri.com/products/p434",
      "price_date": "2026-11",
-     "unit_price_note": "참고가 7,500~9,000원/포장. 약국 14곳 등록가",
+     "unit_price_note": "참고가 7,500~9,000원/40정 → 1정당 약 209원. 약국 14곳 등록가",
      "auto": true
     },
     {
@@ -1248,7 +1248,7 @@
      "name": "헤파토스시럽",
      "barkiri_name": "헤파토스시럽 20ml 30앰플",
      "category": "숙취해소제·간장약",
-     "pack": "",
+     "pack": "30앰플",
      "price_krw": {
       "min": 53000,
       "max": 100000,
@@ -1257,7 +1257,7 @@
      "pharmacies": 3,
      "price_source": "https://barkiri.com/products/p1124",
      "price_date": "2026-11",
-     "unit_price_note": "참고가 53,000~100,000원/포장. 약국 3곳 등록가",
+     "unit_price_note": "참고가 53,000~100,000원/30앰플 → 1앰플당 약 2,289원. 약국 3곳 등록가",
      "auto": true
     },
     {
@@ -1296,7 +1296,7 @@
      "name": "레보골드액",
      "barkiri_name": "레보골드액 15ml 60바이알",
      "category": "숙취해소제·간장약",
-     "pack": "",
+     "pack": "60바이알",
      "price_krw": {
       "min": 80000,
       "max": 130000,
@@ -1305,14 +1305,14 @@
      "pharmacies": 3,
      "price_source": "https://barkiri.com/products/p1544",
      "price_date": "2026-11",
-     "unit_price_note": "참고가 80,000~130,000원/포장. 약국 3곳 등록가",
+     "unit_price_note": "참고가 80,000~130,000원/60바이알 → 1바이알당 약 1,694원. 약국 3곳 등록가",
      "auto": true
     },
     {
      "name": "쓸기담50밀리그램연질캡슐",
      "barkiri_name": "쓸기담 50mg 60연질캡슐",
      "category": "숙취해소제·간장약",
-     "pack": "",
+     "pack": "60캡슐",
      "price_krw": {
       "min": 15000,
       "max": 15000,
@@ -1321,7 +1321,7 @@
      "pharmacies": 1,
      "price_source": "https://barkiri.com/products/p2005",
      "price_date": "2026-11",
-     "unit_price_note": "참고가 15,000~15,000원/포장. 약국 1곳 등록가",
+     "unit_price_note": "참고가 15,000~15,000원/60캡슐 → 1캡슐당 약 250원. 약국 1곳 등록가",
      "auto": true
     },
     {

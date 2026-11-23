@@ -95,7 +95,7 @@ def pack_of(bname):
     m = re.search(r"(\d+(?:\.\d+)?)\s*(ml|mL|g)\s*(\d+)\s*(병|포|개)", bname)
     if m:
         return f"{m.group(1)}{m.group(2)}×{m.group(3)}{m.group(4)}", int(m.group(3)), m.group(4)
-    m = re.search(r"(\d+)\s*(정|캡슐|포|병|매|개)", bname)
+    m = re.search(r"(\d+)\s*(?:연질|장용|경질)?(정|캡슐|포|병|매|개|앰플|바이알)", bname)
     if m:
         return f"{m.group(1)}{m.group(2)}", int(m.group(1)), m.group(2)
     return "", 0, ""
