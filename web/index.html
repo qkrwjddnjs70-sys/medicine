@@ -192,6 +192,14 @@ $("#sf").onsubmit = async e => {
 };
 
 
+// 발키리(약국 영수증 인증 가격) 검색 링크. '판시딜캡슐'은 안 잡히고 '판시딜'은 잡혀서 제형 꼬리를 뗀 이름으로 검색
+const brandStem = n => {
+  let b = n.replace(/\(.*?\)|\[.*?\]/g, "").replace(/\d+(\.\d+)?\s*(밀리그램|밀리그람|mg|ml|밀리리터|그램|%)/gi, "").replace(/[\d.%]+$/, "").trim();
+  const t = b.replace(/(이알서방정|서방정|연질캡슐|장용캡슐|경질캡슐|장용정|츄어블정|필름코팅정|발포정|내복액|현탁액|건조시럽|시럽|캡슐|캅셀|과립|에어로졸|분무액|패취|정|산|액)$/, "");
+  return t.length >= 2 ? t : b;
+};
+const priceUrl = n => "/go/price?q=" + encodeURIComponent(n);
+const priceBtn = (n, cls = "btn sm ghost") => `<a class="${cls}" style="text-decoration:none;display:inline-block" href="${priceUrl(n)}" target="_blank" rel="noopener" title="발키리(약국 영수증 인증 가격)에서 '${esc(brandStem(n))}' 검색">💰 약국별 가격 ↗</a>`;
 const fmtN = n => n >= 10000 ? (Math.round(n / 1000) / 10) + "만" : n.toLocaleString("ko-KR");
 const thumb = x => x.img ? `<img class="thumb" src="${x.img}" alt="" loading="lazy">` : "";
 
@@ -215,7 +223,7 @@ function showCategory(c) {
       ${b.badges && b.badges.length ? `<div class="bdgs">${b.badges.map(g => `<span class="bdg ${g.k}" title="${esc(g.h)}">${g.k === "pop" ? "🏆 " : g.k === "free" ? "✓ " : ""}${esc(g.t)}</span>`).join("")}</div>` : ""}
       <div>${b.ingr.map(i => `<div class="ing"><span>${esc(i.short)} <b>${i.amount}${esc(i.unit)}</b></span><span class="r">${esc(i.role)}</span></div>`).join("")}
         ${b.basis ? `<div class="meta" style="margin-top:4px">기준: ${esc(b.basis)}</div>` : ""}</div>
-      <div style="display:flex;gap:6px"><button class="btn sm ghost" data-cadd="b${i}">약통에</button><button class="btn sm" data-csame="b${i}">같은 성분 약</button><button class="btn sm ghost" data-crv="b${i}">💬 리뷰</button></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm ghost" data-cadd="b${i}">약통에</button><button class="btn sm" data-csame="b${i}">같은 성분 약</button><button class="btn sm ghost" data-crv="b${i}">💬 리뷰</button>${priceBtn(b.name)}</div>
     </div>`; };
   const groupRow = (g, gi) => `<div class="item" style="display:block">
       <div class="name">${esc(g.key)} <span class="meta">· ${g.items.length}개 제품</span></div>
@@ -297,7 +305,8 @@ async function showSame(x) {
         <b>제형</b><span>${esc(r.form)}</span>
         ${t.dosage ? `<b>용법</b><span>${esc(t.dosage.text)}</span>` : ""}
       </div>
-      <button class="btn sm ghost rvbtn" id="rvSame">💬 커뮤니티 리뷰 보기</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn sm ghost" id="rvSame">💬 커뮤니티 리뷰 보기</button>${priceBtn(x.name)}</div>
+      <p class="meta" style="margin:4px 0 0">약국별 가격은 외부 사이트 '발키리'의 영수증 인증 자료로 연결됩니다(일부는 로그인 필요).</p>
     </div>
     <div class="card">
       <div class="name">성분·함량·제형이 똑같은 제품 ${r.same.length}개</div>${r.note ? `<p class="muted">${esc(r.note)}</p>` : ""}
