@@ -38,6 +38,7 @@ function page({ url, title, desc, h1, body, crumbs = [], index = true, jsonld = 
 ${index ? "" : '<meta name="robots" content="noindex,follow">'}
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:type" content="article"><meta property="og:url" content="${BASE}${url}"><meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="성분노트"><meta property="og:image" content="${BASE}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : ""}
 <link rel="stylesheet" href="/static.css">
 </head><body>

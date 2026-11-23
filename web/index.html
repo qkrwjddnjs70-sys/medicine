@@ -14,6 +14,13 @@
 <title>성분노트 — 같은 성분 약 찾기·약 영양제 중복 체크</title>
 <meta name="description" content="약국 일반의약품 성분 비교, 같은 성분 약 찾기, 감기약·진통제·영양제 같이 먹을 때 겹치는 성분 확인. 식약처 허가정보 기반.">
 <link rel="canonical" href="https://medicine.qkrwjddnjs70.workers.dev/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="성분노트"><meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://medicine.qkrwjddnjs70.workers.dev/">
+<meta property="og:title" content="성분노트 — 당신의 건강을 위한 모든 것">
+<meta property="og:description" content="같은 성분 약 찾기, 약·영양제 중복 체크, 약 간단 비교. 식약처 허가정보 기반.">
+<meta property="og:image" content="https://medicine.qkrwjddnjs70.workers.dev/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="naver-site-verification" content="d8c3f881783b4ca252640382da6b4b5114601431" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -155,6 +162,11 @@ input:focus,select:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 4p
 @media(min-width:640px){.toast{bottom:28px}}
 /* 비교표 */
 .ctable{padding:12px 10px;overflow:hidden}
+.csum{margin-bottom:12px;padding:14px 16px;line-height:1.6}
+.csum .cst{font-weight:800;font-size:15px;margin-bottom:6px;color:var(--brand-dk)}
+.csum ul{margin:0;padding-left:18px}.csum li{margin:3px 0}
+.csum .csd{margin-top:10px;padding-top:10px;border-top:1.5px dashed var(--line)}
+.csum .csd p{margin:4px 0}
 .crow{display:grid;gap:6px;align-items:center;padding:8px 2px;border-top:1px solid var(--line);font-size:13px;line-height:1.4;overflow-wrap:anywhere}
 .crow > div:not(.ch){text-align:center}
 .crow .ch{font-weight:700;color:var(--sub);font-size:12px}
@@ -586,6 +598,49 @@ function toast(msg) {
   const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t);
   setTimeout(() => t.classList.add("bye"), 1800); setTimeout(() => t.remove(), 2300);
 }
+// ── 비교 한눈에 보기: 표를 사람 말로 요약(규칙 기반, 판정·추천 아님)
+function cmpSummary(items, names, common) {
+  const nm = b => `<b>${esc(brandStem(b.name))}</b>`;
+  const uniq = b => [...new Set(b.ingr.map(i => i.short))];
+  const purposes = b => [...new Set(b.ingr.map(i => (i.role || "").replace(/\(.*?\)/g, "").trim()).filter(Boolean))];
+  const herbal = b => { const r = b.ingr.filter(i => /생약/.test(i.role || "")).length; return r && r >= b.ingr.length / 2; };
+  const kind = b => { const n = uniq(b).length; return n === 1 ? "한 가지 성분만 든 단일제" : `${n}가지 성분을 섞은 복합제${herbal(b) ? "(생약 위주)" : ""}`; };
+  const lines = items.map(b => {
+    const p = purposes(b);
+    return `${nm(b)}: ${kind(b)}${p.length ? ` · ${p.slice(0, 3).map(esc).join(", ")} 쪽` : ""}${b.form ? ` · ${esc(b.form)}` : ""}`;
+  });
+  const out = [];
+  if (items.length > 1) {
+    const pSets = items.map(b => new Set(purposes(b)));
+    const sharedP = [...pSets[0]].filter(p => pSets.every(s => s.has(p)));
+    const amtStr = (b, n) => { const i = b.ingr.find(i => i.short === n); return `${i.amount}${i.unit}`; };
+    if (!common.length) {
+      out.push(sharedP.length
+        ? `${items.length === 2 ? "둘 다" : "모두"} <b>${esc(sharedP[0])}</b> 쪽 약이지만 <b>겹치는 성분이 없어요</b>. 같은 증상을 다른 방식으로 다루는 약이에요.`
+        : `<b>겹치는 성분이 없고</b> 쓰임새도 달라요. 서로 다른 증상에 쓰는 약이에요.`);
+    } else {
+      const diffAmt = common.filter(n => new Set(items.map(b => amtStr(b, n))).size > 1);
+      out.push(`공통 성분: <b>${common.map(esc).join(", ")}</b>` +
+        (diffAmt.length ? ` (함량 다름: ${diffAmt.slice(0, 2).map(n => `${esc(n)} ${items.map(b => esc(amtStr(b, n))).join(" / ")}`).join(", ")})` : ""));
+      items.forEach(b => {
+        const only = uniq(b).filter(n => !common.includes(n));
+        if (only.length) out.push(`${nm(b)}에만 있는 것: ${only.slice(0, 4).map(n => { const r = (b.ingr.find(i => i.short === n) || {}).role; return esc(n) + (r ? `(${esc(r.replace(/\(.*?\)/g, ""))})` : ""); }).join(", ")}${only.length > 4 ? ` 외 ${only.length - 4}가지` : ""}`);
+      });
+      out.push(`⚠️ 같이 먹으면 <b>${common.slice(0, 3).map(esc).join(", ")}</b>이(가) 겹쳐요. 함께 먹기 전에 약사에게 물어보세요.`);
+    }
+    const allF = [...new Set(items.flatMap(b => b.flags))];
+    allF.forEach(f => {
+      const has = items.filter(b => b.flags.includes(f));
+      if (has.length < items.length) out.push(`${has.map(nm).join(", ")}에만 <b>${esc(f)}</b> 주의 표시가 있어요.`);
+    });
+    if (allF.length && allF.every(f => items.every(b => b.flags.includes(f)))) out.push(`모두 <b>${allF.map(esc).join(", ")}</b> 주의 표시가 있어요.`);
+    const singles = items.filter(b => uniq(b).length === 1), combos = items.filter(b => uniq(b).length > 2);
+    if (singles.length && combos.length) out.push(`단일제는 한 가지 증상을 겨냥하고, 복합제는 여러 증상을 한 번에 다루는 대신 필요 없는 성분까지 먹게 될 수 있어요.`);
+  }
+  return `<div class="card csum"><div class="cst">🔎 한눈에 보기</div>
+    <ul>${lines.map(l => `<li>${l}</li>`).join("")}</ul>
+    ${out.length ? `<div class="csd">${out.map(l => `<p>${l}</p>`).join("")}</div>` : ""}</div>`;
+}
 const cmpBtn = (seq, k) => `<button class="act a5${inCmp(seq) ? " on" : ""}" data-cmp="${k}"><i>⚖️</i><b>${inCmp(seq) ? "비교 중" : "비교"}</b></button>`;
 
 async function renderCmp() {
@@ -609,7 +664,7 @@ async function renderCmp() {
   const rowH = (label, cells, cls = "") => `<div class="crow ${cls}" ${col}><div class="ch">${label}</div>${cells.map(c => `<div>${c}</div>`).join("")}</div>`;
   $("#cmpBody").innerHTML = `
     ${items.length === 1 ? `<div class="ok" style="margin-bottom:10px">하나 더 담으면 나란히 비교돼요. 최대 3개까지 담을 수 있어요.</div>` : ""}
-    ${same ? `<div class="ok" style="margin-bottom:10px">성분과 함량이 모두 같아요. 효과는 같다고 보고, 차이는 제형·포장·가격이에요.</div>` : ""}
+    ${same ? `<div class="ok" style="margin-bottom:10px">성분과 함량이 모두 같아요. 효과는 같다고 보고, 차이는 제형·포장·가격이에요.</div>` : cmpSummary(items, names, common)}
     <div class="card ctable">
       <div class="crow chead" ${col}><div></div>${items.map(b => `<div>
         ${b.img ? `<img src="${b.img}" alt="">` : `<div class="noimg">💊</div>`}
