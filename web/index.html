@@ -33,6 +33,7 @@ header{background:var(--card);border-bottom:1px solid var(--line);position:stick
 nav{display:flex;gap:4px}
 nav button{border:0;background:none;padding:8px 12px;border-radius:8px;font:inherit;color:var(--sub);cursor:pointer}
 nav button.on{background:var(--brand-soft);color:var(--brand);font-weight:700}
+.badge[hidden]{display:none!important}
 .badge{display:inline-block;min-width:18px;padding:0 6px;border-radius:9px;background:var(--brand);color:#fff;font-size:11px;margin-left:4px}
 main{padding:20px 0 60px}
 h2{font-size:20px;margin:0 0 4px}
@@ -274,6 +275,7 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;
 let cab = [];
 try { cab = JSON.parse(localStorage.getItem("cab") || "[]"); } catch(e) {}
 const save = () => { try { localStorage.setItem("cab", JSON.stringify(cab)); } catch(e) {} $("#cnt").textContent = cab.length; $("#cnt").hidden = !cab.length; };
+$("#cnt").textContent = cab.length; $("#cnt").hidden = !cab.length;
 
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
