@@ -297,6 +297,10 @@ nav button.on{background:var(--brand-soft);color:var(--brand-dk);font-weight:800
 <script>
 const NUT = {"비타민D":"μg (1μg=40IU)","비타민A":"μg RAE","비타민C":"mg","비타민E":"mg α-TE","비타민B6":"mg","엽산":"μg DFE","나이아신":"mg NE","아연":"mg","철":"mg","칼슘":"mg","마그네슘":"mg","셀레늄":"μg"};
 const $ = s => document.querySelector(s);
+// 참고가(발키리 약국 등록가) — 화면 그리기 전에 받아 둔다
+let PRICES = null;
+const pricesReady = fetch("data/otc_prices.json").then(r => r.json()).catch(() => ({ categories: {} }))
+  .then(d => { PRICES = Object.values(d.categories || {}).flatMap(c => c.products || []).filter(p => p.price_krw); });
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let cab = [];
 try { cab = JSON.parse(localStorage.getItem("cab") || "[]"); } catch(e) {}
@@ -321,7 +325,7 @@ $("#sf").onsubmit = async e => {
   const q = $("#q").value.trim(); if (q.length < 2) return;
   $("#same").innerHTML = ""; $("#results").innerHTML = `<div class="spinner">검색 중…</div>`;
   await Engine.load();
-  const cat = Engine.findCategory(q);
+  await pricesReady; const cat = Engine.findCategory(q);
   if (cat) return showCategory(cat);
   const r = Engine.search(q);
   if (!r.length) { $("#results").innerHTML = `<div class="card muted">검색 결과가 없습니다. 제품명을 조금 줄여 보세요.</div>`; return; }
@@ -357,7 +361,7 @@ const priceAct = n => `<a class="act a4" href="${priceUrl(n)}" target="_blank" r
 const fmtN = n => n >= 10000 ? (Math.round(n / 1000) / 10) + "만" : n.toLocaleString("ko-KR");
 const thumb = x => x.img ? `<img class="thumb" src="${x.img}" alt="" loading="lazy">` : "";
 
-Engine.load().then(() => {
+Promise.all([Engine.load(), pricesReady]).then(() => {
   $("#catchips").innerHTML = Engine.categoryList().map(c => `<button data-cat="${c.id}">${esc(c.title)}</button>`).join("");
   document.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { $("#q").value = b.textContent; showCategory(Engine.categoryById(b.dataset.cat)); });
   // 정적 페이지(/drug/…, /cat/…)에서 넘어온 링크: /?seq=…(&rv=1), /?cat=…
@@ -540,9 +544,6 @@ $("#ssf").onsubmit = async e => {
 };
 
 // ── 참고가: data/otc_prices.json(발키리 영수증 인증가 수집분)에 있는 제품만. 이름(제형 꼬리 뗀 것)으로 맞춘다
-let PRICES = null;
-const pricesReady = fetch("data/otc_prices.json").then(r => r.json()).catch(() => ({ categories: {} }))
-  .then(d => { PRICES = Object.values(d.categories || {}).flatMap(c => c.products || []).filter(p => p.price_krw); });
 // 괄호·공백·'밀리그램' 뗀 이름이 참고가 제품명으로 시작해야 같은 제품(판시딜액5% ≠ 판시딜캡슐, 알마겔정 ≠ 알마겔현탁액)
 const pkey = n => n.replace(/\(.*?\)|\[.*?\]/g, "").replace(/\s+/g, "").replace(/(밀리그램|밀리그람|mg)/gi, "").replace(/캅셀/g, "캡슐");
 function priceFor(name) {

@@ -307,7 +307,7 @@ const Engine = (() => {
              parts: c.split ? c.split.map(sp => sp.title) : null, popUpdated: POP.updated || null };
   }
   const categoryList = () => CATS.categories.map(c => ({ id: c.id, title: c.title }));
-  const categoryById = id => category(CATS.categories.find(c => c.id === id));
+  const categoryById = id => { const c = CATS.categories.find(c => c.id === id); return c ? category(c) : null; };
 
   return { load, search, same, check, pairingFor, get: seq => BYSEQ && BYSEQ.get(seq),
            findCategory: q => { const c = findCategory(q); return c ? category(c) : null; }, categoryList, categoryById,
