@@ -78,6 +78,16 @@ details summary{cursor:pointer;color:var(--brand);font-weight:500}
 .chip.role{background:var(--brand-soft);color:var(--brand)}
 .sec{font-size:17px;margin:24px 0 4px}
 ul.pts{margin:8px 0 0;padding-left:18px} ul.pts li{margin:3px 0}
+.rvbtn{margin-top:10px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.sheet .box{background:var(--card);color:var(--ink);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px 24px}
+@media(min-width:640px){.sheet{align-items:center}.sheet .box{border-radius:18px}}
+.sheet .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sheet .x{border:0;background:none;font-size:22px;color:var(--sub);cursor:pointer}
+.rvsec{margin-top:14px}.rvsec h3{font-size:14px;margin:0 0 4px}
+.rvsec ul{margin:0;padding-left:18px}.rvsec li{margin:2px 0}
+.rvpost{display:block;padding:8px 0;border-top:1px dashed var(--line);color:var(--ink);text-decoration:none;font-size:14px}
+.rvpost .meta{font-size:12px}
 footer{color:var(--sub);font-size:12px;text-align:center;padding:24px 16px}
 nav button{white-space:nowrap}
 @media(max-width:480px){.logo small{display:none}}
@@ -197,7 +207,7 @@ function showCategory(c) {
         <div style="min-width:0"><div class="name">${esc(b.name)}</div><div class="meta">${esc(b.company)} · ${esc(b.form)}</div>${flagChips(b.flags)}</div></div>
       <div>${b.ingr.map(i => `<div class="ing"><span>${esc(i.short)} <b>${i.amount}${esc(i.unit)}</b></span><span class="r">${esc(i.role)}</span></div>`).join("")}
         ${b.basis ? `<div class="meta" style="margin-top:4px">기준: ${esc(b.basis)}</div>` : ""}</div>
-      <div style="display:flex;gap:6px"><button class="btn sm ghost" data-cadd="b${i}">약통에</button><button class="btn sm" data-csame="b${i}">같은 성분 약</button></div>
+      <div style="display:flex;gap:6px"><button class="btn sm ghost" data-cadd="b${i}">약통에</button><button class="btn sm" data-csame="b${i}">같은 성분 약</button><button class="btn sm ghost" data-crv="b${i}">💬 리뷰</button></div>
     </div>`; };
   const groupRow = (g, gi) => `<div class="item" style="display:block">
       <div class="name">${esc(g.key)} <span class="meta">· ${g.items.length}개 제품</span></div>
@@ -223,6 +233,40 @@ function showCategory(c) {
     <p class="disc">식약처 허가정보 기반 참고 정보이며 특정 제품을 추천하지 않습니다. 증상·복용 중인 약을 약사에게 알리고 상담하세요.</p>`;
   document.querySelectorAll("[data-csame]").forEach(b => b.onclick = () => { showSame(pick[b.dataset.csame]); window.scrollTo({top: 0}); });
   document.querySelectorAll("[data-cadd]").forEach(b => b.onclick = () => addToCab(pick[b.dataset.cadd], b));
+  document.querySelectorAll("[data-crv]").forEach(b => b.onclick = () => showReviews(pick[b.dataset.crv].name));
+}
+
+
+async function showReviews(name) {
+  document.querySelector(".sheet")?.remove();
+  const el = document.createElement("div");
+  el.className = "sheet";
+  el.innerHTML = `<div class="box" role="dialog" aria-modal="true"><div class="hd"><div class="name" style="font-size:17px">💬 커뮤니티 리뷰 요약</div>
+    <button class="x" aria-label="닫기">×</button></div><div id="rvbody"><div class="spinner">네이버 블로그·카페 글을 모아 요약하는 중… (10초쯤 걸릴 수 있어요)</div></div></div>`;
+  const close = () => { el.remove(); document.removeEventListener("keydown", onKey); };
+  const onKey = e => { if (e.key === "Escape") close(); };
+  el.onclick = e => { if (e.target === el || e.target.classList.contains("x")) close(); };
+  document.addEventListener("keydown", onKey);
+  document.body.appendChild(el);
+  const body = el.querySelector("#rvbody");
+  let r;
+  try { r = await (await fetch("/api/reviews?q=" + encodeURIComponent(name))).json(); }
+  catch (e) { body.innerHTML = `<p class="muted">리뷰를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>`; return; }
+  const link = r.searchUrl ? `<a class="btn sm ghost" style="display:inline-block;margin-top:12px;text-decoration:none" href="${r.searchUrl}" target="_blank" rel="noopener">네이버에서 직접 보기 ↗</a>` : "";
+  if (!r.ready || r.error) {
+    body.innerHTML = `<p class="muted">${r.ready ? esc(r.error) : "리뷰 요약 기능을 준비 중입니다. 아래 버튼으로 네이버 후기를 바로 볼 수 있어요."}</p>${link}`; return;
+  }
+  const s = r.summary, li = a => (a || []).filter(Boolean).map(t => `<li>${esc(t)}</li>`).join("");
+  const sec = (title, a) => a && a.length ? `<div class="rvsec"><h3>${title}</h3><ul>${li(a)}</ul></div>` : "";
+  body.innerHTML = `
+    <p class="meta" style="margin:4px 0 0">'${esc(r.name)} 후기' 글 ${r.count}개 기준 · ${esc(r.at || "")}${r.adCount ? ` · 광고·체험단 표시 ${r.adCount}개 포함` : ""}</p>
+    ${s ? `<p style="margin:10px 0 0">${esc(s.overview)}</p>
+      ${sec("👍 자주 나온 좋은 점", s.good)}${sec("👎 아쉬운 점", s.bad)}${sec("⚠ 후기에 나온 불편·부작용 경험", s.side)}${sec("💡 사람들이 공유한 팁", s.tips)}`
+      : `<p class="muted" style="margin-top:10px">요약할 만큼 글이 충분하지 않습니다.</p>`}
+    ${r.posts && r.posts.length ? `<div class="rvsec"><h3>원문 글</h3>${r.posts.map(p => `<a class="rvpost" href="${esc(p.link)}" target="_blank" rel="noopener">
+      ${esc(p.title)}<div class="meta">${esc(p.kind)} · ${esc(p.source)} ${esc(p.date)}${p.ad ? ` · <span style="color:var(--warn)">광고·체험단 표시</span>` : ""}</div></a>`).join("")}</div>` : ""}
+    ${link}
+    <p class="disc">개인 후기를 AI가 자동 요약한 것으로 사실과 다를 수 있고, 효과·안전성을 보증하지 않습니다. 광고·체험단 글이 섞여 있을 수 있습니다. 복용은 약사와 상담하세요.</p>`;
 }
 
 async function showSame(x) {
@@ -240,6 +284,7 @@ async function showSame(x) {
         <b>제형</b><span>${esc(r.form)}</span>
         ${t.dosage ? `<b>용법</b><span>${esc(t.dosage.text)}</span>` : ""}
       </div>
+      <button class="btn sm ghost rvbtn" id="rvSame">💬 커뮤니티 리뷰 보기</button>
     </div>
     <div class="card">
       <div class="name">성분·함량·제형이 똑같은 제품 ${r.same.length}개</div>${r.note ? `<p class="muted">${esc(r.note)}</p>` : ""}
@@ -257,6 +302,7 @@ async function showSame(x) {
         <p style="margin:6px 0">${esc(a.about)}</p><p class="meta" style="margin:0">⚠ ${esc(a.caution)}</p></div>`).join("")}</div>` : ""}
     <div id="pair"><div class="spinner">함께 챙길·피할 영양제 확인 중…</div></div>
     <p class="disc">식약처 허가정보 기반 참고 정보이며 진단·처방이 아닙니다. 복용 전 약사와 상담하세요.</p>`;
+  $("#rvSame").onclick = () => showReviews(x.name);
   loadPair(x);
 }
 
