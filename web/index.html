@@ -131,7 +131,13 @@ h2::before{content:attr(data-emo);margin-right:6px}
 .lead{font-size:14px}
 input,select{border:2px solid var(--line);border-radius:16px;padding:12px 14px}
 input:focus,select:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-soft)}
-.search input{border-radius:999px;padding-left:18px;background:#fff}
+/* 검색창: 입력칸과 버튼을 한 알약 안에 */
+.search{gap:4px;background:#fff;border:2px solid var(--line);border-radius:999px;padding:4px;transition:border-color .15s,box-shadow .15s}
+.search:focus-within{border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-soft)}
+.search input{border:0;border-radius:999px;padding:8px 6px 8px 14px;background:transparent}
+.search input:focus{border:0;box-shadow:none}
+.search .btn,.search .btn.ghost{box-shadow:none;padding:8px 18px;font-size:14px}
+.search .btn:active{transform:scale(.95);box-shadow:none}
 .btn{font-family:var(--cute);font-weight:700;font-size:15px;border-radius:999px;padding:10px 18px;background:var(--brand);box-shadow:0 3px 0 var(--brand-dk);transition:transform .1s,box-shadow .1s}
 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--brand-dk)}
 .btn.ghost{background:var(--brand-soft);color:var(--brand-dk);box-shadow:0 3px 0 #b8e6d2}
@@ -153,12 +159,8 @@ input:focus,select:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 4p
 .chip.role{background:var(--brand-soft);color:var(--brand-dk)}
 .ing{border-top:2px dotted var(--line)}
 .cats{gap:8px}
-.cats button{border:0;border-radius:999px;padding:7px 14px;font-family:var(--cute);font-weight:600;font-size:14px;box-shadow:0 2px 0 rgba(0,0,0,.05)}
-.cats button:nth-child(4n+1){background:var(--brand-soft);color:var(--brand-dk)}
-.cats button:nth-child(4n+2){background:var(--pink-soft);color:#c94a68}
-.cats button:nth-child(4n+3){background:var(--yel-soft);color:#9a6a00}
-.cats button:nth-child(4n){background:var(--sky-soft);color:#2f66ad}
-.cats button:hover{filter:brightness(.97)}
+.cats button{border:1.5px solid #cfe8ac;border-radius:999px;padding:6px 14px;font-family:var(--cute);font-weight:600;font-size:14px;background:#eef8e0;color:#3f6b14}
+.cats button:hover,.cats button:active{background:#e2f2cb;border-color:#b5da82;color:#355c0f}
 .warn{border-left:0;border-radius:20px;border:2px solid transparent}
 .warn.위험{border-color:#ffc9c4} .warn.주의{border-color:#fbdc9c} .warn.참고{border-color:#c6dbf7}
 .ok{border-radius:20px}
