@@ -1,0 +1,114 @@
+"""분류 대표 브랜드 카드용 후기 요약 미리 만들기 → web/data/review_digest.json
+
+배포된 /api/reviews(네이버 공식 검색 API → Workers AI 요약, 7일 캐시)를 브랜드마다 한 번씩 불러
+카드에 띄울 짧은 요약(분위기 한 줄 + 좋은 점·불편 몇 개)만 모은다. 화면은 이 파일만 읽어서 즉시 보여주고,
+'리뷰' 버튼은 지금처럼 실시간 전체 요약을 연다.
+  python build_reviews.py          # 월 1회쯤 (브랜드 90개 안팎, 3초 간격)
+  python build_reviews.py --missing  # 요약이 비어 있는 브랜드만 다시
+  python build_reviews.py --tidy     # 받아 둔 요약을 손질 규칙만 다시 적용
+"""
+import datetime, json, os, re, sys, time, urllib.parse, urllib.request
+
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+JUNK = re.compile(r"[぀-ヿ一-鿿]")  # AI가 섞는 한자·일본어
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(ROOT, "web", "data", "review_digest.json")
+API = "https://medicine.qkrwjddnjs70.workers.dev/api/reviews?q="
+
+
+# ── 카드에 띄우기 전 손질: 내용 없는 문장·의학적 단정·제형과 안 맞는 말·중복을 뺀다
+META = re.compile(r"(에 대한|에 관한|관련(된)?) ?(후기|정보|의견|글|경험|비교)[가이은는을를]? ?(많|있|다양|분분|공유|존재)"
+                  r"|^(효과|가격|효능|가격과 효능|효과와 가격|가격과 구매 후기 등|복용 경험과 효과|효과와 부작용|부작용과 효능)[에과와 ]"
+                  r"|가격(은|이|대가)? ?(약국|곳|제품)?(마다|에 따라)? ?(다르|다양|천차만별)|가격 비교|공존한다|사용 후기가 많다|구매 후기가 많다|\d[\d,]*원|공유하는 글|에 대해 언급|질문")
+SAID = re.compile(r"후기|사용자|사람|다고|라고|평가|경험|언급")  # 전하는 말투인 문장만(사실 단정 문장은 뺌)
+RISKY = re.compile(r"임산부|임신|아기|어린이|아이|안전하|위험|성분을 포함|출시되|편의점|약국에서 구매|으로 알려져 있")
+BAD_CHIP = re.compile(r"^(부작용|부작용 경험|부작용 우려|부작용 있음|가격|주의 필요|위험할 수 있다|효과 차이|후기가 좀 부정적|복용 방법|가격 차이|가격 다름|용량에 따른 가격 차이|가격이 곳에 따라 다르다|가격 차이 있음|가격 비교 쉬움|직접 비교하기 좋다|단종|품절|품절 현상|과민반응 가능성|부작용은 거의 언급되지 않음|부작용이 있다)$"
+                      r"|보다 (낫|좋)|안전|광고|홍보|사용 금지|주의가 필요|위험|감기 약|활명수 느낌|쉽게 찾음|쉽게 구매|구매가 편리")
+LIQUID = re.compile(r"액|시럽|패취|패치|스프레이|산$|과립|폼|현탁")
+
+
+def sentences(t):
+    out = []
+    for x in re.split(r"(?<=[.!?。])\s+", t or ""):
+        x = re.sub(r"^(그러나|하지만|또한|그리고|다만)\s*,?\s*", "", x.strip())
+        if x:
+            out.append(x if x.endswith((".", "!", "?")) else x + ".")
+    return out
+
+
+def tidy(brand, it):
+    keep = [s for s in sentences(JUNK.sub("", it.get("overview", ""))) if len(s) >= 8 and SAID.search(s) and not META.search(s) and not RISKY.search(s)]
+    ov = " ".join(keep[:2]).strip()
+    if len(ov) > 95:
+        ov = keep[0] if keep and len(keep[0]) <= 95 else ""
+    def chips(a, good):
+        out = []
+        for c in a or []:
+            c = JUNK.sub("", c).strip(" .")
+            if not c or len(c) > 16 or BAD_CHIP.search(c) or any(c[:3] == o[:3] or o in c or c in o for o in out):
+                continue
+            if LIQUID.search(brand) and re.search(r"알약|삼키기", c):
+                continue  # 물약·패치에 '알약이 큼' 같은 엉뚱한 말
+            out.append(c)
+        return out[:3]
+    good = chips(it.get("good"), True)
+    bad = [c for c in chips(it.get("bad"), False) if not any(c in g or (c == "졸림" and "졸" in g) for g in good)]
+    it.update(overview=ov, good=good, bad=bad)
+    return it
+
+
+def fetch(name):
+    with urllib.request.urlopen(urllib.request.Request(API + urllib.parse.quote(name), headers={"User-Agent": "seongbunnote-build"}), timeout=90) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def main():
+    cats = json.load(open(os.path.join(ROOT, "web", "data", "categories.json"), encoding="utf-8"))["categories"]
+    old = json.load(open(OUT, encoding="utf-8")) if os.path.exists(OUT) else {"items": {}}
+    only_missing = "--missing" in sys.argv
+    if "--tidy" in sys.argv:  # 받아 둔 요약만 다시 손질
+        items = old.get("items", {})
+        for b, it in items.items():
+            if it.get("overview") or it.get("good"):
+                tidy(b, it)
+        save(items); print("tidied"); return
+    items = old.get("items", {})
+    brands = list(dict.fromkeys(b for c in cats for b in c["brands"]))
+    for b in brands:
+        if only_missing and items.get(b, {}).get("overview"):
+            continue
+        r = None
+        for attempt in range(2):
+            try:
+                r = fetch(b)
+                break
+            except Exception as e:
+                print("ERR", b, e, flush=True)
+                time.sleep(5)
+        time.sleep(3)
+        if not r or not r.get("summary"):
+            print("--", b, "요약 없음", (r or {}).get("count"), flush=True)
+            if b not in items:
+                items[b] = {"count": (r or {}).get("count", 0)}
+            continue
+        s = r["summary"]
+        if JUNK.search(s.get("overview", "")):
+            s["overview"] = JUNK.sub("", s["overview"]).replace("  ", " ")
+        items[b] = tidy(b, {"q": r.get("name"), "count": r.get("count", 0), "ads": r.get("adCount", 0), "overview": s.get("overview", ""),
+                    "good": s.get("good", []), "bad": s.get("bad", []) + s.get("side", []), "at": r.get("at")})
+        print("OK", b, r.get("count"), s.get("overview", "")[:40], flush=True)
+        save(items)
+    save(items)
+    print("saved", OUT, sum(1 for v in items.values() if v.get("overview")), "/", len(brands))
+
+
+def save(items):
+    data = {"updated": datetime.date.today().isoformat(), "items": items,
+            "note": "네이버 블로그·카페 후기 글을 AI가 자동 요약. 효과·안전성 보증 아님, 광고·체험단 글 섞일 수 있음."}
+    with open(OUT, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=1)
+
+
+if __name__ == "__main__":
+    main()

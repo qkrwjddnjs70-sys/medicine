@@ -153,6 +153,21 @@ input:focus,select:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 4p
 .acts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:2px}
 .act.a5{background:#eef8e0;color:#3f6b14}
 .act.a5.on{background:#3f8a1c;color:#fff}
+.ingd{border-top:2px dotted var(--line);padding-top:6px}
+.ingd summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--ink);padding:4px 0}
+.ingd summary::-webkit-details-marker{display:none}
+.ingd summary .ingr{flex:1;min-width:0;font-weight:500;font-size:12.5px;color:var(--brand);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ingd summary::after{content:"펼치기 ▾";flex:0 0 auto;font-size:12px;font-weight:600;color:var(--sub);background:var(--bg);border-radius:999px;padding:3px 9px}
+.ingd[open] summary::after{content:"접기 ▴"}
+.ingd[open] summary{margin-bottom:4px}
+.rvline{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;background:var(--pink-soft,#fff0f3);border:0;border-radius:14px;padding:10px 12px;line-height:1.5}
+.rvline .rvh{font-size:13px;font-weight:800;color:#a3324d}
+.rvline .rvh span{font-weight:500;color:var(--sub);font-size:11.5px;margin-left:4px}
+.rvline .rvo{font-size:13.5px;margin-top:3px;color:var(--ink)}
+.rvcs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.rvc{font-size:12px;border-radius:999px;padding:2px 9px;background:#fff}
+.rvc.g{color:var(--brand-dk)}.rvc.g::before{content:"👍 "}
+.rvc.b{color:#8a5a00}.rvc.b::before{content:"⚠ "}
 .pline{font-size:13px;font-weight:600;color:#6b4e00;background:var(--yel-soft);border-radius:12px;padding:7px 10px;line-height:1.45}
 .sbtns{display:flex;gap:5px;flex:0 0 auto;flex-wrap:wrap;justify-content:flex-end;max-width:52%}
 .btn.cmpsm{background:#eef8e0;color:#3f6b14}
@@ -311,8 +326,13 @@ const NUT = {"비타민D":"μg (1μg=40IU)","비타민A":"μg RAE","비타민C":
 const $ = s => document.querySelector(s);
 // 참고가(발키리 약국 등록가) — 화면 그리기 전에 받아 둔다
 let PRICES = null;
-const pricesReady = fetch("data/otc_prices.json").then(r => r.json()).catch(() => ({ categories: {} }))
-  .then(d => { PRICES = Object.values(d.categories || {}).flatMap(c => c.products || []).filter(p => p.price_krw); });
+// 카드용 후기 요약(build_reviews.py가 미리 만든 것)도 같이 받는다
+let REVIEWS = {};
+const pricesReady = Promise.all([
+  fetch("data/otc_prices.json").then(r => r.json()).catch(() => ({ categories: {} }))
+    .then(d => { PRICES = Object.values(d.categories || {}).flatMap(c => c.products || []).filter(p => p.price_krw); }),
+  fetch("data/review_digest.json").then(r => r.json()).then(d => { REVIEWS = d.items || {}; }).catch(() => {}),
+]);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let cab = [];
 try { cab = JSON.parse(localStorage.getItem("cab") || "[]"); } catch(e) {}
@@ -388,6 +408,16 @@ function addToCab(x, btn) {
   save(); btn.textContent = "담김 ✓"; btn.disabled = true;
 }
 
+// 카드 속 후기 요약 한 덩어리. 누르면 전체 리뷰 시트
+function reviewLine(name, i) {
+  const r = REVIEWS[name];
+  if (!r || !(r.overview || (r.good || []).length || (r.bad || []).length)) return "";
+  const chips = (a, cls) => (a || []).map(t => `<span class="rvc ${cls}">${esc(t)}</span>`).join("");
+  return `<button class="rvline" data-crv="b${i}"><div class="rvh">💬 후기 요약 <span>글 ${fmtN(r.count)}개 · AI 요약</span></div>
+    ${r.overview ? `<div class="rvo">${esc(r.overview)}</div>` : ""}
+    ${(r.good || []).length + (r.bad || []).length ? `<div class="rvcs">${chips(r.good, "g")}${chips(r.bad, "b")}</div>` : ""}</button>`;
+}
+
 function showCategory(c) {
   $("#same").innerHTML = "";
   const flagChips = f => f.map(s => `<span class="chip flag">${esc(s)}</span>`).join("");
@@ -396,9 +426,11 @@ function showCategory(c) {
       <div class="top2">${b.img ? `<img src="${b.img}" alt="${esc(b.name)}" loading="lazy">` : `<div class="noimg">사진 없음</div>`}
         <div style="min-width:0"><div class="name">${esc(b.name)}</div><div class="meta">${esc(b.company)} · ${esc(b.form)}</div>${b.reviews != null ? `<div class="meta">💬 후기 글 약 ${fmtN(b.reviews)}개</div>` : ""}${flagChips(b.flags)}</div></div>
       ${b.badges && b.badges.length ? `<div class="bdgs">${b.badges.map(g => `<span class="bdg ${g.k}" title="${esc(g.h)}">${g.k === "pop" ? "🏆 " : g.k === "free" ? "✓ " : ""}${esc(g.t)}</span>`).join("")}</div>` : ""}
-      <div>${b.ingr.map(i => `<div class="ing"><span>${esc(i.short)} <b>${i.amount}${esc(i.unit)}</b></span><span class="r">${esc(i.role)}</span></div>`).join("")}
-        ${b.basis ? `<div class="meta" style="margin-top:4px">기준: ${esc(b.basis)}</div>` : ""}</div>
+      <details class="ingd"><summary><span>🧪 성분 ${b.ingr.length}가지</span><span class="ingr">${esc([...new Set(b.ingr.map(i => i.role).filter(Boolean))].slice(0, 3).join(" · "))}</span></summary>
+        ${b.ingr.map(i => `<div class="ing"><span>${esc(i.short)} <b>${i.amount}${esc(i.unit)}</b></span><span class="r">${esc(i.role)}</span></div>`).join("")}
+        ${b.basis ? `<div class="meta" style="margin-top:4px">기준: ${esc(b.basis)}</div>` : ""}</details>
       ${priceLine(b.name)}
+      ${reviewLine(b.name, i)}
       <div class="acts"><button class="act a1" data-cadd="b${i}"><i>➕</i>약통 담기</button>${cmpBtn(b.seq, "b" + i)}<button class="act a2" data-csame="b${i}"><i>🔁</i>같은 성분</button><button class="act a3" data-crv="b${i}"><i>💬</i>리뷰</button>${priceAct(b.name)}</div>
     </div>`; };
   const groupRow = (g, gi) => `<div class="item" style="display:block">
