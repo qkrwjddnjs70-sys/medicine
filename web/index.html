@@ -93,9 +93,9 @@ input::placeholder{color:var(--mute)}
 
 /* 종류 칩 */
 .cats{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.cats button{height:32px;border:1px solid var(--line2);background:var(--card);border-radius:999px;padding:0 14px;font:inherit;font-size:13px;color:var(--sub);cursor:pointer;transition:background-color .15s var(--ease),color .15s var(--ease),border-color .15s var(--ease)}
-.cats button:hover{color:var(--ink);border-color:var(--ink)}
-.cats button.on{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.cats button{height:32px;border:1.5px solid #cfe8ac;background:#eef8e0;border-radius:999px;padding:0 14px;font:inherit;font-size:13px;font-weight:600;color:#3f6b14;cursor:pointer;transition:background-color .15s var(--ease),color .15s var(--ease),border-color .15s var(--ease)}
+.cats button:hover,.cats button:active{background:#e2f2cb;border-color:#b5da82;color:#355c0f}
+.cats button.on{background:#3f6b14;border-color:#3f6b14;color:#fff}
 
 /* 카드 · 목록 */
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:12px}
