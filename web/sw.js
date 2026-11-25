@@ -1,7 +1,7 @@
 // 성분노트 서비스워커 — 홈 화면 앱용.
 // 화면·데이터는 네트워크 우선(항상 최신 허가정보), 실패 시 마지막으로 본 사본. 이미지·아이콘은 캐시 우선.
 // /api/ (리뷰 요약)·/go/ (가격 이동)는 건드리지 않는다.
-const V = "sn-v5";
+const V = "sn-v6";
 const SHELL = ["/", "/engine.js"];   // 데이터(json)는 처음 열 때 받은 사본이 자동 저장된다
 
 self.addEventListener("install", e => {

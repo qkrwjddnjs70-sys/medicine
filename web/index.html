@@ -409,9 +409,31 @@ const brandStem = n => {
   const t = b.replace(/(이알서방정|서방정|연질캡슐|장용캡슐|경질캡슐|장용정|츄어블정|필름코팅정|발포정|내복액|현탁액|건조시럽|시럽|캡슐|캅셀|과립|에어로졸|분무액|패취|정|산|액)$/, "");
   return t.length >= 2 ? t : b;
 };
-const priceUrl = n => "/go/price?q=" + encodeURIComponent(n);
-const priceBtn = (n, cls = "btn sm ghost") => `<a class="${cls}" style="text-decoration:none;display:inline-block" href="${priceUrl(n)}" target="_blank" rel="noopener" title="발키리(약국 영수증 인증 가격)에서 '${esc(brandStem(n))}' 검색">${I("ext")}약국별 가격</a>`;
-const priceAct = n => `<a class="act" href="${priceUrl(n)}" target="_blank" rel="noopener" title="발키리(약국 영수증 인증 가격)에서 '${esc(brandStem(n))}' 검색">${I("ext")}약국 가격</a>`;
+// 약국 가격 링크: 사파리에선 같은 탭으로 열어 '뒤로'로 돌아오게, 홈 화면 앱에선 앱 안 브라우저(완료 버튼)로 열리게
+const STANDALONE = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+const EXT = `data-ext rel="noopener"${STANDALONE ? ' target="_blank"' : ""}`;
+const priceUrl = n => {
+  const p = priceFor(n);
+  if (p && /^https:\/\/barkiri\.com\//.test(p.price_source || "")) return p.price_source;  // 수집해 둔 상품 페이지로 바로
+  // 홈 화면 앱은 우리 주소(/go/price)를 앱 창 안에서 열어 갇히므로 발키리 주소로 바로 보낸다
+  return STANDALONE ? "https://barkiri.com/search?term=" + encodeURIComponent(brandStem(n)) : "/go/price?q=" + encodeURIComponent(n);
+};
+// 외부로 나갔다가 돌아왔을 때 보던 화면(검색어·스크롤) 되살리기
+document.addEventListener("click", e => {
+  if (!e.target.closest("a[data-ext]")) return;
+  try { sessionStorage.setItem("ret", JSON.stringify({ q: $("#q").value, y: scrollY, t: Date.now() })); } catch (err) {}
+});
+function restoreReturn() {
+  let r = null;
+  try { r = JSON.parse(sessionStorage.getItem("ret") || "null"); sessionStorage.removeItem("ret"); } catch (err) {}
+  if (!r || !r.q || Date.now() - r.t > 30 * 60 * 1000) return false;
+  $("#q").value = r.q;
+  $("#sf").requestSubmit ? $("#sf").requestSubmit() : $("#sf").dispatchEvent(new Event("submit", { cancelable: true }));
+  setTimeout(() => scrollTo(0, r.y), 400);
+  return true;
+}
+const priceBtn = (n, cls = "btn sm ghost") => `<a class="${cls}" style="text-decoration:none;display:inline-block" href="${priceUrl(n)}" ${EXT} title="발키리(약국 영수증 인증 가격)에서 '${esc(brandStem(n))}' 검색">${I("ext")}약국별 가격</a>`;
+const priceAct = n => `<a class="act" href="${priceUrl(n)}" ${EXT} title="발키리(약국 영수증 인증 가격)에서 '${esc(brandStem(n))}' 검색">${I("ext")}약국 가격</a>`;
 const fmtN = n => n >= 10000 ? (Math.round(n / 1000) / 10) + "만" : n.toLocaleString("ko-KR");
 const thumb = x => x.img ? `<img class="thumb" src="${x.img}" alt="" loading="lazy">` : "";
 
@@ -423,7 +445,10 @@ Promise.all([Engine.load(), pricesReady]).then(() => {
   const x = qs.get("seq") && Engine.row(qs.get("seq"));
   if (x) { $("#q").value = x.name; showSame(x); if (qs.get("rv")) showReviews(x.name); }
   else if (qs.get("cat")) { const c = Engine.categoryById(qs.get("cat")); if (c) { $("#q").value = c.title; showCategory(c); } }
+  else restoreReturn();
 });
+// 뒤로가기로 돌아왔는데 브라우저가 화면을 통째로 보관해 둔 경우엔 그대로 두고 표시만 지운다
+addEventListener("pageshow", e => { if (e.persisted) try { sessionStorage.removeItem("ret"); } catch (err) {} });
 
 function addToCab(x, btn) {
   if (!cab.some(c => c.seq === x.seq)) cab.push({type:"drug", seq:x.seq, name:x.name});
@@ -790,7 +815,7 @@ async function renderCmp() {
       ${names.map(n => rowH(`${esc(n)}${role(n) ? `<span class="rl">${esc(role(n))}</span>` : ""}`, items.map(b => amt(b, n)), common.includes(n) && items.length > 1 ? "common" : "")).join("")}
       ${rowH("성분 수", items.map(b => `${new Set(b.ingr.map(i => i.short)).size}가지`))}
       ${rowH("주의", items.map(b => b.flags.length ? b.flags.map(f => `<span class="chip flag">${esc(f)}</span>`).join("") : `<span class="no">—</span>`))}
-      ${rowH("참고가", items.map(b => { const t = priceText(priceFor(b.name)); return t ? esc(t) : `<a href="${priceUrl(b.name)}" target="_blank" rel="noopener">약국 가격 보기 ↗</a>`; }))}
+      ${rowH("참고가", items.map(b => { const t = priceText(priceFor(b.name)); return t ? esc(t) : `<a href="${priceUrl(b.name)}" ${EXT}>약국 가격 보기 ↗</a>`; }))}
       ${rowH("복용 기준", items.map(b => `<span class="small">${esc(b.basis || "—")}</span>`))}
     </div>
     <p class="disc">식약처 허가정보 기반 참고 비교이며 어느 약이 더 낫다는 뜻이 아닙니다. 참고가는 약국마다 다르고, 발키리(약국 영수증 인증) 수집분만 표시합니다. 복용 전 약사와 상담하세요.</p>
