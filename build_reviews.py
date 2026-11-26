@@ -74,7 +74,11 @@ def main():
                 tidy(b, it)
         save(items); print("tidied"); return
     items = old.get("items", {})
-    brands = list(dict.fromkeys(b for c in cats for b in c["brands"]))
+    brands = [b for c in cats for b in c["brands"]]
+    sp = os.path.join(ROOT, "web", "data", "supp_cats.json")  # 건강식품 종류 카드 제품도 같이
+    if os.path.exists(sp):
+        brands += [p["name"] for c in json.load(open(sp, encoding="utf-8"))["categories"] for p in c["products"]]
+    brands = list(dict.fromkeys(brands))
     for b in brands:
         if only_missing and items.get(b, {}).get("overview"):
             continue
