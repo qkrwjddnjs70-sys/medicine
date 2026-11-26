@@ -78,6 +78,13 @@ CATS = [
          points=["비교 기준은 '진세노사이드 Rg1, Rb1 및 Rg3의 합' 1일 함량이에요. 고시 섭취량은 2.4~80mg이에요.",
                  "스틱·농축액·정제 등 형태와 1회 양이 제품마다 달라요."],
          cautions="고시된 주의사항: 당뇨약·항응고제를 먹고 있다면 섭취에 주의하세요. 이상사례가 생기면 섭취를 중단하세요."),
+    dict(id="collagen", title="콜라겐", q=["콜라겐", "콜라젠"], key=r"Gly-[A-Za-z-]+", unit="mg", marker=True,
+         aliases=["콜라겐", "콜라젠", "저분자콜라겐", "피쉬콜라겐", "콜라겐펩타이드", "collagen"],
+         summary="건강기능식품 콜라겐은 식약처가 개별 인정한 '저분자콜라겐펩타이드' 원료로, 기능성은 '피부 보습에 도움을 줄 수 있음', '자외선에 의한 피부 손상으로부터 피부 건강을 유지하는데 도움을 줄 수 있음'이에요.",
+         points=["라벨에는 콜라겐 전체 양이 아니라 원료마다 정해진 지표성분(Gly-Pro-Hyp 등)의 양이 적혀 있어요. 지표성분이 다르면 숫자끼리 비교할 수 없어요.",
+                 "같이 넣은 비타민C·비오틴은 다른 영양제와 겹치기 쉬워요. '내 약통'에 담으면 확인할 수 있어요.",
+                 "'콜라겐'이라고 팔리는 제품 중 상당수는 건강기능식품이 아닌 일반식품이에요. 여기엔 건강기능식품으로 신고된 제품만 있어요."],
+         cautions="고시된 주의사항: 이상사례가 생기면 섭취를 중단하고 전문가와 상담하세요. 어류 원료 제품은 생선 알레르기가 있으면 원재료를 확인하세요."),
 ]
 
 # 알기 쉽게: 종류마다 사람들이 헷갈려 하는 차이를 문답으로(일반적인 사실 설명, 효과 단정·추천 아님)
@@ -134,6 +141,15 @@ GUIDE = {
         ("스틱·농축액·정은 뭐가 달라요?", "농축액(홍삼정)은 진하게 졸인 것, 스틱은 농축액을 물에 묽혀 1회분씩 나눈 것, 정·캡슐은 가루를 굳힌 거예요. 같은 값이면 1일 진세노사이드 함량을 비교해 보세요."),
         ("어린이 홍삼은요?", "어린이용은 1일 진세노사이드 함량이 낮고 맛을 달게 맞춘 경우가 많아요. 아이 나이에 맞는 섭취량을 라벨에서 확인하세요."),
     ],
+    "collagen": [
+        ("건강기능식품 콜라겐과 일반 콜라겐 식품은 뭐가 달라요?", "건강기능식품은 식약처가 기능성을 인정한 원료(저분자콜라겐펩타이드)를 정해진 양만큼 넣고 '건강기능식품' 마크를 붙인 제품이에요. 일반식품 콜라겐은 기능성을 표시할 수 없어요. 포장의 마크로 구분할 수 있어요."),
+        ("'저분자'는 무슨 뜻이에요?", "콜라겐을 잘게 분해해 분자 크기를 작게 만든 펩타이드라는 뜻이에요. 기능성은 원료별로 인정받은 것이라, '저분자'라는 말만으로 다른 제품보다 낫다고 볼 수는 없어요."),
+        ("'300달톤'처럼 달톤이 낮을수록 흡수가 잘 돼요?", "달톤(Da)은 분자 크기 단위로, 숫자가 작을수록 콜라겐이 잘게 쪼개졌다는 뜻이에요. 작은 펩타이드가 더 쉽게 흡수된다는 연구는 있지만, '몇 달톤 이하면 효과가 더 좋다'는 기준은 식약처가 정한 게 없어요. 제품 광고의 흡수율 수치는 대부분 회사 자체 시험이라 제품끼리 비교하기 어려워요. 식약처 공식 신고 자료에도 달톤 값은 없어서 여기선 표시하지 않아요."),
+        ("그럼 콜라겐은 뭘 보고 비교해요?", "카드의 '인정 원료'를 보세요. 건강기능식품 콜라겐은 원료마다 인정번호(예: 제2023-14호)가 있고, 그 원료를 정해진 양만큼 먹었을 때의 기능성을 따로 인정받았어요. 인정번호가 같으면 같은 원료예요. 라벨 1일 섭취량이 그 원료의 인정 섭취량에 맞게 들어 있는지가 기본이에요."),
+        ("Gly-Pro-Hyp 같은 건 뭐예요?", "원료가 제대로 들어 있는지 확인하는 지표성분이에요. 원료 회사마다 지표성분이 달라서(Gly-Pro-Hyp, Gly-Pro-Val-Gly-Pro-Ser 등) 이 숫자로 제품끼리 양을 비교하면 안 돼요."),
+        ("피쉬콜라겐·돼지 콜라겐은 뭐가 달라요?", "원료가 생선 껍질·비늘인지, 돼지·소 껍질인지의 차이예요. 건강기능식품으로 인정된 저분자콜라겐펩타이드는 대부분 어류 원료라 생선 알레르기가 있으면 원재료를 확인하세요."),
+        ("비타민C를 같이 넣는 이유는요?", "비타민C는 '결합조직 형성과 기능유지에 필요'라는 기능성이 있어서 함께 넣는 경우가 많아요. 비타민C를 따로 먹고 있다면 합쳐서 하루 2,000mg(상한)을 넘지 않는지 보세요."),
+    ],
 }
 
 RAW = re.compile(r"원료|혼합유산균|\d+종\s*혼합|분말$|농축액\(|추출물$|\(N\)$|^\d+종|수출")
@@ -163,6 +179,8 @@ BRANDS = [
     (r"라이프익스텐션", "라이프익스텐션"), (r"닥터스베스트", "닥터스베스트"), (r"메가트루|MegaTrue", "메가트루"),
     (r"마이밀", "마이밀"), (r"쎈트룸", "센트룸"), (r"아이클리어", "아이클리어"), (r"웰빙곳간", "웰빙곳간"), (r"트루엔", "트루엔"),
     (r"일동후디스", "일동후디스"), (r"뉴트라라이프", "뉴트라라이프"), (r"엘레나", "엘레나"), (r"건강도감", "건강도감"), (r"푸드올로지", "푸드올로지"),
+    (r"슈퍼콜라겐", "바이탈뷰티"), (r"더마콜라겐", "더마콜라겐"), (r"케이콜라겐", "케이콜라겐"), (r"대원헬스", "대원제약"),
+    (r"나티콜", "나티콜"), (r"디어퀸", "디어퀸"), (r"라이프닝", "라이프닝"), (r"뷰틱", "뷰틱"), (r"포샤인", "포샤인"),
     (r"세븐틴|7EVEN", "세븐틴"), (r"마이프로틴", "마이프로틴"), (r"하루틴", "하루틴"), (r"바디닥터스|BODY DOCTORS", "바디닥터스"),
 ]
 BRANDS = [(re.compile(rx, re.I), b) for rx, b in BRANDS]
@@ -185,7 +203,8 @@ def key_amount(stdr, cat):
         return None
     for line in re.split(r"[\r\n]+|(?=\s[②③④⑤⑥⑦⑧⑨]|\s\(\d\)|\s\d[.)])", stdr or ""):
         head = line.split(":")[0] if ":" in line else line[:30]
-        if not re.search(cat["key"], head, re.I) or "이하" in line.split(":")[-1][:12]:
+        mk = re.search(cat["key"], head, re.I)
+        if not mk or "이하" in line.split(":")[-1][:12]:
             continue
         if cat["unit"] == "CFU":
             m = re.search(r"([\d,.]+)\s*억", line)
@@ -224,7 +243,7 @@ def key_amount(stdr, cat):
                 v = v / 1000
         if v <= 0:
             continue
-        return (round(v, 2), cat["unit"])
+        return (round(v, 2), cat["unit"], re.sub(r"[-\s]*dipeptide.*", "", mk.group(0), flags=re.I).strip("-")) if cat.get("marker") else (round(v, 2), cat["unit"])
     return None
 
 
@@ -302,6 +321,53 @@ def build(cat, cid, sec):
     return top
 
 
+# ── 원료 형태(흡수 관련 표시): 라벨 원재료·제품명에 적힌 사실만 칩으로. 흡수율 순위는 매기지 않는다
+#    (흡수율 수치는 대부분 회사 자체 시험이고, 공식 데이터엔 달톤 값이 없음)
+FORM_RX = {
+    "omega3": [(r"알티지|rTG", "rTG형"), (r"식물성|조류|알지|algae", "식물성(미세조류)"), (r"초임계", "초임계 추출")],
+    "lutein": [(r"플로라", "플로라글로 원료"), (r"지아잔틴", "지아잔틴 포함")],
+    "magnesium": [(r"산화마그네슘", "산화마그네슘"), (r"구연산|시트레이트", "구연산마그네슘"), (r"글리시네이트|킬레이트", "킬레이트(글리시네이트)"), (r"액상", "액상")],
+    "vitc": [(r"리포좀|리포소말", "리포좀"), (r"지속|서방|타임릴리즈", "서방형(천천히 녹음)"), (r"버퍼|완충|중성", "완충형")],
+    "probiotic": [(r"장용", "장용성"), (r"생유산균|생균", "생균"), (r"냉장", "냉장 보관")],
+    "multi": [(r"이중|듀얼|2층|투레이어", "이중제형"), (r"서방|지속|타임", "서방형"), (r"활성형", "활성형 비타민B")],
+    "collagen": [(r"(\d{2,4})\s*(?:달톤|Da\b|dalton)", r"\1달톤 표기"), (r"어류|피쉬|fish", "어류 원료")],
+}
+
+
+def forms(cid, name, row):
+    raw = " ".join([name, row.get("RAWMTRL_NM") or "", row.get("INDIV_RAWMTRL_NM") or "", row.get("ETC_RAWMTRL_NM") or ""])
+    out = []
+    for rx, lab in FORM_RX.get(cid, []):
+        m = re.search(rx, raw, re.I)
+        if m:
+            out.append(m.expand(lab) if "\\" in lab else lab)
+    shape = (row.get("PRDT_SHAP_CD_NM") or "").strip()
+    if shape and shape not in out:
+        out.append(shape)
+    # 개별인정 원료는 원료(인정번호)마다 기능성·섭취량을 따로 인정받음 → 원료가 같은지 보는 기준
+    mat = " , ".join([row.get("RAWMTRL_NM") or "", row.get("INDIV_RAWMTRL_NM") or ""])  # 제품명은 빼고 원재료 칸만
+    src, seen = [], set()
+    for a, b in re.findall(r"([가-힣A-Za-z0-9 ]+)\((?:기능성원료인정)?\s*(제\s*\d{4}-\d+호)\)", mat):
+        b = b.replace(" ", "")
+        if b not in seen:
+            seen.add(b)
+            src.append(f"{a.strip()} ({b})")
+    return out, src
+
+
+def tag_forms(cats):
+    for c in cats:
+        cat = next((x for x in CATS if x["id"] == c["id"]), None)
+        if not cat:
+            continue
+        idx = {}
+        for q in cat["q"]:
+            for r in rows_for(q):
+                idx.setdefault(r.get("PRDLST_REPORT_NO"), r)
+        for p in c["products"]:
+            p["form"], p["src"] = forms(c["id"], p["name"], idx.get(p["report_no"], {}))
+
+
 def main():
     cid, sec = keys()
     only = {a for a in sys.argv[1:] if not a.startswith("--")}
@@ -309,12 +375,13 @@ def main():
     prev = {c["id"]: c for c in old.get("categories", [])}
     out = []
     for cat in CATS:
-        meta = {**{k: v for k, v in cat.items() if k not in ("q", "key")}, "guide": [{"q": q, "a": a} for q, a in GUIDE.get(cat["id"], [])]}
+        meta = {**{k: v for k, v in cat.items() if k not in ("q", "key", "marker")}, "guide": [{"q": q, "a": a} for q, a in GUIDE.get(cat["id"], [])]}
         if (("--meta" in sys.argv) or (only and cat["id"] not in only)) and cat["id"] in prev:  # --meta: 문구만 갱신
             out.append({**meta, "products": prev[cat["id"]]["products"]})
             continue
         out.append({**meta, "products": build(cat, cid, sec)})
         save(out)
+    tag_forms(out)
     save(out)
     print("saved", OUT)
 

@@ -99,6 +99,7 @@ input::placeholder{color:var(--mute)}
 .catl{font-size:12px;color:var(--mute);margin-top:16px}
 .catl + .cats{margin-top:6px}
 .kbars{margin-top:12px;display:grid;gap:6px}
+.fchip{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:#eef8e0;color:#3f6b14;font-size:12px;font-weight:600}
 .kbar{display:grid;grid-template-columns:minmax(0,9em) 1fr auto;align-items:center;gap:8px;font-size:13px}
 .kbar .kn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--sub)}
 .kbar .kb{height:8px;border-radius:999px;background:var(--raise);overflow:hidden}
@@ -510,9 +511,9 @@ function findSupp(q) {
   return SUPP.find(c => sNorm(c.title) === n || c.aliases.some(a => sNorm(a) === n)) || null;
 }
 const KEYLBL = { vitd: "비타민D", omega3: "EPA 및 DHA 합", probiotic: "프로바이오틱스 수", lutein: "루테인", magnesium: "마그네슘",
-  vitc: "비타민C", milk: "실리마린", ginseng: "진세노사이드 Rg1+Rb1+Rg3" };
+  vitc: "비타민C", milk: "실리마린", ginseng: "진세노사이드 Rg1+Rb1+Rg3", collagen: "지표성분" };
 const num = v => (Math.round(v * 100) / 100).toLocaleString("ko-KR");
-const keyText = (p, c) => !p.key ? "" : c.id === "vitd" ? `${num(p.key[0])}μg (${num(p.key[0] * 40)}IU)` : `${num(p.key[0])}${p.key[1] === "억 CFU" ? "억 CFU" : p.key[1]}`;
+const keyText = (p, c) => !p.key ? "" : c.id === "vitd" ? `${num(p.key[0])}μg (${num(p.key[0] * 40)}IU)` : `${p.key[2] ? p.key[2] + " " : ""}${num(p.key[0])}${p.key[1] === "억 CFU" ? "억 CFU" : p.key[1]}`;
 const shopUrl = n => "https://search.shopping.naver.com/search/all?query=" + encodeURIComponent(n);
 // 핵심 성분이 '내 약통' 상한 계산 대상(비타민D·C·마그네슘)이면, 라벨 파서가 놓쳤어도 담을 때 넣어 준다
 const KEYNUT = { vitd: ["비타민D", "μg", 100, "100μg(4,000IU)"], vitc: ["비타민C", "mg", 2000, "2,000mg"], magnesium: ["마그네슘", "mg", 350, "350mg"] };
@@ -527,7 +528,7 @@ const suppAddJson = (p, c) => esc(JSON.stringify({ name: p.name, nutrients: supp
 function showSuppCategory(c) {
   $("#same").innerHTML = "";
   markCats(null, c.id);
-  const ps = c.products, keyed = ps.some(p => p.key);
+  const ps = c.products, keyed = ps.some(p => p.key) && !ps.some(p => p.key && p.key[2]);
   const max = Math.max(...ps.map(p => p.key ? p.key[0] : 0)) || 1;
   const pick = {};
   const card = (p, i) => {
@@ -537,6 +538,8 @@ function showSuppCategory(c) {
       <div class="top2"><div class="noimg" role="img" aria-label="사진 없음">${I("pill")}</div>
         <div style="min-width:0"><div class="name">${esc(p.name)}</div><div class="meta">${esc(p.company)} 제조</div>${p.reviews ? `<div class="meta">후기 글 약 ${fmtN(p.reviews)}개</div>` : ""}${ul ? `<span class="chip flag">1일 상한 ${esc(ul)} 넘음</span>` : ""}</div></div>
       <div class="lbl">${p.key ? lrow(esc(KEYLBL[c.id] || "핵심 성분"), esc(keyText(p, c))) : lrow("표시 성분", nut.length + "가지")}
+        ${(p.form || []).length ? lrow("원료·형태", p.form.map(f => `<span class="fchip">${esc(f)}</span>`).join("")) : ""}
+        ${(p.src || []).length ? lrow("인정 원료", esc(p.src.join(", "))) : ""}
         ${p.intake ? `<div class="meta">${esc(p.intake)}</div>` : ""}
         ${p.function ? `<p class="sfn">기능성: ${esc(p.function)}</p>` : ""}</div>
       <details class="ingd lbl"><summary><span>표시 성분 ${nut.length}가지</span><span class="ingr">${esc(nut.slice(0, 4).map(([k]) => k).join(" · "))}</span></summary>
