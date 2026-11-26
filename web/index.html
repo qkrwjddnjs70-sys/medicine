@@ -384,7 +384,10 @@ const pricesReady = Promise.all([
   fetch("data/otc_prices.json").then(r => r.json()).catch(() => ({ categories: {} }))
     .then(d => { PRICES = Object.values(d.categories || {}).flatMap(c => c.products || []).filter(p => p.price_krw); }),
   fetch("data/review_digest.json").then(r => r.json()).then(d => { REVIEWS = d.items || {}; }).catch(() => {}),
-  fetch("data/supp_cats.json").then(r => r.json()).then(d => { SUPP = (d.categories || []).filter(c => c.products.length); SUPP_UP = d.updated; }).catch(() => {}),
+  fetch("data/supp_cats.json").then(r => r.json()).then(d => { SUPP = (d.categories || []).filter(c => c.products.length);
+    // 종류 뱃지도 인기순: 종류별 제품 후기 글 수 합계가 많은 순서(추천 순위 아님)
+    const pop = c => c.products.reduce((t, p) => t + (p.reviews || 0), 0);
+    SUPP.sort((a, b) => pop(b) - pop(a)); SUPP_UP = d.updated; }).catch(() => {}),
 ]);
 // 건강기능식품 종류(build_supp.py가 만든 것)
 let SUPP = [], SUPP_UP = "";
