@@ -366,6 +366,11 @@ def tag_forms(cats):
                 idx.setdefault(r.get("PRDLST_REPORT_NO"), r)
         for p in c["products"]:
             p["form"], p["src"] = forms(c["id"], p["name"], idx.get(p["report_no"], {}))
+            img = os.path.join(ROOT, "web", "img", "supp", p["report_no"] + ".webp")  # build_supp_images.py가 받아 둔 사진
+            if os.path.exists(img):
+                p["img"] = "img/supp/" + p["report_no"] + ".webp"
+            else:
+                p.pop("img", None)
 
 
 def main():

@@ -310,12 +310,14 @@ footer a:hover{color:var(--ink);text-decoration:underline}
   <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3"/></symbol>
   <symbol id="i-pill" viewBox="0 0 24 24"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></symbol>
   <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
 </defs></svg>
 <header><div class="wrap top">
   <div class="logo"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#pill"/></svg>성분노트<small>같은 성분 · 중복 체크</small></div>
   <nav>
-    <button data-tab="find" class="on"><svg class="i"><use href="#i-search"/></svg>약 찾기</button>
+    <button data-tab="find" class="on"><svg class="i"><use href="#i-pill"/></svg>의약품</button>
+    <button data-tab="sup"><svg class="i"><use href="#i-leaf"/></svg>건강식품</button>
     <button data-tab="cmp"><svg class="i"><use href="#i-scale"/></svg>비교<span class="badge" id="ccnt" hidden>0</span></button>
     <button data-tab="box"><svg class="i"><use href="#i-bottle"/></svg>내 약통<span class="badge" id="cnt">0</span></button>
   </nav>
@@ -324,13 +326,20 @@ footer a:hover{color:var(--ink);text-decoration:underline}
 <main class="wrap">
   <section id="find">
     <h2>같은 성분 약 찾기</h2>
-    <p class="lead">약 이름을 넣으면 성분이 똑같은 약을, '수면유도제'·'비타민D'처럼 종류를 넣으면 제품별 성분 비교를 보여줘요</p>
-    <form class="search" id="sf"><svg class="i"><use href="#i-search"/></svg><input id="q" placeholder="약·건강식품 이름이나 종류 (예: 타이레놀, 오메가3)" autocomplete="off" aria-label="약 이름이나 종류"><button class="btn">검색</button></form>
+    <p class="lead">약 이름을 넣으면 성분이 똑같은 약을, '수면유도제'·'감기약'처럼 종류를 넣으면 제품별 성분 비교를 보여줘요</p>
+    <form class="search" id="sf"><svg class="i"><use href="#i-search"/></svg><input id="q" placeholder="약 이름이나 종류 (예: 타이레놀, 수면유도제)" autocomplete="off" aria-label="약 이름이나 종류"><button class="btn">검색</button></form>
     <div class="photo"><label class="btn ghost sm" for="pf"><svg class="i"><use href="#i-camera"/></svg>사진으로 찾기</label><span class="meta">상자·병·약봉투의 제품명이 보이게 찍어 주세요</span><input id="pf" type="file" accept="image/*" hidden></div>
     <div class="catl">약국 일반의약품</div><div class="cats" id="catchips"></div>
-    <div class="catl" id="suppl" hidden>건강기능식품</div><div class="cats" id="suppchips"></div>
     <div id="results"></div>
     <div id="same"></div>
+  </section>
+
+  <section id="sup" hidden>
+    <h2>건강기능식품 비교</h2>
+    <p class="lead">'비타민D'·'오메가3'처럼 종류를 고르면 많이 찾는 제품의 함량·원료를 나란히 보여줘요. 제품 이름으로도 찾을 수 있어요</p>
+    <form class="search" id="spf"><svg class="i"><use href="#i-search"/></svg><input id="spq" placeholder="건강식품 이름이나 종류 (예: 오메가3, 콜라겐)" autocomplete="off" aria-label="건강식품 이름이나 종류"><button class="btn">검색</button></form>
+    <div class="catl">종류별 비교</div><div class="cats" id="suppchips"></div>
+    <div id="supres"></div>
   </section>
 
   <section id="cmp" hidden>
@@ -386,7 +395,7 @@ $("#cnt").textContent = cab.length; $("#cnt").hidden = !cab.length;
 
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
-  ["find", "cmp", "box"].forEach(t => $("#" + t).hidden = b.dataset.tab !== t);
+  ["find", "sup", "cmp", "box"].forEach(t => $("#" + t).hidden = b.dataset.tab !== t);
   if (b.dataset.tab === "box") renderCab();
   if (b.dataset.tab === "cmp") renderCmp();
   scrollTo(0, 0);
@@ -403,13 +412,13 @@ $("#sf").onsubmit = async e => {
   $("#same").innerHTML = ""; $("#results").innerHTML = `<div class="spinner">검색 중…</div>`;
   await Engine.load();
   await pricesReady;
-  const sc = findSupp(q);  // '밀크시슬'처럼 양쪽에 걸리는 말은 건강식품 종류가 먼저(간장약은 칩으로)
-  if (sc) return showSuppCategory(sc);
   const cat = Engine.findCategory(q);
+  const sc = !cat && findSupp(q);  // '오메가3'처럼 건강식품 종류를 의약품 탭에 넣으면 건강식품 탭으로 넘겨 준다
+  if (sc) { $("#results").innerHTML = ""; return openSupp(() => { $("#spq").value = sc.title; showSuppCategory(sc); }); }
   if (cat) return showCategory(cat);
   markCats();
   const r = Engine.search(q);
-  if (!r.length) return showSuppSearch(q, true);
+  if (!r.length) { $("#results").innerHTML = ""; return openSupp(() => { $("#spq").value = q; showSuppSearch(q, true); }); }
   $("#results").innerHTML = `<div class="card list">` + r.map((x, i) => `
     <div class="item"><div class="withimg">${thumb(x)}<div><div class="name">${esc(x.name)}</div>
       <div class="meta">${esc(x.company)} · ${esc(x.otc)} ${x.ingredients_en ? "· " + esc(x.ingredients_en) : ""}</div></div></div>
@@ -417,8 +426,8 @@ $("#sf").onsubmit = async e => {
         <button class="btn sm ghost" data-add="${i}">약통에</button>
         <button class="btn sm ghost cmpsm${inCmp(x.seq) ? " on" : ""}" data-scmp="${i}">${inCmp(x.seq) ? "비교 중" : "비교"}</button>
         <button class="btn sm" data-same="${i}">같은 성분</button></div></div>`).join("") + `</div>
-    <button class="btn ghost sm" id="sfind" style="margin-top:8px">건강기능식품에서 '${esc(q)}' 찾기</button>`;
-  $("#sfind").onclick = () => showSuppSearch(q);
+    <button class="btn ghost sm" id="sfind" style="margin-top:8px">건강식품 탭에서 '${esc(q)}' 찾기</button>`;
+  $("#sfind").onclick = () => openSupp(() => { $("#spq").value = q; showSuppSearch(q); });
   document.querySelectorAll("[data-same]").forEach(b => b.onclick = () => showSame(r[b.dataset.same]));
   document.querySelectorAll("[data-scmp]").forEach(b => b.onclick = () => {
     const x = r[b.dataset.scmp]; toggleCmp(x, b);
@@ -450,14 +459,17 @@ const priceUrl = n => {
 // 외부로 나갔다가 돌아왔을 때 보던 화면(검색어·스크롤) 되살리기
 document.addEventListener("click", e => {
   if (!e.target.closest("a[data-ext]")) return;
-  try { sessionStorage.setItem("ret", JSON.stringify({ q: $("#q").value, y: scrollY, t: Date.now() })); } catch (err) {}
+  const sup = !$("#sup").hidden;  // 건강식품 탭에서 나갔으면 그 탭의 검색어로 되살린다
+  try { sessionStorage.setItem("ret", JSON.stringify({ q: sup ? $("#spq").value : $("#q").value, sup, y: scrollY, t: Date.now() })); } catch (err) {}
 });
 function restoreReturn() {
   let r = null;
   try { r = JSON.parse(sessionStorage.getItem("ret") || "null"); sessionStorage.removeItem("ret"); } catch (err) {}
   if (!r || !r.q || Date.now() - r.t > 30 * 60 * 1000) return false;
-  $("#q").value = r.q;
-  $("#sf").requestSubmit ? $("#sf").requestSubmit() : $("#sf").dispatchEvent(new Event("submit", { cancelable: true }));
+  const f = r.sup ? $("#spf") : $("#sf");
+  if (r.sup) goTab("sup");
+  (r.sup ? $("#spq") : $("#q")).value = r.q;
+  f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event("submit", { cancelable: true }));
   setTimeout(() => scrollTo(0, r.y), 400);
   return true;
 }
@@ -469,15 +481,15 @@ const thumb = x => x.img ? `<img class="thumb" src="${x.img}" alt="" loading="la
 Promise.all([Engine.load(), pricesReady]).then(() => {
   $("#catchips").innerHTML = Engine.categoryList().map(c => `<button data-cat="${c.id}">${esc(c.title)}</button>`).join("");
   document.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { $("#q").value = b.textContent; showCategory(Engine.categoryById(b.dataset.cat)); });
-  $("#suppl").hidden = !SUPP.length;
   $("#suppchips").innerHTML = SUPP.map(c => `<button data-scat="${c.id}">${esc(c.title)}</button>`).join("");
-  document.querySelectorAll("[data-scat]").forEach(b => b.onclick = () => { $("#q").value = b.textContent; showSuppCategory(SUPP.find(c => c.id === b.dataset.scat)); });
+  document.querySelectorAll("[data-scat]").forEach(b => b.onclick = () => { $("#spq").value = b.textContent; showSuppCategory(SUPP.find(c => c.id === b.dataset.scat)); });
   // 정적 페이지(/drug/…, /cat/…)에서 넘어온 링크: /?seq=…(&rv=1), /?cat=…
   const qs = new URLSearchParams(location.search);
   const x = qs.get("seq") && Engine.row(qs.get("seq"));
   if (x) { $("#q").value = x.name; showSame(x); if (qs.get("rv")) showReviews(x.name); }
   else if (qs.get("cat")) { const c = Engine.categoryById(qs.get("cat")); if (c) { $("#q").value = c.title; showCategory(c); } }
-  else if (qs.get("scat")) { const c = SUPP.find(s => s.id === qs.get("scat")); if (c) { $("#q").value = c.title; showSuppCategory(c); } }
+  else if (qs.get("scat")) { const c = SUPP.find(s => s.id === qs.get("scat")); if (c) openSupp(() => { $("#spq").value = c.title; showSuppCategory(c); }); }
+  else if (qs.get("tab") === "sup") openSupp();
   else restoreReturn();
 });
 // 뒤로가기로 돌아왔는데 브라우저가 화면을 통째로 보관해 둔 경우엔 그대로 두고 표시만 지운다
@@ -525,8 +537,17 @@ const suppNut = (p, c) => {
 const overUL = (p, c) => { const k = c && KEYNUT[c.id]; return k && p.key && p.key[0] > k[2] ? k[3] : ""; };
 const suppAddJson = (p, c) => esc(JSON.stringify({ name: p.name, nutrients: suppNut(p, c) }));
 
+// 건강식품 탭 열기(+그 안에서 할 일)
+function openSupp(then) { goTab("sup"); if (then) then(); }
+$("#spf").onsubmit = async e => {
+  e.preventDefault();
+  const q = $("#spq").value.trim(); if (q.length < 2) return;
+  await pricesReady;
+  const sc = findSupp(q);
+  return sc ? showSuppCategory(sc) : showSuppSearch(q);
+};
+
 function showSuppCategory(c) {
-  $("#same").innerHTML = "";
   markCats(null, c.id);
   const ps = c.products, keyed = ps.some(p => p.key) && !ps.some(p => p.key && p.key[2]);
   const max = Math.max(...ps.map(p => p.key ? p.key[0] : 0)) || 1;
@@ -535,7 +556,7 @@ function showSuppCategory(c) {
     pick["s" + i] = p;
     const nut = Object.entries(suppNut(p, c)), ul = overUL(p, c);
     return `<div class="bcard">
-      <div class="top2"><div class="noimg" role="img" aria-label="사진 없음">${I("pill")}</div>
+      <div class="top2">${p.img ? `<img src="${p.img}" alt="${esc(p.name)}" loading="lazy">` : `<div class="noimg" role="img" aria-label="사진 없음">${I("leaf")}</div>`}
         <div style="min-width:0"><div class="name">${esc(p.name)}</div><div class="meta">${esc(p.company)} 제조</div>${p.reviews ? `<div class="meta">후기 글 약 ${fmtN(p.reviews)}개</div>` : ""}${ul ? `<span class="chip flag">1일 상한 ${esc(ul)} 넘음</span>` : ""}</div></div>
       <div class="lbl">${p.key ? lrow(esc(KEYLBL[c.id] || "핵심 성분"), esc(keyText(p, c))) : lrow("표시 성분", nut.length + "가지")}
         ${(p.form || []).length ? lrow("원료·형태", p.form.map(f => `<span class="fchip">${esc(f)}</span>`).join("")) : ""}
@@ -549,7 +570,7 @@ function showSuppCategory(c) {
       <div class="acts a3"><button class="act" data-sadd='${suppAddJson(p, c)}'>${I("plus")}약통 담기</button><button class="act" data-srv="${esc(p.name)}">${I("msg")}리뷰</button><a class="act" href="${shopUrl(p.name)}" ${EXT}>${I("ext")}온라인 가격</a></div>
     </div>`;
   };
-  $("#results").innerHTML = `
+  $("#supres").innerHTML = `
     <div class="card">
       <div class="name" style="font-size:18px">${esc(c.title)} 한눈에 보기</div>
       <p class="meta" style="margin:2px 0 8px">건강기능식품 · 식약처 품목제조신고 기준 · 많이 찾는 제품 ${ps.length}개</p>
@@ -564,26 +585,26 @@ function showSuppCategory(c) {
     <p class="meta" style="margin:0 0 8px">네이버 블로그·카페 후기 글이 많은 순서입니다(${esc(SUPP_UP)} 기준, 추천 순위 아님). 함량은 제품 라벨의 1일 섭취량 기준 표시량이에요.</p>
     <div class="bgrid">${ps.map(card).join("")}</div>
     <p class="disc">건강기능식품은 질병을 예방·치료하는 의약품이 아니에요. 식약처 신고 정보를 정리한 참고 정보이며 특정 제품을 추천하지 않습니다. 약을 먹고 있거나 질환이 있다면 약사·의사와 상담하세요.</p>`;
-  bindSuppAdd($("#results"));
-  $("#results").querySelectorAll("[data-crv]").forEach(b => b.onclick = () => showReviews(pick[b.dataset.crv.slice(1)].name));  // reviewLine이 'b'+'s0' 형태로 붙인다
+  bindSuppAdd($("#supres"));
+  $("#supres").querySelectorAll("[data-crv]").forEach(b => b.onclick = () => showReviews(pick[b.dataset.crv.slice(1)].name));  // reviewLine이 'b'+'s0' 형태로 붙인다
 }
 
 async function showSuppSearch(q, noDrug = false) {
-  $("#same").innerHTML = ""; markCats();
-  $("#results").innerHTML = `<div class="spinner">건강기능식품에서 찾는 중…</div>`;
+  markCats();
+  $("#supres").innerHTML = `<div class="spinner">건강기능식품에서 찾는 중…</div>`;
   let r = { items: [] };
   try { r = await fetch("api/supp?q=" + encodeURIComponent(q)).then(r => r.json()); } catch (e) {}
   const items = r.items || [];
-  $("#results").innerHTML = items.length ? `<div class="card">
+  $("#supres").innerHTML = items.length ? `<div class="card">
       <div class="name">건강기능식품 '${esc(q)}' 검색 결과 ${items.length}개</div>
-      ${noDrug ? `<p class="meta" style="margin:2px 0 0">일반의약품에는 같은 이름이 없어서 건강기능식품에서 찾았어요</p>` : ""}
+      ${noDrug ? `<p class="meta" style="margin:2px 0 0">의약품에는 같은 이름이 없어서 건강식품에서 찾았어요</p>` : ""}
       <div class="list" style="margin-top:8px">${items.map(s => `<div class="item"><div><div class="name">${esc(s.name)}</div>
         <div class="meta">${esc(s.company)} 제조${s.intake ? " · " + esc(s.intake) : ""}</div>
         <div class="meta">${esc(Object.entries(s.nutrients).map(([k, v]) => k + " " + num(v.amount) + v.unit).join(", ") || "라벨에서 읽은 비타민·무기질 표시량 없음")}</div></div>
         <div class="sbtns"><button class="btn sm ghost" data-srv="${esc(s.name)}">리뷰</button><button class="btn sm ghost" data-sadd='${suppAddJson(s)}'>약통에</button></div></div>`).join("")}</div>
       <p class="disc" style="margin-bottom:0">식품안전나라 건강기능식품 신고 정보 기반 참고 정보예요. 같은 이름의 다른 회사 제품이 섞일 수 있으니 제조사를 확인하세요.</p></div>`
-    : `<div class="card muted">${noDrug ? "일반의약품과 건강기능식품 모두에서 " : "건강기능식품에서 "}검색 결과가 없습니다. 제품명을 조금 줄여 보세요.</div>`;
-  bindSuppAdd($("#results"));
+    : `<div class="card muted">${noDrug ? "의약품과 건강식품 모두에서 " : "건강기능식품에서 "}검색 결과가 없습니다. 제품명을 조금 줄여 보세요.</div>`;
+  bindSuppAdd($("#supres"));
 }
 
 function showCategory(c) {
