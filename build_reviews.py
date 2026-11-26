@@ -37,8 +37,16 @@ def sentences(t):
     return out
 
 
+# 건강기능식품은 효능 표현 규제가 엄격해서 카드에는 '먹어 본 경험'(크기·맛·냄새·가격)만 남긴다
+_SP = os.path.join(ROOT, "web", "data", "supp_cats.json")
+SUPP_NAMES = {p["name"] for c in json.load(open(_SP, encoding="utf-8"))["categories"] for p in c["products"]} if os.path.exists(_SP) else set()
+EFFECT = re.compile(r"효과|근육|잠|쾌변|화장실|운동|보충|성분|재료|만들기|정보|긍정|양호|추천|체험단|공유|대부분|완화|증진|흡수|활력|안구|눈 |눈이|간 |간이|뼈|장 |장이|에너지|컨디션|내구성|효능|개선|강화|감소|줄었|좋아졌|나아졌|예방|치료|회복|면역|건강|피로|피곤|뻑뻑|혈행|혈압|혈당|콜레스테롤|변비|배변|다이어트|살|숙면|수면|체감|도움|좋다는")
+
+
 def tidy(brand, it):
-    keep = [s for s in sentences(JUNK.sub("", it.get("overview", ""))) if len(s) >= 8 and SAID.search(s) and not META.search(s) and not RISKY.search(s)]
+    sp = brand in SUPP_NAMES
+    keep = [s for s in sentences(JUNK.sub("", it.get("overview", ""))) if len(s) >= 8 and SAID.search(s) and not META.search(s) and not RISKY.search(s)
+            and not (sp and (EFFECT.search(s) or "다양하게 언급" in s))]
     ov = " ".join(keep[:2]).strip()
     if len(ov) > 95:
         ov = keep[0] if keep and len(keep[0]) <= 95 else ""
@@ -46,7 +54,7 @@ def tidy(brand, it):
         out = []
         for c in a or []:
             c = JUNK.sub("", c).strip(" .")
-            if not c or len(c) > 16 or BAD_CHIP.search(c) or any(c[:3] == o[:3] or o in c or c in o for o in out):
+            if not c or len(c) > 16 or BAD_CHIP.search(c) or (sp and EFFECT.search(c)) or any(c[:3] == o[:3] or o in c or c in o for o in out):
                 continue
             if LIQUID.search(brand) and re.search(r"알약|삼키기", c):
                 continue  # 물약·패치에 '알약이 큼' 같은 엉뚱한 말

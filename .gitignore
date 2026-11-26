@@ -8,3 +8,4 @@ data/build/
 node_modules/
 .wrangler/
 build_supp.log
+build_reviews.log
