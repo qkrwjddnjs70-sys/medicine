@@ -335,12 +335,11 @@ footer a:hover{color:var(--ink);text-decoration:underline}
 <main class="wrap">
   <section id="find">
     <h2>같은 성분 약 찾기</h2>
-    <p class="lead">약 이름을 넣으면 성분이 똑같은 약을, '수면유도제'·'비타민D'처럼 종류를 넣으면 제품별 성분 비교를 보여줘요</p>
-    <form class="search" id="sf"><svg class="i"><use href="#i-search"/></svg><input id="q" placeholder="약·건강식품 이름이나 종류 (예: 타이레놀, 오메가3)" autocomplete="off" aria-label="약 이름이나 종류"><button class="btn">검색</button></form>
+    <p class="lead">약 이름을 넣으면 성분이 똑같은 약을, '수면유도제'·'감기약'처럼 종류를 넣으면 제품별 성분 비교를 보여줘요</p>
+    <form class="search" id="sf"><svg class="i"><use href="#i-search"/></svg><input id="q" placeholder="약 이름이나 종류 (예: 타이레놀, 수면유도제)" autocomplete="off" aria-label="약 이름이나 종류"><button class="btn">검색</button></form>
     <div class="photo"><label class="btn ghost sm" for="pf"><svg class="i"><use href="#i-camera"/></svg>사진으로 찾기</label><button class="btn ghost sm" id="pillbtn" type="button"><svg class="i"><use href="#i-pill"/></svg>낱알로 찾기</button><span class="meta">상자·병·약봉투의 제품명이 보이게 찍어 주세요</span><input id="pf" type="file" accept="image/*" hidden></div>
     <div id="pillbox" hidden></div>
     <div class="catl">약국 일반의약품</div><div class="cats" id="catchips"></div>
-    <div class="catl" id="suppl" hidden>건강기능식품</div><div class="cats" id="suppchips0"></div>
     <div id="results"></div>
     <div id="same"></div>
   </section>
@@ -495,9 +494,8 @@ const thumb = x => x.img ? `<img class="thumb" src="${x.img}" alt="" loading="la
 Promise.all([Engine.load(), pricesReady]).then(() => {
   $("#catchips").innerHTML = Engine.categoryList().map(c => `<button data-cat="${c.id}">${esc(c.title)}</button>`).join("");
   document.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { $("#q").value = b.textContent; showCategory(Engine.categoryById(b.dataset.cat)); });
-  // 건강기능식품 칩: 의약품 탭 검색창 아래(원래 자리)와 건강식품 탭 양쪽에 — 누르면 건강식품 탭에서 비교를 연다
-  $("#suppchips0").innerHTML = $("#suppchips").innerHTML = SUPP.map(c => `<button data-scat="${c.id}">${esc(c.title)}</button>`).join("");
-  $("#suppl").hidden = !SUPP.length;
+  // 건강기능식품 칩은 건강식품 탭에만
+  $("#suppchips").innerHTML = SUPP.map(c => `<button data-scat="${c.id}">${esc(c.title)}</button>`).join("");
   document.querySelectorAll("[data-scat]").forEach(b => b.onclick = () => openSupp(() => { $("#spq").value = b.textContent; showSuppCategory(SUPP.find(c => c.id === b.dataset.scat)); }));
   // 정적 페이지(/drug/…, /cat/…)에서 넘어온 링크: /?seq=…(&rv=1), /?cat=…
   const qs = new URLSearchParams(location.search);
