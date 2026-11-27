@@ -37,6 +37,40 @@ const SCHEMA = {
   additionalProperties: false,
 };
 
+// 낱알 사진 모드: 값은 식약처 낱알식별 정보(web/data/pills.json)의 모양·색 이름과 같은 말로 받는다(화면 칩과 그대로 맞춤)
+const PILL_SHAPES = ["원형", "타원형", "장방형", "반원형", "삼각형", "사각형", "마름모형", "오각형", "육각형", "팔각형", "기타", ""];
+const PILL_COLORS = ["하양", "노랑", "주황", "분홍", "빨강", "갈색", "연두", "초록", "청록", "파랑", "남색", "자주", "보라", "회색", "검정", "투명", ""];
+
+const PILL_SYSTEM = `You look at photos of loose tablets or capsules (taken out of the package) to help find them in the Korean drug identification database.
+For each distinct pill (at most 3, the most prominent first) report:
+- print_front / print_back: the letters, numbers or symbols imprinted or printed on each visible side, exactly as they appear (uppercase Latin letters, keep digits; leave empty when a side is not visible or has nothing printed). Do not guess characters you cannot actually see; if only part is legible, report only the legible part.
+- shape, color and form (정제 for tablets, 캡슐 for capsules) using only the allowed values; empty when unsure.
+Never name the drug. If no pill is visible, return an empty list and give the reason in note, in one short Korean sentence.`;
+
+const PILL_SCHEMA = {
+  type: "object",
+  properties: {
+    pills: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          print_front: { type: "string", description: "한쪽 면 각인, 안 보이면 빈 문자열" },
+          print_back: { type: "string", description: "다른 면 각인, 안 보이면 빈 문자열" },
+          shape: { type: "string", enum: PILL_SHAPES },
+          color: { type: "string", enum: PILL_COLORS },
+          form: { type: "string", enum: ["정제", "캡슐", ""] },
+        },
+        required: ["print_front", "print_back", "shape", "color", "form"],
+        additionalProperties: false,
+      },
+    },
+    note: { type: "string", description: "읽지 못했을 때 이유, 한국어 한 문장. 읽었으면 빈 문자열" },
+  },
+  required: ["pills", "note"],
+  additionalProperties: false,
+};
+
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json; charset=utf-8" } });
 
@@ -44,7 +78,8 @@ export async function handleIdentify(request, env) {
   if (!env.ANTHROPIC_API_KEY) return json({ ready: false });
   let body;
   try { body = await request.json(); } catch { return json({ ready: true, error: "사진을 읽지 못했어요" }, 400); }
-  const { image, media_type } = body || {};
+  const { image, media_type, mode } = body || {};
+  const pill = mode === "pill";  // 낱알(알약 자체) 사진: 이름 대신 각인·모양·색을 읽는다
   if (typeof image !== "string" || !image || !MEDIA.has(media_type)) return json({ ready: true, error: "jpg, png, webp 사진만 올릴 수 있어요" }, 400);
   if (image.length > MAX_B64) return json({ ready: true, error: "사진이 너무 커요. 조금 작게 찍어 주세요" }, 413);
 
@@ -60,13 +95,13 @@ export async function handleIdentify(request, env) {
       model: MODEL,
       max_tokens: 16000,
       fallbacks: "default",
-      output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
-      system: SYSTEM,
+      output_config: { effort: pill ? "medium" : "low", format: { type: "json_schema", schema: pill ? PILL_SCHEMA : SCHEMA } },
+      system: pill ? PILL_SYSTEM : SYSTEM,
       messages: [{
         role: "user",
         content: [
           { type: "image", source: { type: "base64", media_type, data: image } },
-          { type: "text", text: "이 사진 속 약의 제품명을 읽어 주세요." },
+          { type: "text", text: pill ? "이 사진 속 알약의 각인·모양·색을 읽어 주세요." : "이 사진 속 약의 제품명을 읽어 주세요." },
         ],
       }],
     }),
@@ -81,6 +116,10 @@ export async function handleIdentify(request, env) {
   const text = (msg.content || []).find(b => b.type === "text")?.text;
   let out;
   try { out = JSON.parse(text); } catch { return json({ ready: true, error: "사진을 읽지 못했어요. 다시 시도해 주세요" }); }
+  if (pill) {
+    const pills = (out.pills || []).filter(p => p && (p.print_front || p.print_back || p.shape || p.color)).slice(0, 3);
+    return json({ ready: true, pills, note: out.note || "" });
+  }
   const items = (out.items || []).filter(i => i && i.name && i.name.trim()).slice(0, 3);
   return json({ ready: true, items, note: out.note || "" });
 }

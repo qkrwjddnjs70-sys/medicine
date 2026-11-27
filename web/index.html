@@ -806,8 +806,10 @@ $("#pillbtn").onclick = () => {
   b.innerHTML = `<div class="card pillf">
       <div class="name">낱알로 찾기</div>
       <p class="meta" style="margin:2px 0 8px">약봉투에서 꺼낸 알약처럼 이름을 모를 때, 모양·색·알약에 새겨진 글자(각인)로 후보를 찾아요. 각인을 넣으면 가장 정확해요</p>
+      <div class="photo" style="margin-top:4px"><label class="btn ghost sm" for="ppf"><svg class="i"><use href="#i-camera"/></svg>알약 사진으로 채우기</label><span class="meta">밝은 곳에서 글자가 보이게 가까이 찍어 주세요</span><input id="ppf" type="file" accept="image/*" hidden></div>
+      <div id="pillphoto"></div>
       <div class="catl">각인(알약에 새겨진 글자·숫자)</div>
-      <form class="search" id="pqf"><input id="pq" placeholder="예: YH, TYLENOL, 500" autocomplete="off" aria-label="각인 글자"><button class="btn sm">찾기</button></form>
+      <form class="search" id="pqf"><input id="pq" placeholder="예: YH · 양면이면 YH AMG" autocomplete="off" aria-label="각인 글자"><button class="btn sm">찾기</button></form>
       <div class="catl">모양</div>${chips("shape", PILL_SHAPES)}
       <div class="catl">색</div>${chips("color", PILL_COLORS)}
       <div class="catl">제형</div>${chips("form", PILL_FORMS)}
@@ -819,8 +821,51 @@ $("#pillbtn").onclick = () => {
     pillSearch();
   });
   $("#pqf").onsubmit = e => { e.preventDefault(); pillSearch(); };
+  $("#ppf").onchange = pillPhoto;
   loadPills();
 };
+
+// 모양·색·제형 칩을 코드로 켜고 끄기
+function setPillSel(k, v) {
+  pillSel[k] = v || "";
+  document.querySelectorAll(`[data-pk="${k}"]`).forEach(o => o.classList.toggle("on", o.dataset.pv === pillSel[k]));
+}
+
+// 알약 사진 → /api/identify(mode=pill)이 각인·모양·색을 읽어 위 칸을 채우고 바로 찾는다.
+// 각인을 읽었으면 각인으로만 찾고(사진 색·모양은 빛에 따라 틀리기 쉬워서) 모양·색은 '더 좁히기' 버튼으로 둔다.
+async function pillPhoto(e) {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  const box = $("#pillphoto");
+  let img;
+  try { img = await shrinkPhoto(f); }
+  catch (err) { box.innerHTML = `<p class="meta">사진을 열지 못했어요. 다른 사진으로 시도해 주세요</p>`; return; }
+  const show = (head, rest = "") => box.innerHTML = `<div class="idf" style="margin-top:10px"><div class="idh"><img src="${img.url}" alt="올린 알약 사진"><div style="min-width:0">${head}</div></div>${rest}
+    <p class="meta" style="margin:6px 0 0">사진은 각인을 읽는 데만 쓰고 저장하지 않아요. 읽은 글자가 실제 알약과 같은지 확인하세요</p></div>`;
+  show(`<div class="name">알약의 각인·모양·색을 읽는 중…</div><div class="meta">몇 초 걸려요</div>`);
+  let r;
+  try {
+    r = await (await fetch("/api/identify", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ image: img.data, media_type: "image/jpeg", mode: "pill" }) })).json();
+  } catch (err) { r = { ready: true, error: "사진을 보내지 못했어요. 잠시 후 다시 시도해 주세요" }; }
+  if (!r.ready) return show(`<div class="name">알약 사진 읽기는 준비 중이에요</div><div class="meta">알약에 새겨진 글자를 아래 칸에 직접 넣어 주세요</div>`);
+  const ps = r.pills || [];
+  if (r.error || !ps.length) return show(`<div class="name">알약을 읽지 못했어요</div><div class="meta">${esc(r.error || r.note || "글자가 보이게 더 가까이, 밝은 곳에서 찍어 주세요")}</div>`);
+  const label = p => [[p.print_front, p.print_back].filter(Boolean).join(" / ") || "각인 못 읽음", [p.shape, p.color, p.form].filter(Boolean).join("·")].filter(Boolean).join(" · ");
+  const apply = (p, narrow) => {
+    const pr = [p.print_front, p.print_back].filter(Boolean);
+    $("#pq").value = pr.join(" ");
+    const useLook = narrow || !pr.length;
+    setPillSel("shape", useLook ? p.shape : ""); setPillSel("color", useLook ? p.color : ""); setPillSel("form", useLook ? p.form : "");
+    pillSearch();
+  };
+  show(`<div class="name">읽은 내용</div><div class="meta">${ps.length > 1 ? "알약이 여러 개 보여요. 찾을 알약을 고르세요" : esc(label(ps[0]))}</div>`,
+    `<div class="pact" style="margin-top:8px">${ps.length > 1 ? ps.map((p, i) => `<button class="btn sm ghost" data-ppi="${i}">${esc(label(p))}</button>`).join("") : ""}
+      <button class="btn sm ghost" id="ppnarrow">모양·색까지 맞춰 좁히기</button></div>`);
+  let cur = ps[0];
+  box.querySelectorAll("[data-ppi]").forEach(x => x.onclick = () => { cur = ps[+x.dataset.ppi]; apply(cur, false); });
+  $("#ppnarrow").onclick = () => apply(cur, true);
+  apply(cur, false);
+}
 
 async function pillSearch() {
   const q = pNorm($("#pq").value), res = $("#pillres");
@@ -829,21 +874,34 @@ async function pillSearch() {
   let d;
   try { d = await loadPills(); } catch (e) { PILLS = null; res.innerHTML = `<div class="card muted">낱알 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요</div>`; return; }
   const C = Object.fromEntries(d.cols.map((c, i) => [c, i]));
-  const hits = [];
-  for (const r of d.rows) {
-    if (pillSel.shape && d.shape[r[C.shape]] !== pillSel.shape) continue;
-    if (pillSel.color && !((d.color[r[C.color1]] || "") + "," + (d.color[r[C.color2]] || "")).includes(pillSel.color)) continue;
-    if (pillSel.form) { const cap = (d.form[r[C.form]] || "").includes("캡슐"); if (cap !== (pillSel.form === "캡슐")) continue; }
-    let sc = 0;
-    if (q) {
+  // 'YH AMG'·'YH/AMG'처럼 두 면을 띄어 쓰면 양쪽 각인이 모두 맞는 것만(앞뒤 순서 무관). 하나도 없으면 첫 글자로만 다시 찾는다
+  const toks = $("#pq").value.split(/[\s/]+/).map(pNorm).filter(Boolean);
+  const scan = two => {
+    const out = [];
+    for (const r of d.rows) {
+      if (pillSel.shape && d.shape[r[C.shape]] !== pillSel.shape) continue;
+      if (pillSel.color && !((d.color[r[C.color1]] || "") + "," + (d.color[r[C.color2]] || "")).includes(pillSel.color)) continue;
+      if (pillSel.form) { const cap = (d.form[r[C.form]] || "").includes("캡슐"); if (cap !== (pillSel.form === "캡슐")) continue; }
+      let sc = 0;
       const f = pNorm(r[C.print_f]), b = pNorm(r[C.print_b]);
-      if (f === q || b === q || f + b === q || b + f === q) sc = 3;
-      else if (f.includes(q) || b.includes(q)) sc = 2;
-      else if ((f + b).includes(q) || pNorm(r[C.mark_f] + r[C.mark_b]).includes(q)) sc = 1;
-      else continue;
+      if (two) {
+        const [x, y] = toks;
+        if ((f === x && b === y) || (f === y && b === x)) sc = 4;
+        else if ((f.includes(x) && b.includes(y)) || (f.includes(y) && b.includes(x))) sc = 3;
+        else continue;
+      } else if (q) {
+        const t = toks.length > 1 ? toks[0] : q;
+        if (f === t || b === t || f + b === t || b + f === t) sc = 3;
+        else if (f.includes(t) || b.includes(t)) sc = 2;
+        else if ((f + b).includes(t) || pNorm(r[C.mark_f] + r[C.mark_b]).includes(t)) sc = 1;
+        else continue;
+      }
+      out.push([sc + (r[C.otc] ? 0.5 : 0), r]);
     }
-    hits.push([sc + (r[C.otc] ? 0.5 : 0), r]);
-  }
+    return out;
+  };
+  let hits = toks.length > 1 ? scan(true) : [];
+  if (!hits.length) hits = scan(false);
   hits.sort((a, b) => b[0] - a[0]);
   const N = 60, top = hits.slice(0, N);
   const side = (r, k, l) => r[C["print_" + k]] || r[C["mark_" + k]] ? `${l} ${esc(String(r[C["print_" + k]] || "(마크) " + r[C["mark_" + k]]).replace(/분할선/g, " | "))}` : "";
