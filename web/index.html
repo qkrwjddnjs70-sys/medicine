@@ -695,7 +695,7 @@ async function showReviews(name) {
   body.innerHTML = `
     <p class="meta" style="margin:4px 0 0">'${esc(r.name)}'을 직접 다룬 후기 글 ${r.count}개 기준 · ${esc(r.at || "")}${r.adCount ? ` · 광고·체험단 표시 ${r.adCount}개 포함` : ""}</p>
     ${s ? `<p style="margin:10px 0 0">${esc(s.overview)}</p>
-      ${sec("자주 나온 좋은 점", s.good)}${sec("아쉬운 점", s.bad)}${sec("후기에 나온 불편·부작용 경험", s.side)}${sec("사람들이 공유한 팁", s.tips)}`
+      ${sec("자주 나온 좋은 점", s.good)}${sec("아쉬운 점", s.bad)}${sec("후기에 나온 불편·부작용 경험", s.side)}`
       : `<p class="muted" style="margin-top:10px">이 제품을 직접 다룬 후기 글이 적어서 요약하지 않았어요${r.count ? ` (관련 글 ${r.count}개)` : ""}. 제품명을 줄여서 네이버에서 찾아보세요.</p>`}
     ${r.posts && r.posts.length ? `<div class="rvsec"><h3>원문 글</h3>${r.posts.map(p => `<a class="rvpost" href="${esc(p.link)}" target="_blank" rel="noopener">
       ${esc(p.title)}<div class="meta">${esc(p.kind)} · ${esc(p.source)} ${esc(p.date)}${p.ad ? ` · <span style="color:var(--warn)">광고·체험단 표시</span>` : ""}</div></a>`).join("")}</div>` : ""}

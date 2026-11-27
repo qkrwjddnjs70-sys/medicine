@@ -2,7 +2,8 @@
 // 키: NAVER_CLIENT_ID / NAVER_CLIENT_SECRET (Worker Secret). 요약: env.AI (Workers AI 바인딩, 키 불필요)
 // 결과는 Cache API로 7일 캐시(요약 성공 결과만).
 
-const MODELS = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/google/gemma-3-12b-it"];
+const MODELS = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-4-scout-17b-16e-instruct",
+  "@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/google/gemma-3-12b-it"];
 const AD = /원고료|소정의|협찬|제공받아|제공 받아|체험단|무상으로|업체로부터|광고 ?포함|수수료를 지급/;
 const strip = s => (s || "").replace(/<[^>]+>/g, "").replace(/&quot;/g, '"').replace(/&amp;/g, "&")
   .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();

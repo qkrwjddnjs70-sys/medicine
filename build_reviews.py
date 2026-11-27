@@ -10,7 +10,7 @@
 import datetime, json, os, re, sys, time, urllib.parse, urllib.request
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-JUNK = re.compile(r"[぀-ヿ一-鿿]")  # AI가 섞는 한자·일본어
+JUNK = re.compile(r"[぀-ヿ一-鿿฀-๿Ѐ-ӿ؀-ۿ]")  # AI가 섞는 한자·일본어·태국어·키릴·아랍 문자
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "web", "data", "review_digest.json")
@@ -40,7 +40,8 @@ def sentences(t):
 # 건강기능식품은 효능 표현 규제가 엄격해서 카드에는 '먹어 본 경험'(크기·맛·냄새·가격)만 남긴다
 _SP = os.path.join(ROOT, "web", "data", "supp_cats.json")
 SUPP_NAMES = {p["name"] for c in json.load(open(_SP, encoding="utf-8"))["categories"] for p in c["products"]} if os.path.exists(_SP) else set()
-EFFECT = re.compile(r"효과|항산화|작용|근육|잠|쾌변|화장실|운동|보충|성분|재료|만들기|정보|긍정|양호|추천|체험단|공유|대부분|완화|증진|흡수|활력|안구|눈 |눈이|간 |간이|뼈|장 |장이|에너지|컨디션|내구성|효능|개선|강화|감소|줄었|좋아졌|나아졌|예방|치료|회복|면역|건강|피로|피곤|뻑뻑|혈행|혈압|혈당|콜레스테롤|변비|배변|다이어트|살|숙면|수면|체감|도움|좋다는")
+EFFECT = re.compile(r"효과|항산화|작용|근육|잠|쾌변|화장실|운동|보충|성분|재료|만들기|정보|긍정|양호|추천|체험단|공유|대부분|완화|증진|흡수|활력|안구|눈 |눈이|간 |간이|뼈|장 |장이|에너지|컨디션|내구성|효능|개선|강화|감소|줄었|좋아졌|나아졌|예방|치료|회복|면역|건강|피로|피곤|뻑뻑|혈행|혈압|혈당|콜레스테롤|변비|배변|다이어트|살|숙면|수면|체감|도움|좋다는"
+                    r"|피부|탄력|보습|주름|윤기|손톱|발톱|모발|머리카락|탈모|얼굴|밝아|쥐가|저림|스트레스|관리|케어|소화|속쓰림이 없|일반적인 후기|재구매가 필요|진세노사이드|함유|꾸준|비교 후기|괜찮을까|\?")
 
 
 def tidy(brand, it):
@@ -53,7 +54,9 @@ def tidy(brand, it):
     def chips(a, good):
         out = []
         for c in a or []:
-            c = JUNK.sub("", c).strip(" .")
+            if JUNK.search(c):
+                continue
+            c = c.strip(" .")
             if not c or len(c) > 16 or BAD_CHIP.search(c) or (sp and EFFECT.search(c)) or any(c[:3] == o[:3] or o in c or c in o for o in out):
                 continue
             if LIQUID.search(brand) and re.search(r"알약|삼키기", c):
