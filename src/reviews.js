@@ -64,6 +64,8 @@ export async function summarize(env, name, posts) {
       const r = await env.AI.run(model, {
         messages: [{ role: "user", content: PROMPT(name, posts) }], max_tokens: 900, temperature: 0.2 });
       const out = parseJson(r.response ?? r);
+      // 모델이 가끔 일본어·중국어로 답한다(탁센 사례) → 화면에서 다 지워져 빈 요약이 되므로 다음 모델로
+      if (out && /[぀-ヿ一-鿿]{3,}/.test([out.overview, ...(out.good || []), ...(out.bad || [])].join(" "))) continue;
       if (out && out.overview) {
         const list = (a, n) => (Array.isArray(a) ? a : []).map(String).filter(t => t && t.length <= 40 && !/^(없음|없다|해당 ?없음|-)$/.test(t.trim()) && !/[぀-ヿ一-鿿]/.test(t)).slice(0, n);
         return { overview: String(out.overview).slice(0, 220), good: list(out.good, 4), bad: list(out.bad, 4),
@@ -83,7 +85,7 @@ export async function handleReviews(request, env, ctx) {
     return json({ name, ready: false, searchUrl }, false);
 
   const cache = caches.default;
-  const cacheKey = new Request(`https://cache.local/__reviews/v6?q=${encodeURIComponent(name)}`);
+  const cacheKey = new Request(`https://cache.local/__reviews/v7?q=${encodeURIComponent(name)}`);
   const hit = await cache.match(cacheKey);
   if (hit) return hit;
 

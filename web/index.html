@@ -634,7 +634,7 @@ function showCategory(c) {
         ${b.ingr.map(i => `<div class="lr"><span class="k">${esc(i.short)}${i.role ? `<small>${esc(i.role)}</small>` : ""}</span><span class="d"></span><span class="v">${i.amount}${esc(i.unit)}</span></div>`).join("")}
         ${b.basis ? `<div class="meta" style="margin-top:4px">기준: ${esc(b.basis)}</div>` : ""}</details>
       ${priceLine(b.name) || `<div class="lbl">${lrow("참고가", "—")}<div class="meta">수집된 약국 가격이 아직 없어요</div></div>`}
-      ${reviewLine(b.name, i) || `<button class="rvline none" data-crv="b${i}"><div class="rvh">후기 요약</div><div class="rvo">아직 요약이 없어요. 눌러서 후기를 모아 볼 수 있어요</div></button>`}
+      ${reviewLine(b.name, i) || `<button class="rvline none" data-crv="b${i}"><div class="rvh">후기 요약</div><div class="rvo">${REVIEWS[b.name] && (REVIEWS[b.name].count || 0) < 5 ? "네이버 후기 글이 거의 없어서 요약하지 않았어요. 눌러서 있는 글을 볼 수 있어요" : "아직 요약이 없어요. 눌러서 후기를 모아 볼 수 있어요"}</div></button>`}
       <div class="acts"><button class="act" data-cadd="b${i}">${I("plus")}약통 담기</button>${cmpBtn(b.seq, "b" + i)}<button class="act" data-csame="b${i}">${I("repeat")}같은 성분</button><button class="act" data-crv="b${i}">${I("msg")}리뷰</button>${priceAct(b.name)}</div>
     </div>`; };
   const groupRow = (g, gi) => `<div class="item" style="display:block">
