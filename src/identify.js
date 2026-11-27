@@ -1,125 +1,87 @@
-// 성분노트 /api/identify — 약 상자·병·약봉투 사진에서 제품명을 읽어 JSON으로 돌려준다.
-// 사진 속 이름을 성분노트 약 목록과 맞추는 일은 화면(web/index.html)이 Engine.search로 한다.
-//
-// src/worker.js가 POST /api/identify를 여기로 보낸다.
-// 비밀값 등록(없으면 화면에 '준비 중' 안내만 나온다):
-//   npx wrangler secret put ANTHROPIC_API_KEY
+// 성분노트 /api/identify — 사진에서 약을 읽어 JSON으로 돌려준다. Cloudflare Workers AI(비전 모델)만 쓴다(외부 유료 API 없음).
+//   mode 없음  : 약 상자·병·약봉투 사진 → 제품명(items). 성분노트 약 목록과 맞추는 일은 화면(Engine.search)이 한다.
+//   mode=pill : 꺼낸 알약 사진 → 각인·모양·색·제형(pills). 낱알식별 DB(data/pills.json)와 맞추는 일은 화면(pillSearch)이 한다.
+// src/worker.js가 POST /api/identify를 여기로 보낸다. wrangler.toml의 [ai] binding = "AI" 필요.
 
-const MODEL = "claude-opus-5-5";
+// 앞에서부터 시도하고, 실패하거나 JSON을 못 만들면 다음 모델로
+const MODELS = [
+  "@cf/meta/llama-4-scout-17b-16e-instruct",
+  "@cf/mistralai/mistral-small-3.1-24b-instruct",
+  "@cf/google/gemma-3-12b-it",
+];
 const MEDIA = new Set(["image/jpeg", "image/png", "image/webp"]);
-const MAX_B64 = 5 * 1024 * 1024 * 4 / 3; // API 이미지 한 장 한도 5MB (base64로는 약 6.7MB)
+const MAX_B64 = 5 * 1024 * 1024 * 4 / 3; // 약 5MB
 
-const SYSTEM = `You read photos of Korean over-the-counter medicines and health supplements: boxes, bottles, blister packs and pharmacy bags.
-Report the product names printed on the package, exactly as printed (usually Korean, keep the original spelling, drop marketing slogans).
-List the most prominent product first, at most 3 products. For each one also report the manufacturer, the dosage form (정, 캡슐, 연질캡슐, 시럽, 내복액, 과립 and so on) and the strength, copying what is printed and leaving a field empty when it is not visible.
-Only report text you can actually read. If no medicine or supplement package is visible, or the name is not legible, return an empty list and say why in note, in one short Korean sentence.`;
+// 값은 식약처 낱알식별 정보(web/data/pills.json)의 모양·색 이름과 같은 말(화면 칩과 그대로 맞춤)
+const PILL_SHAPES = ["원형", "타원형", "장방형", "반원형", "삼각형", "사각형", "마름모형", "오각형", "육각형", "팔각형", "기타"];
+const PILL_COLORS = ["하양", "노랑", "주황", "분홍", "빨강", "갈색", "연두", "초록", "청록", "파랑", "남색", "자주", "보라", "회색", "검정", "투명"];
 
-const SCHEMA = {
-  type: "object",
-  properties: {
-    items: {
-      type: "array",
-      items: {
-        type: "object",
-        properties: {
-          name: { type: "string", description: "제품명, 포장에 적힌 그대로" },
-          company: { type: "string", description: "제조사, 안 보이면 빈 문자열" },
-          form: { type: "string", description: "제형, 안 보이면 빈 문자열" },
-          strength: { type: "string", description: "함량, 안 보이면 빈 문자열" },
-        },
-        required: ["name", "company", "form", "strength"],
-        additionalProperties: false,
-      },
-    },
-    note: { type: "string", description: "읽지 못했을 때 이유, 한국어 한 문장. 읽었으면 빈 문자열" },
-  },
-  required: ["items", "note"],
-  additionalProperties: false,
-};
+const BOX_PROMPT = `You read a photo of Korean over-the-counter medicine or health supplement packaging (box, bottle, blister pack or pharmacy bag).
+Report the product names printed on the package exactly as printed (usually Korean; keep the original spelling, drop slogans), the most prominent first, at most 3.
+For each also copy the manufacturer, dosage form (정, 캡슐, 연질캡슐, 시럽, 내복액, 과립 …) and strength when visible, else empty string.
+Only report text you can actually read. If none is legible, return an empty list and give the reason in "note" as one short Korean sentence.
+Answer with JSON only, no other text:
+{"items":[{"name":"","company":"","form":"","strength":""}],"note":""}`;
 
-// 낱알 사진 모드: 값은 식약처 낱알식별 정보(web/data/pills.json)의 모양·색 이름과 같은 말로 받는다(화면 칩과 그대로 맞춤)
-const PILL_SHAPES = ["원형", "타원형", "장방형", "반원형", "삼각형", "사각형", "마름모형", "오각형", "육각형", "팔각형", "기타", ""];
-const PILL_COLORS = ["하양", "노랑", "주황", "분홍", "빨강", "갈색", "연두", "초록", "청록", "파랑", "남색", "자주", "보라", "회색", "검정", "투명", ""];
-
-const PILL_SYSTEM = `You look at photos of loose tablets or capsules (taken out of the package) to help find them in the Korean drug identification database.
-For each distinct pill (at most 3, the most prominent first) report:
-- print_front / print_back: the letters, numbers or symbols imprinted or printed on each visible side, exactly as they appear (uppercase Latin letters, keep digits; leave empty when a side is not visible or has nothing printed). Do not guess characters you cannot actually see; if only part is legible, report only the legible part.
-- shape, color and form (정제 for tablets, 캡슐 for capsules) using only the allowed values; empty when unsure.
-Never name the drug. If no pill is visible, return an empty list and give the reason in note, in one short Korean sentence.`;
-
-const PILL_SCHEMA = {
-  type: "object",
-  properties: {
-    pills: {
-      type: "array",
-      items: {
-        type: "object",
-        properties: {
-          print_front: { type: "string", description: "한쪽 면 각인, 안 보이면 빈 문자열" },
-          print_back: { type: "string", description: "다른 면 각인, 안 보이면 빈 문자열" },
-          shape: { type: "string", enum: PILL_SHAPES },
-          color: { type: "string", enum: PILL_COLORS },
-          form: { type: "string", enum: ["정제", "캡슐", ""] },
-        },
-        required: ["print_front", "print_back", "shape", "color", "form"],
-        additionalProperties: false,
-      },
-    },
-    note: { type: "string", description: "읽지 못했을 때 이유, 한국어 한 문장. 읽었으면 빈 문자열" },
-  },
-  required: ["pills", "note"],
-  additionalProperties: false,
-};
+const PILL_PROMPT = `You look at a photo of loose tablets or capsules (out of the package) to help search the Korean drug identification database.
+For each distinct pill (at most 3, most prominent first) report:
+- print_front, print_back: letters/numbers imprinted or printed on each visible side, exactly as seen (uppercase Latin letters and digits). Empty string when a side is not visible or blank. Never guess characters you cannot see.
+- shape: one of ${PILL_SHAPES.join(", ")} or empty string.
+- color: one of ${PILL_COLORS.join(", ")} or empty string.
+- form: "정제" for tablets, "캡슐" for capsules, or empty string.
+Never name the drug. If no pill is visible, return an empty list and give the reason in "note" as one short Korean sentence.
+Answer with JSON only, no other text:
+{"pills":[{"print_front":"","print_back":"","shape":"","color":"","form":""}],"note":""}`;
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json; charset=utf-8" } });
 
+function parseJson(s) {
+  if (s && typeof s === "object") return s;
+  const m = String(s || "").match(/\{[\s\S]*\}/);
+  if (!m) return null;
+  try { return JSON.parse(m[0]); } catch { return null; }
+}
+
+const str = v => (typeof v === "string" ? v.trim() : "");
+const oneOf = (v, a) => (a.includes(str(v)) ? str(v) : "");
+const imprint = v => str(v).toUpperCase().replace(/[^0-9A-Z가-힣\s\-/]/g, "").slice(0, 20);
+
 export async function handleIdentify(request, env) {
-  if (!env.ANTHROPIC_API_KEY) return json({ ready: false });
+  if (!env.AI) return json({ ready: false });
   let body;
   try { body = await request.json(); } catch { return json({ ready: true, error: "사진을 읽지 못했어요" }, 400); }
   const { image, media_type, mode } = body || {};
-  const pill = mode === "pill";  // 낱알(알약 자체) 사진: 이름 대신 각인·모양·색을 읽는다
+  const pill = mode === "pill";
   if (typeof image !== "string" || !image || !MEDIA.has(media_type)) return json({ ready: true, error: "jpg, png, webp 사진만 올릴 수 있어요" }, 400);
   if (image.length > MAX_B64) return json({ ready: true, error: "사진이 너무 커요. 조금 작게 찍어 주세요" }, 413);
 
-  const res = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-api-key": env.ANTHROPIC_API_KEY,
-      "anthropic-version": "2026-10-21",
-      "anthropic-beta": "server-side-fallback-2026-07-01",
-    },
-    body: JSON.stringify({
-      model: MODEL,
-      max_tokens: 16000,
-      fallbacks: "default",
-      output_config: { effort: pill ? "medium" : "low", format: { type: "json_schema", schema: pill ? PILL_SCHEMA : SCHEMA } },
-      system: pill ? PILL_SYSTEM : SYSTEM,
-      messages: [{
-        role: "user",
-        content: [
-          { type: "image", source: { type: "base64", media_type, data: image } },
-          { type: "text", text: pill ? "이 사진 속 알약의 각인·모양·색을 읽어 주세요." : "이 사진 속 약의 제품명을 읽어 주세요." },
-        ],
-      }],
-    }),
-  });
-  if (!res.ok) {
-    const retry = res.status === 429 || res.status >= 500;
-    return json({ ready: true, error: retry ? "지금 사람이 많아요. 잠시 후 다시 시도해 주세요" : "사진을 읽지 못했어요" }, 502);
+  const messages = [{
+    role: "user",
+    content: [
+      { type: "text", text: pill ? PILL_PROMPT : BOX_PROMPT },
+      { type: "image_url", image_url: { url: `data:${media_type};base64,${image}` } },
+    ],
+  }];
+  let out = null, used = "";
+  for (const model of MODELS) {
+    try {
+      const r = await env.AI.run(model, { messages, max_tokens: 600, temperature: 0.1 });
+      out = parseJson(r && (r.response ?? r));
+      if (out && Array.isArray(pill ? out.pills : out.items)) { used = model; break; }
+      out = null;
+    } catch (e) { /* 다음 모델로 */ }
   }
-  const msg = await res.json();
-  if (msg.stop_reason === "refusal") return json({ ready: true, error: "이 사진은 읽을 수 없어요. 다른 사진으로 시도해 주세요" });
-  if (msg.stop_reason === "max_tokens") return json({ ready: true, error: "사진을 읽지 못했어요. 다시 시도해 주세요" });
-  const text = (msg.content || []).find(b => b.type === "text")?.text;
-  let out;
-  try { out = JSON.parse(text); } catch { return json({ ready: true, error: "사진을 읽지 못했어요. 다시 시도해 주세요" }); }
+  if (!out) return json({ ready: true, error: "사진을 읽지 못했어요. 잠시 후 다시 시도해 주세요" }, 502);
+
   if (pill) {
-    const pills = (out.pills || []).filter(p => p && (p.print_front || p.print_back || p.shape || p.color)).slice(0, 3);
-    return json({ ready: true, pills, note: out.note || "" });
+    const pills = out.pills.map(p => ({
+      print_front: imprint(p && p.print_front), print_back: imprint(p && p.print_back),
+      shape: oneOf(p && p.shape, PILL_SHAPES), color: oneOf(p && p.color, PILL_COLORS), form: oneOf(p && p.form, ["정제", "캡슐"]),
+    })).filter(p => p.print_front || p.print_back || p.shape || p.color).slice(0, 3);
+    return json({ ready: true, pills, note: str(out.note), model: used });
   }
-  const items = (out.items || []).filter(i => i && i.name && i.name.trim()).slice(0, 3);
-  return json({ ready: true, items, note: out.note || "" });
+  const items = out.items.map(i => ({ name: str(i && i.name), company: str(i && i.company), form: str(i && i.form), strength: str(i && i.strength) }))
+    .filter(i => i.name).slice(0, 3);
+  return json({ ready: true, items, note: str(out.note), model: used });
 }
