@@ -166,6 +166,15 @@ details summary{cursor:pointer;color:var(--ink);font-weight:500}
 /* 사진으로 찾기 */
 .photo{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
 .photo label{cursor:pointer}
+.photo .btn.on{background:var(--ink);color:var(--card)}
+.pillf .cats button{background:var(--card);border-color:var(--line2);color:var(--ink);font-weight:500}
+.pillf .cats button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.pillf .search{margin-top:6px;height:46px}
+.pitem{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.pitem:first-child{border-top:0}
+.pitem img{width:84px;height:46px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid var(--line);flex:0 0 auto}
+.pitem .name{font-weight:600;overflow-wrap:anywhere}
+.pitem .pact{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
 .idf .idh{display:flex;gap:16px;align-items:center}
 .idf .idh > img{width:72px;height:72px;object-fit:cover;border-radius:10px;flex:0 0 auto;background:var(--raise)}
 .idf .idh .name{font-size:16px;font-weight:600}
@@ -328,7 +337,8 @@ footer a:hover{color:var(--ink);text-decoration:underline}
     <h2>같은 성분 약 찾기</h2>
     <p class="lead">약 이름을 넣으면 성분이 똑같은 약을, '수면유도제'·'비타민D'처럼 종류를 넣으면 제품별 성분 비교를 보여줘요</p>
     <form class="search" id="sf"><svg class="i"><use href="#i-search"/></svg><input id="q" placeholder="약·건강식품 이름이나 종류 (예: 타이레놀, 오메가3)" autocomplete="off" aria-label="약 이름이나 종류"><button class="btn">검색</button></form>
-    <div class="photo"><label class="btn ghost sm" for="pf"><svg class="i"><use href="#i-camera"/></svg>사진으로 찾기</label><span class="meta">상자·병·약봉투의 제품명이 보이게 찍어 주세요</span><input id="pf" type="file" accept="image/*" hidden></div>
+    <div class="photo"><label class="btn ghost sm" for="pf"><svg class="i"><use href="#i-camera"/></svg>사진으로 찾기</label><button class="btn ghost sm" id="pillbtn" type="button"><svg class="i"><use href="#i-pill"/></svg>낱알로 찾기</button><span class="meta">상자·병·약봉투의 제품명이 보이게 찍어 주세요</span><input id="pf" type="file" accept="image/*" hidden></div>
+    <div id="pillbox" hidden></div>
     <div class="catl">약국 일반의약품</div><div class="cats" id="catchips"></div>
     <div class="catl" id="suppl" hidden>건강기능식품</div><div class="cats" id="suppchips0"></div>
     <div id="results"></div>
@@ -777,6 +787,89 @@ async function shrinkPhoto(file, max = 1568) {
   const url = c.toDataURL("image/jpeg", 0.85);
   return { url, data: url.split(",")[1] };
 }
+// ── 낱알로 찾기: 식약처 의약품 낱알식별 정보(build_pills.py → data/pills.json)에서 모양·색·각인으로 후보를 고른다.
+//    같은 모양·색·각인이라도 다른 약일 수 있어 '후보'로만 보여준다(판정 아님).
+let PILLS = null;
+const loadPills = () => PILLS || (PILLS = fetch("data/pills.json").then(r => r.json()));
+const PILL_SHAPES = ["원형", "타원형", "장방형", "반원형", "삼각형", "사각형", "마름모형", "오각형", "육각형", "팔각형", "기타"];
+const PILL_COLORS = ["하양", "노랑", "주황", "분홍", "빨강", "갈색", "연두", "초록", "청록", "파랑", "남색", "자주", "보라", "회색", "검정", "투명"];
+const PILL_FORMS = ["정제", "캡슐"];
+const pillSel = { shape: "", color: "", form: "" };
+const pNorm = t => String(t || "").toUpperCase().replace(/분할선/g, "").replace(/[\s\-_.,·|/]/g, "");
+$("#pillbtn").onclick = () => {
+  const b = $("#pillbox");
+  if (!b.hidden) { b.hidden = true; $("#pillbtn").classList.remove("on"); return; }
+  b.hidden = false; $("#pillbtn").classList.add("on");
+  $("#results").innerHTML = ""; $("#same").innerHTML = "";
+  if (b.innerHTML) return;
+  const chips = (k, a) => `<div class="cats">${a.map(v => `<button type="button" data-pk="${k}" data-pv="${v}">${v}</button>`).join("")}</div>`;
+  b.innerHTML = `<div class="card pillf">
+      <div class="name">낱알로 찾기</div>
+      <p class="meta" style="margin:2px 0 8px">약봉투에서 꺼낸 알약처럼 이름을 모를 때, 모양·색·알약에 새겨진 글자(각인)로 후보를 찾아요. 각인을 넣으면 가장 정확해요</p>
+      <div class="catl">각인(알약에 새겨진 글자·숫자)</div>
+      <form class="search" id="pqf"><input id="pq" placeholder="예: YH, TYLENOL, 500" autocomplete="off" aria-label="각인 글자"><button class="btn sm">찾기</button></form>
+      <div class="catl">모양</div>${chips("shape", PILL_SHAPES)}
+      <div class="catl">색</div>${chips("color", PILL_COLORS)}
+      <div class="catl">제형</div>${chips("form", PILL_FORMS)}
+    </div><div id="pillres"></div>`;
+  b.querySelectorAll("[data-pk]").forEach(x => x.onclick = () => {
+    const k = x.dataset.pk, v = pillSel[k] === x.dataset.pv ? "" : x.dataset.pv;
+    pillSel[k] = v;
+    b.querySelectorAll(`[data-pk="${k}"]`).forEach(o => o.classList.toggle("on", o.dataset.pv === v));
+    pillSearch();
+  });
+  $("#pqf").onsubmit = e => { e.preventDefault(); pillSearch(); };
+  loadPills();
+};
+
+async function pillSearch() {
+  const q = pNorm($("#pq").value), res = $("#pillres");
+  if (!q && !pillSel.shape && !pillSel.color && !pillSel.form) { res.innerHTML = ""; return; }
+  res.innerHTML = `<div class="card spinner">알약 2만5천 개에서 찾는 중… (처음 한 번은 데이터 내려받기로 몇 초 걸려요)</div>`;
+  let d;
+  try { d = await loadPills(); } catch (e) { PILLS = null; res.innerHTML = `<div class="card muted">낱알 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요</div>`; return; }
+  const C = Object.fromEntries(d.cols.map((c, i) => [c, i]));
+  const hits = [];
+  for (const r of d.rows) {
+    if (pillSel.shape && d.shape[r[C.shape]] !== pillSel.shape) continue;
+    if (pillSel.color && !((d.color[r[C.color1]] || "") + "," + (d.color[r[C.color2]] || "")).includes(pillSel.color)) continue;
+    if (pillSel.form) { const cap = (d.form[r[C.form]] || "").includes("캡슐"); if (cap !== (pillSel.form === "캡슐")) continue; }
+    let sc = 0;
+    if (q) {
+      const f = pNorm(r[C.print_f]), b = pNorm(r[C.print_b]);
+      if (f === q || b === q || f + b === q || b + f === q) sc = 3;
+      else if (f.includes(q) || b.includes(q)) sc = 2;
+      else if ((f + b).includes(q) || pNorm(r[C.mark_f] + r[C.mark_b]).includes(q)) sc = 1;
+      else continue;
+    }
+    hits.push([sc + (r[C.otc] ? 0.5 : 0), r]);
+  }
+  hits.sort((a, b) => b[0] - a[0]);
+  const N = 60, top = hits.slice(0, N);
+  const side = (r, k, l) => r[C["print_" + k]] || r[C["mark_" + k]] ? `${l} ${esc(String(r[C["print_" + k]] || "(마크) " + r[C["mark_" + k]]).replace(/분할선/g, " | "))}` : "";
+  const card = ([, r]) => {
+    const own = Engine.row(r[C.seq]);
+    const print = [side(r, "f", "앞"), side(r, "b", "뒤")].filter(Boolean).join(" · ") || "각인 없음";
+    const col = [d.color[r[C.color1]], d.color[r[C.color2]]].filter(Boolean).join("·");
+    const size = r[C.long] ? ` · ${esc(r[C.long])}${r[C.short] && r[C.short] !== r[C.long] ? "×" + esc(r[C.short]) : ""}mm` : "";
+    return `<div class="pitem">${r[C.img] ? `<img src="${esc(d.img + r[C.img])}" alt="${esc(r[C.name])} 낱알 사진" loading="lazy">` : ""}
+      <div style="min-width:0;flex:1"><div class="name">${esc(r[C.name])}</div>
+        <div class="meta">${esc(r[C.company])} · ${r[C.otc] ? "일반의약품" : "전문의약품"}${d.cls[r[C.cls]] ? " · " + esc(d.cls[r[C.cls]]) : ""}</div>
+        <div class="meta">${esc(d.shape[r[C.shape]] || "")} · ${esc(col)} · ${esc(d.form[r[C.form]] || "")}${size}</div>
+        <div><span class="chip form">${print}</span></div>
+        <div class="pact">${own ? `<button class="btn sm ghost" data-pseq="${esc(r[C.seq])}">같은 성분 약</button>` : ""}<a class="btn sm ghost" href="https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=${encodeURIComponent(r[C.seq])}" ${EXT}>식약처 정보</a></div></div></div>`;
+  };
+  res.innerHTML = hits.length ? `<div class="card">
+      <div class="name">후보 ${hits.length.toLocaleString("ko-KR")}개${hits.length > N ? ` <span class="meta">(위에서 ${N}개만 보여요. 각인·모양·색을 더 골라 보세요)</span>` : ""}</div>
+      <div style="margin-top:4px">${top.map(card).join("")}</div>
+      <p class="disc" style="margin-bottom:0">모양·색·각인이 같아도 다른 약일 수 있어요. 식약처 의약품 낱알식별 정보(${esc(d.updated)} 기준)를 정리한 참고 정보이니, 손에 든 약이 무엇인지는 꼭 약사에게 확인하세요.</p></div>`
+    : `<div class="card muted">맞는 알약이 없어요. 각인은 한쪽 면 글자만 넣거나, 모양·색 선택을 줄여 보세요.</div>`;
+  res.querySelectorAll("[data-pseq]").forEach(x => x.onclick = () => {
+    const row = Engine.row(x.dataset.pseq);
+    if (row) { $("#q").value = row.name; showSame(row); $("#same").scrollIntoView({ behavior: "smooth" }); }
+  });
+}
+
 $("#pf").onchange = async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   $("#same").innerHTML = ""; $("#q").value = "";
