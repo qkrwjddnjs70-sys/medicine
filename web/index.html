@@ -31,14 +31,14 @@
    시그니처: 점선으로 이은 약봉투 라벨(성분·함량, 참고가) */
 :root{
   --bg:#ffffff; --card:#ffffff; --raise:#f3f4f3; --raise2:#e9ebea;
-  --ink:#1f1b16; --sub:#5e554a; --mute:#7b7266;
+  --ink:#1f1b16; --sub:#463e35; --mute:#5f574d;
   --line:rgba(31,27,22,.08); --line2:rgba(31,27,22,.14);
   --brand:#1d6b4f; --brand-soft:#e3ece5;
   --danger:#a8352b; --danger-soft:#f5e4de; --warn:#7f5512; --warn-soft:#f3e9d6; --info:#3d5f86; --info-soft:#e6ebef;
   --ease:cubic-bezier(.22,1,.36,1);
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
 b{font-weight:600}
 svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;vertical-align:-3px}
 a{color:inherit}
@@ -63,29 +63,29 @@ nav button svg.i{display:none}
 /* 본문 */
 main{padding:24px 0 64px}
 h2{font-size:22px;font-weight:600;line-height:1.3;margin:0 0 4px}
-.lead{color:var(--sub);font-size:14px;margin:0 0 16px}
+.lead{color:var(--sub);font-size:15.5px;margin:0 0 16px}
 .sec{font-size:17px;font-weight:600;margin:32px 0 4px}
 h2.sec.part{font-size:19px;margin-top:40px;padding-bottom:8px;border-bottom:1px solid var(--ink)}
 .name{font-weight:500}
-.meta{color:var(--mute);font-size:13px}
+.meta{color:var(--mute);font-size:14.5px}
 .muted{color:var(--sub)}
-.disc{font-size:12px;color:var(--mute);margin-top:16px}
+.disc{font-size:13.5px;color:var(--mute);margin-top:16px}
 .spinner{color:var(--sub);padding:12px 0}
 
 /* 입력 · 버튼 (캡슐) */
 input,select{font:inherit;height:44px;padding:0 16px;border:1px solid var(--line2);border-radius:999px;background:var(--card);color:var(--ink);min-width:0;transition:border-color .15s var(--ease)}
 input:focus,select:focus{outline:0;border-color:var(--ink)}
 input::placeholder{color:var(--mute)}
-.search{display:flex;align-items:center;gap:4px;height:52px;padding:4px 4px 4px 16px;background:var(--card);border:1px solid var(--line2);border-radius:999px;transition:border-color .15s var(--ease)}
+.search{display:flex;align-items:center;gap:4px;height:58px;padding:4px 4px 4px 18px;background:var(--card);border:1px solid var(--line2);border-radius:999px;transition:border-color .15s var(--ease)}
 .search:focus-within{border-color:var(--ink)}
 .search > svg.i{color:var(--mute)}
 .search input{flex:1;height:100%;border:0;border-radius:0;padding:0 8px;background:transparent}
-.btn{font:inherit;font-size:14px;font-weight:500;border:0;border-radius:999px;height:40px;padding:0 18px;background:var(--ink);color:var(--card);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;transition:background-color .15s var(--ease),color .15s var(--ease),transform .12s var(--ease)}
+.btn{font:inherit;font-size:15.5px;font-weight:600;border:0;border-radius:999px;height:48px;padding:0 20px;background:var(--ink);color:var(--card);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;transition:background-color .15s var(--ease),color .15s var(--ease),transform .12s var(--ease)}
 .btn:hover{background:#3a332b}
 .btn:active{transform:scale(.97)}
 .btn.ghost{background:var(--raise);color:var(--ink)}
 .btn.ghost:hover{background:var(--raise2)}
-.btn.sm{height:32px;padding:0 12px;font-size:13px}
+.btn.sm{height:42px;padding:0 14px;font-size:14.5px}
 .btn:disabled{opacity:.6;cursor:default}
 .btn.cmpsm.on{background:var(--brand-soft);color:var(--brand)}
 .x{border:0;background:none;color:var(--mute);cursor:pointer;width:32px;height:32px;border-radius:999px;display:inline-grid;place-items:center;flex:0 0 auto}
@@ -93,7 +93,7 @@ input::placeholder{color:var(--mute)}
 
 /* 종류 칩 */
 .cats{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.cats button{height:32px;border:1.5px solid #cfe8ac;background:#eef8e0;border-radius:999px;padding:0 14px;font:inherit;font-size:13px;font-weight:600;color:#3f6b14;cursor:pointer;transition:background-color .15s var(--ease),color .15s var(--ease),border-color .15s var(--ease)}
+.cats button{min-height:42px;border:1.5px solid #cfe8ac;background:#eef8e0;border-radius:999px;padding:0 16px;font:inherit;font-size:15px;font-weight:600;color:#3f6b14;cursor:pointer;transition:background-color .15s var(--ease),color .15s var(--ease),border-color .15s var(--ease)}
 .cats button:hover,.cats button:active{background:#e2f2cb;border-color:#b5da82;color:#355c0f}
 .cats button.on{background:#3f6b14;border-color:#3f6b14;color:#fff}
 .catl{font-size:12px;color:var(--mute);margin-top:16px}
@@ -120,7 +120,7 @@ input::placeholder{color:var(--mute)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:12px}
 .list .item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .list .item:first-child{border-top:0}
-.chip{display:inline-block;font-size:12px;line-height:20px;padding:0 8px;border-radius:999px;background:var(--raise);color:var(--sub);margin:4px 4px 0 0}
+.chip{display:inline-block;font-size:13.5px;line-height:24px;padding:0 8px;border-radius:999px;background:var(--raise);color:var(--sub);margin:4px 4px 0 0}
 .chip.form{background:var(--info-soft);color:var(--info)}
 .chip.flag{background:var(--warn-soft);color:var(--warn)}
 .chip.role{background:var(--brand-soft);color:var(--brand)}
@@ -187,7 +187,7 @@ details summary{cursor:pointer;color:var(--ink);font-weight:500}
 
 /* 약봉투 라벨: 점선으로 이은 줄 */
 .lbl{border-top:1px dashed var(--line2);padding-top:12px;display:grid;gap:4px}
-.lr{display:flex;align-items:baseline;gap:8px;font-size:13px;color:var(--sub);min-width:0}
+.lr{display:flex;align-items:baseline;gap:8px;font-size:14.5px;color:var(--sub);min-width:0}
 .lr .k{min-width:0;overflow-wrap:anywhere}
 .lr .k small{color:var(--mute);font-size:12px;margin-left:4px}
 .lr .d{flex:1 1 16px;min-width:16px;border-bottom:1px dotted var(--line2);transform:translateY(-4px)}
@@ -204,9 +204,9 @@ details summary{cursor:pointer;color:var(--ink);font-weight:500}
 /* 후기 요약 */
 .rvline{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;background:var(--raise);border:0;border-radius:10px;padding:12px;line-height:1.5;transition:background-color .15s var(--ease)}
 .rvline:hover{background:var(--raise2)}
-.rvline .rvh{font-size:13px;font-weight:600;color:var(--ink)}
+.rvline .rvh{font-size:14.5px;font-weight:600;color:var(--ink)}
 .rvline .rvh span{font-weight:400;color:var(--mute);font-size:12px;margin-left:4px}
-.rvline .rvo{font-size:13px;margin-top:4px;color:var(--sub)}
+.rvline .rvo{font-size:14.5px;margin-top:4px;color:var(--sub)}
 .rvcs{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
 .rvc{font-size:12px;line-height:22px;border-radius:999px;padding:0 8px;background:var(--card);display:inline-flex;align-items:center;gap:6px}
 .rvc::before{content:"";width:6px;height:6px;border-radius:50%}
@@ -215,7 +215,7 @@ details summary{cursor:pointer;color:var(--ink);font-weight:500}
 
 /* 카드 아래 행동 줄 */
 .acts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);margin:0 -16px}
-.act{height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;background:none;font:inherit;font-size:12px;line-height:1.2;color:var(--sub);text-decoration:none;cursor:pointer;white-space:nowrap;transition:background-color .15s var(--ease),color .15s var(--ease)}
+.act{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;background:none;font:inherit;font-size:13.5px;line-height:1.2;color:var(--sub);text-decoration:none;cursor:pointer;white-space:nowrap;transition:background-color .15s var(--ease),color .15s var(--ease)}
 .act + .act{border-left:1px solid var(--line)}
 .act svg.i{width:18px;height:18px;color:var(--mute)}
 .act b{font-weight:400}
@@ -274,14 +274,25 @@ footer{color:var(--mute);font-size:12px;line-height:1.8;text-align:center;paddin
 footer a{color:var(--sub);text-decoration:none}
 footer a:hover{color:var(--ink);text-decoration:underline}
 
+/* 어르신 모드: 글자 크기 3단계(보통·크게·아주 크게), 읽어주기 */
+html[data-fs="1"] main{zoom:1.12}
+html[data-fs="2"] main{zoom:1.25}
+.fsbtn{flex:0 0 auto;height:44px;min-width:44px;padding:0 12px;border:1px solid var(--line2);background:var(--card);border-radius:999px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;display:inline-flex;align-items:baseline;justify-content:center;gap:1px;line-height:42px}
+.fsbtn b{font-size:20px}
+.spk{flex:0 0 auto;align-self:flex-start;margin-left:auto;height:40px;padding:0 12px;border:1px solid var(--line2);background:var(--card);border-radius:999px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.spk.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.spk svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.spkrow{display:flex;justify-content:flex-end;margin-bottom:4px}
+.bcard .spk{margin:8px 0 0}
+
 /* 휴대폰: 아래 탭바 */
 @media(max-width:639px){
   nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line2);padding:4px 8px env(safe-area-inset-bottom);gap:0}
-  nav button{flex:1;height:60px;flex-direction:column;justify-content:center;gap:4px;padding:0;font-size:12px;color:var(--mute);border-radius:12px;position:relative;background:none}
+  nav button{flex:1;height:66px;flex-direction:column;justify-content:center;gap:4px;padding:0;font-size:14px;color:var(--sub);border-radius:12px;position:relative;background:none}
   nav button.on{background:none;color:var(--ink);font-weight:500}
   nav button svg.i{display:block;width:22px;height:22px}
   nav .badge{position:absolute;top:6px;left:calc(50% + 6px);margin:0}
-  main{padding-bottom:96px}
+  main{padding-bottom:104px}
   footer{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 }
 
@@ -330,6 +341,7 @@ footer a:hover{color:var(--ink);text-decoration:underline}
     <button data-tab="cmp"><svg class="i"><use href="#i-scale"/></svg>비교<span class="badge" id="ccnt" hidden>0</span></button>
     <button data-tab="box"><svg class="i"><use href="#i-bottle"/></svg>내 약통<span class="badge" id="cnt">0</span></button>
   </nav>
+  <button class="fsbtn" id="fsbtn" aria-label="글자 크기 바꾸기">가<b>가</b></button>
 </div></header>
 
 <main class="wrap">
@@ -385,6 +397,50 @@ footer a:hover{color:var(--ink);text-decoration:underline}
 const NUT = {"비타민D":"μg (1μg=40IU)","비타민A":"μg RAE","비타민C":"mg","비타민E":"mg α-TE","비타민B6":"mg","엽산":"μg DFE","나이아신":"mg NE","아연":"mg","철":"mg","칼슘":"mg","마그네슘":"mg","셀레늄":"μg"};
 const $ = s => document.querySelector(s);
 const I = id => `<svg class="i" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+
+// ── 어르신 모드 ── 글자 크기(보통·크게·아주 크게)는 기기에 기억. 읽어주기는 기기에 깔린 사람 목소리에 가까운 음성을 골라 쓴다(AI 합성 음성 서버 X)
+const TTS = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+const SPK = TTS ? `<button class="spk" data-spk aria-label="소리로 읽어주기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>읽어주기</button>` : "";
+(() => {
+  let fs = 0; try { fs = +localStorage.getItem("fs") || 0; } catch (e) {}
+  const set = v => { fs = v; document.documentElement.dataset.fs = v; try { localStorage.setItem("fs", v); } catch (e) {} };
+  set(fs);
+  document.addEventListener("click", e => {
+    if (!e.target.closest("#fsbtn")) return;
+    set((fs + 1) % 3); toast(["글자 보통", "글자 크게", "글자 아주 크게"][fs]);
+  });
+})();
+// 자연스러운 음성 우선: 신경망 음성(Edge 'SunHi Online (Natural)', 아이폰 '유나(향상됨)', 안드로이드 Google·삼성 한국어) → 그 밖의 한국어 음성
+const VOICE_PREF = [/natural|neural/i, /enhanced|premium|향상|고품질/i, /online/i, /google/i, /yuna|유나|sora|siri/i, /samsung|삼성/i];
+let VOICE = null;
+function pickVoice() {
+  const vs = speechSynthesis.getVoices().filter(v => /^ko/i.test(v.lang));
+  for (const re of VOICE_PREF) { const v = vs.find(v => re.test(v.name)); if (v) return v; }
+  return vs.find(v => !v.localService) || vs[0] || null;
+}
+if (TTS) { VOICE = pickVoice(); speechSynthesis.onvoiceschanged = () => { VOICE = pickVoice(); }; }
+function speakText(el) {
+  const c = el.cloneNode(true);
+  c.querySelectorAll(".acts,.spk,img,svg,script,.bdgs,.kbars,.ingd summary,.ingd > .meta,.d,.rvh span").forEach(n => n.remove());
+  c.querySelectorAll(".rvcs").forEach(n => { const t = k => [...n.querySelectorAll(".rvc." + k)].map(x => x.textContent).join(", ");
+    n.textContent = (t("g") ? ` 좋았다는 후기: ${t("g")}.` : "") + (t("b") ? ` 아쉬웠다는 후기: ${t("b")}.` : ""); });
+  c.querySelectorAll("div,p,li,span").forEach(n => n.append(" ")); c.querySelectorAll("small").forEach(n => n.prepend(", "));
+  return c.textContent.replace(/\s*·\s*/g, ", ").replace(/\|/g, ", ").replace(/(\d)\s*mg\b/gi, "$1밀리그램").replace(/㎎/g, "밀리그램")
+    .replace(/(\d)\s*(μg|㎍|mcg)/gi, "$1마이크로그램").replace(/\s+/g, " ").replace(/참고가 — 수집된 약국 가격이 아직 없어요/, "").trim().slice(0, 900);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-spk]"); if (!b || !TTS) return;
+  e.preventDefault(); e.stopPropagation();
+  const was = b.classList.contains("on");
+  speechSynthesis.cancel(); document.querySelectorAll(".spk.on").forEach(x => x.classList.remove("on"));
+  if (was) return;
+  if (!VOICE) VOICE = pickVoice();
+  if (!VOICE) { toast("이 기기에는 한국어 음성이 없어요. 휴대폰 설정에서 한국어 음성을 받아 주세요"); return; }
+  const u = new SpeechSynthesisUtterance(speakText(b.closest(".bcard,.card,.pitem") || b.parentElement));
+  u.voice = VOICE; u.lang = VOICE.lang; u.rate = 0.92; u.pitch = 1;
+  u.onend = u.onerror = () => b.classList.remove("on");
+  b.classList.add("on"); speechSynthesis.speak(u);
+}, true);
 // 참고가(발키리 약국 등록가) — 화면 그리기 전에 받아 둔다
 let PRICES = null;
 // 카드용 후기 요약(build_reviews.py가 미리 만든 것)도 같이 받는다
@@ -584,7 +640,7 @@ function showSuppCategory(c) {
     const nut = Object.entries(suppNut(p, c)), ul = overUL(p, c);
     return `<div class="bcard">
       <div class="top2">${p.img ? `<img src="${p.img}" alt="${esc(p.name)}" loading="lazy">` : `<div class="noimg" role="img" aria-label="사진 없음">${I("leaf")}</div>`}
-        <div style="min-width:0"><div class="name">${esc(p.name)}</div><div class="meta">${esc(p.company)} 제조</div>${p.reviews ? `<div class="meta">후기 글 약 ${fmtN(p.reviews)}개</div>` : ""}${ul ? `<span class="chip flag">1일 상한 ${esc(ul)} 넘음</span>` : ""}</div></div>
+        <div style="min-width:0"><div class="name">${esc(p.name)}</div><div class="meta">${esc(p.company)} 제조</div>${p.reviews ? `<div class="meta">후기 글 약 ${fmtN(p.reviews)}개</div>` : ""}${ul ? `<span class="chip flag">1일 상한 ${esc(ul)} 넘음</span>` : ""}<div>${SPK}</div></div></div>
       <div class="lbl">${p.key ? lrow(esc(KEYLBL[c.id] || "핵심 성분"), esc(keyText(p, c))) : lrow("표시 성분", nut.length + "가지")}
         ${(p.form || []).length ? lrow("원료·형태", p.form.map(f => `<span class="fchip">${esc(f)}</span>`).join("")) : ""}
         ${(p.src || []).length ? lrow("인정 원료", esc(p.src.join(", "))) : ""}
@@ -642,7 +698,7 @@ function showCategory(c) {
   const brandCard = (b, i) => { pick["b" + i] = b; return `<div class="bcard">
       <div class="top2">${b.img ? `<img src="${b.img}" alt="${esc(b.name)}" loading="lazy">` : `<div class="noimg" role="img" aria-label="사진 없음">${I("pill")}</div>`}
         <div style="min-width:0"><div class="name">${esc(b.name)}</div><div class="meta">${esc(b.company)} · ${esc(b.form)}</div>${b.reviews != null ? `<div class="meta">후기 글 약 ${fmtN(b.reviews)}개</div>` : ""}${flagChips(b.flags)}
-        ${b.badges && b.badges.length ? `<div class="bdgs">${b.badges.map(g => `<span class="bdg ${g.k}" title="${esc(g.h)}">${esc(g.t)}</span>`).join("")}</div>` : ""}</div></div>
+        ${b.badges && b.badges.length ? `<div class="bdgs">${b.badges.map(g => `<span class="bdg ${g.k}" title="${esc(g.h)}">${esc(g.t)}</span>`).join("")}</div>` : ""}<div>${SPK}</div></div></div>
       <details class="ingd lbl"><summary><span>성분 ${b.ingr.length}가지</span><span class="ingr">${esc([...new Set(b.ingr.map(i => i.role).filter(Boolean))].slice(0, 3).join(" · "))}</span></summary>
         ${b.ingr.map(i => `<div class="lr"><span class="k">${esc(i.short)}${i.role ? `<small>${esc(i.role)}</small>` : ""}</span><span class="d"></span><span class="v">${i.amount}${esc(i.unit)}</span></div>`).join("")}
         ${b.basis ? `<div class="meta" style="margin-top:4px">기준: ${esc(b.basis)}</div>` : ""}</details>
@@ -725,7 +781,7 @@ async function showSame(x) {
   const alt = r.alternatives;
   $("#same").innerHTML = `
     <div class="card">
-      <div class="withimg">${x.img ? `<img class="thumb" style="width:72px;height:72px" src="${x.img}" alt="">` : ""}<div class="name" style="font-size:17px">${esc(x.name)}</div></div>
+      <div class="withimg">${x.img ? `<img class="thumb" style="width:72px;height:72px" src="${x.img}" alt="">` : ""}<div class="name" style="font-size:18px">${esc(x.name)}</div>${SPK}</div>
       <div class="kv" style="margin-top:8px">
         <b>성분</b><span>${ing} <span class="muted">(${esc(t.basis)})</span></span>
         <b>제형</b><span>${esc(r.form)}</span>
@@ -922,7 +978,7 @@ async function pillSearch() {
     const col = [d.color[r[C.color1]], d.color[r[C.color2]]].filter(Boolean).join("·");
     const size = r[C.long] ? ` · ${esc(r[C.long])}${r[C.short] && r[C.short] !== r[C.long] ? "×" + esc(r[C.short]) : ""}mm` : "";
     return `<div class="pitem">${r[C.img] ? `<img src="${esc(d.img + r[C.img])}" alt="${esc(r[C.name])} 낱알 사진" loading="lazy">` : ""}
-      <div style="min-width:0;flex:1"><div class="name">${esc(r[C.name])}</div>
+      <div style="min-width:0;flex:1"><div class="spkrow">${SPK}</div><div class="name">${esc(r[C.name])}</div>
         <div class="meta">${esc(r[C.company])} · ${r[C.otc] ? "일반의약품" : "전문의약품"}${d.cls[r[C.cls]] ? " · " + esc(d.cls[r[C.cls]]) : ""}</div>
         <div class="meta">${esc(d.shape[r[C.shape]] || "")} · ${esc(col)} · ${esc(d.form[r[C.form]] || "")}${size}</div>
         <div><span class="chip form">${print}</span></div>
