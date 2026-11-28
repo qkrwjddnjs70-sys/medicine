@@ -75,6 +75,10 @@ def fetch(name):
         return json.loads(r.read().decode("utf-8"))
 
 
+def has_sum(it):  # 앱(reviewLine)과 같은 기준: 한 줄 요약이나 좋았다·아쉬웠다 칩 중 하나라도 있으면 '요약 있음'
+    return bool(it.get("overview") or it.get("good") or it.get("bad"))
+
+
 def main():
     cats = json.load(open(os.path.join(ROOT, "web", "data", "categories.json"), encoding="utf-8"))["categories"]
     old = json.load(open(OUT, encoding="utf-8")) if os.path.exists(OUT) else {"items": {}}
@@ -102,8 +106,10 @@ def main():
     for b in brands:
         if made >= limit or fails >= 3:
             print("stop: made", made, "fails", fails, flush=True); break
-        if only_missing and items.get(b, {}).get("overview"):
+        if only_missing and has_sum(items.get(b, {})):
             continue
+        if only_missing and "--retry-few" not in sys.argv and b in items and 0 < items[b].get("count", 0) < 5:
+            continue  # 후기 글이 5개도 안 돼 요약을 안 만드는 제품은 매번 다시 묻지 않음(--retry-few로 다시)
         r = None
         for attempt in range(2):
             try:
@@ -125,10 +131,10 @@ def main():
         items[b] = tidy(b, {"q": r.get("name"), "count": r.get("count", 0), "ads": r.get("adCount", 0), "overview": s.get("overview", ""),
                     "good": s.get("good", []), "bad": s.get("bad", []) + s.get("side", []), "at": r.get("at")})
         print("OK", b, r.get("count"), s.get("overview", "")[:40], flush=True)
-        made += 1; fails = 0
+        if has_sum(items[b]): made += 1; fails = 0
         save(items)
     save(items)
-    print("saved", OUT, sum(1 for v in items.values() if v.get("overview")), "/", len(brands))
+    print("saved", OUT, sum(1 for v in items.values() if has_sum(v)), "/", len(brands))
 
 
 def save(items):
