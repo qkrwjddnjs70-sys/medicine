@@ -55,7 +55,20 @@ def _base_ingr(name):
     return INGR_ALIAS.get(name, name)
 
 
+TOPICAL = [  # 먹지 않는 약: 이름에 든 말로 제형을 정한다(안 그러면 연고·파스가 '정'으로 나옴)
+    ("점안|안연고|세안액", "안약"), ("좌제|좌약", "좌제"), ("네일라카", "네일라카"), ("가글|구강용스프레이|네뷸라이저", "가글·구강용"),
+    ("연고|크림|겔|젤|로션|로오숀|오숀|에멀|페이스트|파스타", "연고·크림·겔"),
+    ("플라스타|카타플라스마|파프|패취|패치|첩부|파스", "파스(붙이는)"),
+    ("외용액|스프레이|에어로솔|에어졸|분무|물파스|외용", "바르는 액·스프레이"), ("껌|트로키|로젠즈", "껌·트로키"),
+]
+
+
 def form_of(name):
+    base = name.split("(")[0] if not name.startswith("(") else name
+    oral = re.search(r"(연질캡슐|캡슐|캅셀|서방정|장용정|정|시럽|내복액|현탁액)(\d|$|[^가-힣])", base)
+    for rx, f in ([] if oral else TOPICAL):
+        if re.search(rx, base):
+            return f
     if any(k in name for k in ("서방", "이알")):
         return "서방정"
     if "연질캡슐" in name:

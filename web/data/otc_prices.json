@@ -793,6 +793,22 @@
      "price_date": "2026-11",
      "unit_price_note": "참고가 3,800~5,000원/20정 → 1정당 약 206원. 약국 9곳 등록가",
      "auto": true
+    },
+    {
+     "name": "부루펜정200",
+     "barkiri_name": "부루펜정 400mg 20정",
+     "category": "해열진통제",
+     "pack": "20정",
+     "price_krw": {
+      "min": 4000,
+      "max": 4000,
+      "avg": 4000
+     },
+     "pharmacies": 1,
+     "price_source": "https://barkiri.com/products/p2919",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 4,000~4,000원/20정 → 1정당 약 200원. 약국 1곳 등록가",
+     "auto": true
     }
    ]
   },
@@ -1354,6 +1370,766 @@
      "price_source": "https://barkiri.com/products/p391",
      "price_date": "2026-11",
      "unit_price_note": "참고가 35,000~35,000원/15g×5포 → 1포당 약 7,000원. 약국 3곳 등록가",
+     "auto": true
+    }
+   ]
+  },
+  "파스·근육통": {
+   "about": "",
+   "products": [
+    {
+     "name": "케토톱플라스타",
+     "barkiri_name": "케토톱 플라스타 34매",
+     "category": "파스·근육통",
+     "pack": "34매",
+     "price_krw": {
+      "min": 10000,
+      "max": 11000,
+      "avg": 10250
+     },
+     "pharmacies": 4,
+     "price_source": "https://barkiri.com/products/p534",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 10,000~11,000원/34매 → 1매당 약 301원. 약국 4곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "케토톱겔",
+     "barkiri_name": "케토톱겔 50g",
+     "category": "파스·근육통",
+     "pack": "",
+     "price_krw": {
+      "min": 4000,
+      "max": 4000,
+      "avg": 4000
+     },
+     "pharmacies": 1,
+     "price_source": "https://barkiri.com/products/p2358",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 4,000~4,000원/포장. 약국 1곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "트라스트패취",
+     "barkiri_name": "트라스트 패취 30매",
+     "category": "파스·근육통",
+     "pack": "30매",
+     "price_krw": {
+      "min": 15900,
+      "max": 23000,
+      "avg": 17725
+     },
+     "pharmacies": 4,
+     "price_source": "https://barkiri.com/products/p1000",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 15,900~23,000원/30매 → 1매당 약 591원. 약국 4곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "제일쿨파프",
+     "barkiri_name": "제일쿨파프 5매입",
+     "category": "파스·근육통",
+     "pack": "5매",
+     "price_krw": {
+      "min": 1500,
+      "max": 2000,
+      "avg": 1611
+     },
+     "pharmacies": 9,
+     "price_source": "https://barkiri.com/products/p704",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 1,500~2,000원/5매 → 1매당 약 322원. 약국 9곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "볼타렌에멀겔",
+     "barkiri_name": "볼타렌 에멀겔 50g",
+     "category": "파스·근육통",
+     "pack": "",
+     "price_krw": {
+      "min": 4800,
+      "max": 6000,
+      "avg": 5100
+     },
+     "pharmacies": 6,
+     "price_source": "https://barkiri.com/products/p544",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 4,800~6,000원/포장. 약국 6곳 등록가",
+     "auto": true
+    }
+   ]
+  },
+  "상처연고·흉터": {
+   "about": "",
+   "products": [
+    {
+     "name": "마데카솔겔",
+     "barkiri_name": "마데카솔겔 10g",
+     "category": "상처연고·흉터",
+     "pack": "",
+     "price_krw": {
+      "min": 6300,
+      "max": 11000,
+      "avg": 7256
+     },
+     "pharmacies": 18,
+     "price_source": "https://barkiri.com/products/p640",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 6,300~11,000원/포장. 약국 18곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "후시딘연고",
+     "barkiri_name": "후시딘 연고 5g",
+     "category": "상처연고·흉터",
+     "pack": "",
+     "price_krw": {
+      "min": 3900,
+      "max": 6300,
+      "avg": 4700
+     },
+     "pharmacies": 33,
+     "price_source": "https://barkiri.com/products/p94",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 3,900~6,300원/포장. 약국 33곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "박테로신연고",
+     "barkiri_name": "박테로신 연고 15g",
+     "category": "상처연고·흉터",
+     "pack": "",
+     "price_krw": {
+      "min": 3000,
+      "max": 3000,
+      "avg": 3000
+     },
+     "pharmacies": 1,
+     "price_source": "https://barkiri.com/products/p1771",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 3,000~3,000원/포장. 약국 1곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "에스로반연고",
+     "barkiri_name": "에스로반 연고 10g",
+     "category": "상처연고·흉터",
+     "pack": "",
+     "price_krw": {
+      "min": 1400,
+      "max": 4000,
+      "avg": 2731
+     },
+     "pharmacies": 39,
+     "price_source": "https://barkiri.com/products/p554",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 1,400~4,000원/포장. 약국 39곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "비판텐연고",
+     "barkiri_name": "비판텐 연고 30g",
+     "category": "상처연고·흉터",
+     "pack": "",
+     "price_krw": {
+      "min": 9500,
+      "max": 15000,
+      "avg": 10877
+     },
+     "pharmacies": 60,
+     "price_source": "https://barkiri.com/products/p97",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 9,500~15,000원/포장. 약국 60곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "노스카나겔",
+     "barkiri_name": "노스카나겔 20g",
+     "category": "상처연고·흉터",
+     "pack": "",
+     "price_krw": {
+      "min": 13900,
+      "max": 23000,
+      "avg": 17456
+     },
+     "pharmacies": 39,
+     "price_source": "https://barkiri.com/products/p472",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 13,900~23,000원/포장. 약국 39곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "콘투락투벡스겔",
+     "barkiri_name": "콘투락투벡스겔 20g",
+     "category": "상처연고·흉터",
+     "pack": "",
+     "price_krw": {
+      "min": 35000,
+      "max": 40000,
+      "avg": 37500
+     },
+     "pharmacies": 2,
+     "price_source": "https://barkiri.com/products/p1667",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 35,000~40,000원/포장. 약국 2곳 등록가",
+     "auto": true
+    }
+   ]
+  },
+  "인공눈물·안약": {
+   "about": "",
+   "products": [
+    {
+     "name": "리포직점안겔",
+     "barkiri_name": "리포직 점안겔 10g",
+     "category": "인공눈물·안약",
+     "pack": "",
+     "price_krw": {
+      "min": 3800,
+      "max": 7000,
+      "avg": 4981
+     },
+     "pharmacies": 21,
+     "price_source": "https://barkiri.com/products/p388",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 3,800~7,000원/포장. 약국 21곳 등록가",
+     "auto": true
+    }
+   ]
+  },
+  "입병(구내염)·잇몸약": {
+   "about": "",
+   "products": [
+    {
+     "name": "오라메디연고",
+     "barkiri_name": "오라메디 연고 10g",
+     "category": "입병(구내염)·잇몸약",
+     "pack": "",
+     "price_krw": {
+      "min": 5000,
+      "max": 7000,
+      "avg": 5822
+     },
+     "pharmacies": 23,
+     "price_source": "https://barkiri.com/products/p599",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 5,000~7,000원/포장. 약국 23곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "페리덱스연고",
+     "barkiri_name": "페리덱스 연고 6g",
+     "category": "입병(구내염)·잇몸약",
+     "pack": "",
+     "price_krw": {
+      "min": 2400,
+      "max": 5000,
+      "avg": 3283
+     },
+     "pharmacies": 23,
+     "price_source": "https://barkiri.com/products/p98",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 2,400~5,000원/포장. 약국 23곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "아프니벤큐액",
+     "barkiri_name": "아프니벤큐액 15ml 12개입",
+     "category": "입병(구내염)·잇몸약",
+     "pack": "15ml×12개",
+     "price_krw": {
+      "min": 7500,
+      "max": 12000,
+      "avg": 8550
+     },
+     "pharmacies": 8,
+     "price_source": "https://barkiri.com/products/p1646",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 7,500~12,000원/15ml×12개. 약국 8곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "삼아탄툼액",
+     "barkiri_name": "삼아 탄툼액 가글 100ml",
+     "category": "입병(구내염)·잇몸약",
+     "pack": "",
+     "price_krw": {
+      "min": 1400,
+      "max": 4000,
+      "avg": 2217
+     },
+     "pharmacies": 12,
+     "price_source": "https://barkiri.com/products/p637",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 1,400~4,000원/포장. 약국 12곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "오라센업액",
+     "barkiri_name": "오라센업액 15ml 10포",
+     "category": "입병(구내염)·잇몸약",
+     "pack": "15ml×10포",
+     "price_krw": {
+      "min": 7000,
+      "max": 8000,
+      "avg": 7500
+     },
+     "pharmacies": 2,
+     "price_source": "https://barkiri.com/products/p2077",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 7,000~8,000원/15ml×10포 → 1포당 약 750원. 약국 2곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "인사돌플러스정",
+     "barkiri_name": "인사돌 플러스정 270정",
+     "category": "입병(구내염)·잇몸약",
+     "pack": "270정",
+     "price_krw": {
+      "min": 64000,
+      "max": 75000,
+      "avg": 68279
+     },
+     "pharmacies": 14,
+     "price_source": "https://barkiri.com/products/p641",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 64,000~75,000원/270정 → 1정당 약 253원. 약국 14곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "이가탄에프캡슐",
+     "barkiri_name": "이가탄 에프 180캡슐",
+     "category": "입병(구내염)·잇몸약",
+     "pack": "180캡슐",
+     "price_krw": {
+      "min": 53000,
+      "max": 60000,
+      "avg": 56260
+     },
+     "pharmacies": 15,
+     "price_source": "https://barkiri.com/products/p1047",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 53,000~60,000원/180캡슐 → 1캡슐당 약 313원. 약국 15곳 등록가",
+     "auto": true
+    }
+   ]
+  },
+  "무좀약": {
+   "about": "",
+   "products": [
+    {
+     "name": "라미실크림1%",
+     "barkiri_name": "라미실 크림 1% 15g",
+     "category": "무좀약",
+     "pack": "",
+     "price_krw": {
+      "min": 3900,
+      "max": 5500,
+      "avg": 4240
+     },
+     "pharmacies": 15,
+     "price_source": "https://barkiri.com/products/p281",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 3,900~5,500원/포장. 약국 15곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "터비뉴겔",
+     "barkiri_name": "터비뉴겔 20g",
+     "category": "무좀약",
+     "pack": "",
+     "price_krw": {
+      "min": 3000,
+      "max": 6000,
+      "avg": 4086
+     },
+     "pharmacies": 14,
+     "price_source": "https://barkiri.com/products/p893",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 3,000~6,000원/포장. 약국 14곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "무조날크림",
+     "barkiri_name": "무조날 크림 15g",
+     "category": "무좀약",
+     "pack": "",
+     "price_krw": {
+      "min": 2500,
+      "max": 4000,
+      "avg": 2900
+     },
+     "pharmacies": 5,
+     "price_source": "https://barkiri.com/products/p1724",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 2,500~4,000원/포장. 약국 5곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "카네스텐크림",
+     "barkiri_name": "카네스텐 크림 20g",
+     "category": "무좀약",
+     "pack": "",
+     "price_krw": {
+      "min": 8900,
+      "max": 13000,
+      "avg": 10988
+     },
+     "pharmacies": 8,
+     "price_source": "https://barkiri.com/products/p386",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 8,900~13,000원/포장. 약국 8곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "풀케어네일라카",
+     "barkiri_name": "풀케어 네일라카 6.6ml",
+     "category": "무좀약",
+     "pack": "",
+     "price_krw": {
+      "min": 26000,
+      "max": 35000,
+      "avg": 30000
+     },
+     "pharmacies": 4,
+     "price_source": "https://barkiri.com/products/p2119",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 26,000~35,000원/포장. 약국 4곳 등록가",
+     "auto": true
+    }
+   ]
+  },
+  "피로회복제(비타민B)": {
+   "about": "",
+   "products": [
+    {
+     "name": "아로나민골드정",
+     "barkiri_name": "아로나민 골드정 100정",
+     "category": "피로회복제(비타민B)",
+     "pack": "100정",
+     "price_krw": {
+      "min": 27500,
+      "max": 35000,
+      "avg": 28927
+     },
+     "pharmacies": 15,
+     "price_source": "https://barkiri.com/products/p38",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 27,500~35,000원/100정 → 1정당 약 289원. 약국 15곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "임팩타민프리미엄정",
+     "barkiri_name": "임팩타민 프리미엄정 120정",
+     "category": "피로회복제(비타민B)",
+     "pack": "120정",
+     "price_krw": {
+      "min": 35500,
+      "max": 60000,
+      "avg": 40588
+     },
+     "pharmacies": 34,
+     "price_source": "https://barkiri.com/products/p17",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 35,500~60,000원/120정 → 1정당 약 338원. 약국 34곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "벤포벨에스정",
+     "barkiri_name": "벤포벨 에스정 S 120정",
+     "category": "피로회복제(비타민B)",
+     "pack": "120정",
+     "price_krw": {
+      "min": 30000,
+      "max": 80000,
+      "avg": 46093
+     },
+     "pharmacies": 58,
+     "price_source": "https://barkiri.com/products/p672",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 30,000~80,000원/120정 → 1정당 약 384원. 약국 58곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "비맥스메타비정",
+     "barkiri_name": "비맥스 메타비정 120정",
+     "category": "피로회복제(비타민B)",
+     "pack": "120정",
+     "price_krw": {
+      "min": 33500,
+      "max": 60000,
+      "avg": 39282
+     },
+     "pharmacies": 55,
+     "price_source": "https://barkiri.com/products/p193",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 33,500~60,000원/120정 → 1정당 약 327원. 약국 55곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "삐콤씨정",
+     "barkiri_name": "삐콤씨정 100정",
+     "category": "피로회복제(비타민B)",
+     "pack": "100정",
+     "price_krw": {
+      "min": 20000,
+      "max": 24000,
+      "avg": 21400
+     },
+     "pharmacies": 10,
+     "price_source": "https://barkiri.com/products/p289",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 20,000~24,000원/100정 → 1정당 약 214원. 약국 10곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "마그비맥스연질캡슐",
+     "barkiri_name": "마그비 맥스 연질캡슐 120캡슐",
+     "category": "피로회복제(비타민B)",
+     "pack": "120캡슐",
+     "price_krw": {
+      "min": 28000,
+      "max": 50000,
+      "avg": 35804
+     },
+     "pharmacies": 28,
+     "price_source": "https://barkiri.com/products/p296",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 28,000~50,000원/120캡슐 → 1캡슐당 약 298원. 약국 28곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "비맥스골드정",
+     "barkiri_name": "비맥스 골드정 120정",
+     "category": "피로회복제(비타민B)",
+     "pack": "120정",
+     "price_krw": {
+      "min": 24000,
+      "max": 50000,
+      "avg": 32158
+     },
+     "pharmacies": 12,
+     "price_source": "https://barkiri.com/products/p1114",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 24,000~50,000원/120정 → 1정당 약 268원. 약국 12곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "아로나민씨플러스정",
+     "barkiri_name": "아로나민 씨플러스정 100정",
+     "category": "피로회복제(비타민B)",
+     "pack": "100정",
+     "price_krw": {
+      "min": 29000,
+      "max": 35000,
+      "avg": 31767
+     },
+     "pharmacies": 9,
+     "price_source": "https://barkiri.com/products/p309",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 29,000~35,000원/100정 → 1정당 약 318원. 약국 9곳 등록가",
+     "auto": true
+    }
+   ]
+  },
+  "치질약": {
+   "about": "",
+   "products": [
+    {
+     "name": "치센캡슐",
+     "barkiri_name": "치센 캡슐 180캡슐",
+     "category": "치질약",
+     "pack": "180캡슐",
+     "price_krw": {
+      "min": 41900,
+      "max": 55000,
+      "avg": 45181
+     },
+     "pharmacies": 16,
+     "price_source": "https://barkiri.com/products/p1196",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 41,900~55,000원/180캡슐 → 1캡슐당 약 251원. 약국 16곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "치센정600밀리그램",
+     "barkiri_name": "치센정 600mg 120정",
+     "category": "치질약",
+     "pack": "120정",
+     "price_krw": {
+      "min": 31000,
+      "max": 31000,
+      "avg": 31000
+     },
+     "pharmacies": 1,
+     "price_source": "https://barkiri.com/products/p2280",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 31,000~31,000원/120정 → 1정당 약 258원. 약국 1곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "베니톨정",
+     "barkiri_name": "베니톨정 500mg 90정",
+     "category": "치질약",
+     "pack": "90정",
+     "price_krw": {
+      "min": 22000,
+      "max": 25000,
+      "avg": 23500
+     },
+     "pharmacies": 4,
+     "price_source": "https://barkiri.com/products/p1004",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 22,000~25,000원/90정 → 1정당 약 261원. 약국 4곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "푸레파인연고",
+     "barkiri_name": "푸레파인 연고 28g",
+     "category": "치질약",
+     "pack": "",
+     "price_krw": {
+      "min": 4500,
+      "max": 6500,
+      "avg": 4913
+     },
+     "pharmacies": 8,
+     "price_source": "https://barkiri.com/products/p109",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 4,500~6,500원/포장. 약국 8곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "프레스탑연고",
+     "barkiri_name": "프레스탑 연고 30g",
+     "category": "치질약",
+     "pack": "",
+     "price_krw": {
+      "min": 5000,
+      "max": 6000,
+      "avg": 5500
+     },
+     "pharmacies": 2,
+     "price_source": "https://barkiri.com/products/p1830",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 5,000~6,000원/포장. 약국 2곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "헤모렉스크림",
+     "barkiri_name": "헤모렉스 크림 35g",
+     "category": "치질약",
+     "pack": "",
+     "price_krw": {
+      "min": 4000,
+      "max": 5000,
+      "avg": 4333
+     },
+     "pharmacies": 3,
+     "price_source": "https://barkiri.com/products/p2683",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 4,000~5,000원/포장. 약국 3곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "포스테리산연고",
+     "barkiri_name": "포스테리산연고 25g",
+     "category": "치질약",
+     "pack": "",
+     "price_krw": {
+      "min": 5000,
+      "max": 7000,
+      "avg": 6000
+     },
+     "pharmacies": 3,
+     "price_source": "https://barkiri.com/products/p724",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 5,000~7,000원/포장. 약국 3곳 등록가",
+     "auto": true
+    }
+   ]
+  },
+  "어린이 해열제(시럽)": {
+   "about": "",
+   "products": [
+    {
+     "name": "챔프시럽",
+     "barkiri_name": "챔프시럽 아세트아미노펜 체리맛 5ml 10포",
+     "category": "어린이 해열제(시럽)",
+     "pack": "5ml×10포",
+     "price_krw": {
+      "min": 2900,
+      "max": 6500,
+      "avg": 3814
+     },
+     "pharmacies": 22,
+     "price_source": "https://barkiri.com/products/p280",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 2,900~6,500원/5ml×10포 → 1포당 약 381원. 약국 22곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "챔프이부펜시럽",
+     "barkiri_name": "챔프 이부펜 시럽 체리맛 5ml 10포",
+     "category": "어린이 해열제(시럽)",
+     "pack": "5ml×10포",
+     "price_krw": {
+      "min": 3000,
+      "max": 6000,
+      "avg": 3846
+     },
+     "pharmacies": 13,
+     "price_source": "https://barkiri.com/products/p103",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 3,000~6,000원/5ml×10포 → 1포당 약 385원. 약국 13곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "어린이타이레놀현탁액",
+     "barkiri_name": "어린이 타이레놀 현탁액 100ml",
+     "category": "어린이 해열제(시럽)",
+     "pack": "",
+     "price_krw": {
+      "min": 5000,
+      "max": 7900,
+      "avg": 6167
+     },
+     "pharmacies": 6,
+     "price_source": "https://barkiri.com/products/p23",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 5,000~7,900원/포장. 약국 6곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "어린이부루펜시럽",
+     "barkiri_name": "어린이 부루펜 시럽 90ml",
+     "category": "어린이 해열제(시럽)",
+     "pack": "",
+     "price_krw": {
+      "min": 4500,
+      "max": 6000,
+      "avg": 5010
+     },
+     "pharmacies": 10,
+     "price_source": "https://barkiri.com/products/p46",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 4,500~6,000원/포장. 약국 10곳 등록가",
+     "auto": true
+    },
+    {
+     "name": "맥시부펜시럽",
+     "barkiri_name": "맥시부펜 시럽 75ml 포도향",
+     "category": "어린이 해열제(시럽)",
+     "pack": "",
+     "price_krw": {
+      "min": 2000,
+      "max": 5000,
+      "avg": 3060
+     },
+     "pharmacies": 5,
+     "price_source": "https://barkiri.com/products/p100",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 2,000~5,000원/포장. 약국 5곳 등록가",
      "auto": true
     }
    ]

@@ -201,12 +201,14 @@ const Engine = (() => {
         return c;
     return null;
   }
+  let CAT_ROLES = null;  // 분류 화면을 만드는 동안만: 그 분류에서 맞는 성분 역할(categories.json c.roles)을 먼저 본다
   function roleOf(name) {
+    if (CAT_ROLES) for (const [k, label, flag] of CAT_ROLES) if (name.includes(k)) return { label, flag };
     for (const [k, label, flag] of CATS.roles) if (name.includes(k)) return { label, flag };
     return null;
   }
   const SALT = /(브롬화수소산염수화물|염산염수화물|염산염|말레산염|숙신산염|석시네이트|나트륨|무수물|수화물|\s*\(.*\)|\s*건조엑스.*|\s*연조엑스.*|\s*유동엑스.*|엑스산|가루|파우더)$/;
-  const shortName = n => { let p; do { p = n; n = n.replace(SALT, "").trim(); } while (n !== p); return n || p; };
+  const shortName = n0 => { let n = n0, p; do { p = n; n = n.replace(SALT, "").trim(); } while (n !== p); return n === "염화" ? n0 : (n || p); };  // 염화나트륨이 "염화"로 잘리지 않게
   function rolesOf(x) {
     const out = [], flags = new Set();
     for (const i of ingredients(x)) {
@@ -262,6 +264,7 @@ const Engine = (() => {
   function inCategory(x, m) {
     if (!x.o || !x.i || !x.i.length) return false;
     if (!(m.atc || []).some(a => (x.a || "").startsWith(a))) return false;
+    if (m.nameRx && !new RegExp(m.nameRx).test(x.n)) return false;
     const names = x.i.map(i => i[1]);
     if ((m.excludeIngr || []).some(k => names.some(n => n.includes(k)))) return false;
     const roles = names.map(n => (roleOf(n) || {}).label);
@@ -270,6 +273,10 @@ const Engine = (() => {
     return true;
   }
   function category(c) {
+    CAT_ROLES = c.roles || null;
+    try { return categoryInner(c); } finally { CAT_ROLES = null; }
+  }
+  function categoryInner(c) {
     const items = DB.filter(x => inCategory(x, c.match));
     const brands = [], seen = new Set(), counts = (POP.counts || {});
     // 분류 안 나누기(split): 성분 키워드로 '바르는/먹는'처럼 묶음. 어디에도 안 걸리면 마지막 묶음.

@@ -606,12 +606,14 @@ function findSupp(q) {
   return SUPP.find(c => sNorm(c.title) === n || c.aliases.some(a => sNorm(a) === n)) || null;
 }
 const KEYLBL = { vitd: "비타민D", omega3: "EPA 및 DHA 합", probiotic: "프로바이오틱스 수", lutein: "루테인", magnesium: "마그네슘",
-  vitc: "비타민C", milk: "실리마린", ginseng: "진세노사이드 Rg1+Rb1+Rg3", collagen: "지표성분" };
+  vitc: "비타민C", milk: "실리마린", ginseng: "진세노사이드 Rg1+Rb1+Rg3", collagen: "지표성분",
+  joint: "글루코사민·MSM", iron: "철", calcium: "칼슘", zinc: "아연", vitb: "비타민B1", coq10: "코엔자임Q10", propolis: "총 플라보노이드", folate: "엽산", sawpalmetto: "로르산" };
 const num = v => (Math.round(v * 100) / 100).toLocaleString("ko-KR");
 const keyText = (p, c) => !p.key ? "" : c.id === "vitd" ? `${num(p.key[0])}μg (${num(p.key[0] * 40)}IU)` : `${p.key[2] ? p.key[2] + " " : ""}${num(p.key[0])}${p.key[1] === "억 CFU" ? "억 CFU" : p.key[1]}`;
 const shopUrl = n => "https://search.shopping.naver.com/search/all?query=" + encodeURIComponent(n);
-// 핵심 성분이 '내 약통' 상한 계산 대상(비타민D·C·마그네슘)이면, 라벨 파서가 놓쳤어도 담을 때 넣어 준다
-const KEYNUT = { vitd: ["비타민D", "μg", 100, "100μg(4,000IU)"], vitc: ["비타민C", "mg", 2000, "2,000mg"], magnesium: ["마그네슘", "mg", 350, "350mg"] };
+// 핵심 성분이 '내 약통' 상한 계산 대상(비타민D·C·마그네슘·철·칼슘·아연·엽산)이면, 라벨 파서가 놓쳤어도 담을 때 넣어 준다
+const KEYNUT = { vitd: ["비타민D", "μg", 100, "100μg(4,000IU)"], vitc: ["비타민C", "mg", 2000, "2,000mg"], magnesium: ["마그네슘", "mg", 350, "350mg"],
+  iron: ["철", "mg", 45, "45mg"], calcium: ["칼슘", "mg", 2500, "2,500mg"], zinc: ["아연", "mg", 35, "35mg"], folate: ["엽산", "μg", 1000, "1,000μg"] };
 const suppNut = (p, c) => {
   const n = { ...(p.nutrients || {}) }, k = c && KEYNUT[c.id];
   if (k && p.key && !n[k[0]]) n[k[0]] = { amount: p.key[0], unit: k[1] };
