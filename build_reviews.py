@@ -91,6 +91,11 @@ def main():
     if os.path.exists(sp):
         brands += [p["name"] for c in json.load(open(sp, encoding="utf-8"))["categories"] for p in c["products"]]
     brands = list(dict.fromkeys(brands))
+    # 후기 글이 많은(앱에서 '후기 최다'로 보이는) 제품부터 채운다 — 하루 한도로 나눠 채울 때 눈에 띄는 카드가 먼저 차도록
+    pop = json.load(open(os.path.join(ROOT, "web", "data", "popularity.json"), encoding="utf-8")).get("counts", {})
+    if os.path.exists(sp):
+        pop.update({p["name"]: p.get("reviews") or 0 for c in json.load(open(sp, encoding="utf-8"))["categories"] for p in c["products"]})
+    brands.sort(key=lambda b: -(pop.get(b) or 0))
     # --limit N: 하루 AI 무료 한도를 사용자 몫으로 남기려고 새로 만든 요약 N개에서 멈춤. 글이 충분한데 요약이 연달아 안 나오면 한도 소진으로 보고 멈춤
     limit = int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else 10**9
     made = fails = 0
