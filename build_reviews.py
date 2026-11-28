@@ -5,6 +5,7 @@
 '리뷰' 버튼은 지금처럼 실시간 전체 요약을 연다.
   python build_reviews.py          # 월 1회쯤 (브랜드 90개 안팎, 3초 간격)
   python build_reviews.py --missing  # 요약이 비어 있는 브랜드만 다시
+  python build_reviews.py --missing --limit 50  # 하루 50개까지만(무료 한도 나눠 쓰기)
   python build_reviews.py --tidy     # 받아 둔 요약을 손질 규칙만 다시 적용
 """
 import datetime, json, os, re, sys, time, urllib.parse, urllib.request
@@ -90,7 +91,12 @@ def main():
     if os.path.exists(sp):
         brands += [p["name"] for c in json.load(open(sp, encoding="utf-8"))["categories"] for p in c["products"]]
     brands = list(dict.fromkeys(brands))
+    # --limit N: 하루 AI 무료 한도를 사용자 몫으로 남기려고 새로 만든 요약 N개에서 멈춤. 글이 충분한데 요약이 연달아 안 나오면 한도 소진으로 보고 멈춤
+    limit = int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else 10**9
+    made = fails = 0
     for b in brands:
+        if made >= limit or fails >= 3:
+            print("stop: made", made, "fails", fails, flush=True); break
         if only_missing and items.get(b, {}).get("overview"):
             continue
         r = None
@@ -104,6 +110,7 @@ def main():
         time.sleep(3)
         if not r or not r.get("summary"):
             print("--", b, "요약 없음", (r or {}).get("count"), flush=True)
+            if (r or {}).get("count", 0) >= 5: fails += 1
             if b not in items:
                 items[b] = {"count": (r or {}).get("count", 0)}
             continue
@@ -113,6 +120,7 @@ def main():
         items[b] = tidy(b, {"q": r.get("name"), "count": r.get("count", 0), "ads": r.get("adCount", 0), "overview": s.get("overview", ""),
                     "good": s.get("good", []), "bad": s.get("bad", []) + s.get("side", []), "at": r.get("at")})
         print("OK", b, r.get("count"), s.get("overview", "")[:40], flush=True)
+        made += 1; fails = 0
         save(items)
     save(items)
     print("saved", OUT, sum(1 for v in items.values() if v.get("overview")), "/", len(brands))

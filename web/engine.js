@@ -280,9 +280,12 @@ const Engine = (() => {
     const items = DB.filter(x => inCategory(x, c.match));
     const brands = [], seen = new Set(), counts = (POP.counts || {});
     // 분류 안 나누기(split): 성분 키워드로 '바르는/먹는'처럼 묶음. 어디에도 안 걸리면 마지막 묶음.
-    const partOf = names => {
+    // nameRx가 있는 묶음(예: 붙이는 부착정)은 성분이 같아도 제품 이름으로 먼저 가른다
+    const partOf = (names, pname) => {
       if (!c.split) return 0;
-      const i = c.split.findIndex(sp => (sp.ingr || []).some(k => names.some(n => n.includes(k))));
+      const j = c.split.findIndex(sp => sp.nameRx && new RegExp(sp.nameRx).test(pname || ""));
+      if (j >= 0) return j;
+      const i = c.split.findIndex(sp => !sp.nameRx && (sp.ingr || []).some(k => names.some(n => n.includes(k))));
       return i < 0 ? c.split.length - 1 : i;
     };
     for (const b of c.brands) {
@@ -291,7 +294,7 @@ const Engine = (() => {
         .sort((p, q) => (IMGS.has(q.s) - IMGS.has(p.s)) || p.n.length - q.n.length)[0];
       if (hit && !seen.has(hit.s)) {
         seen.add(hit.s);
-        brands.push({ ...card(hit), reviews: counts[b] ?? null, part: partOf(hit.i.map(i => i[1])) });
+        brands.push({ ...card(hit), reviews: counts[b] ?? null, part: partOf(hit.i.map(i => i[1]), hit.n) });
       }
     }
     brands.sort((p, q) => (q.reviews ?? -1) - (p.reviews ?? -1));  // 인기순(후기 글 수) 내림차순
@@ -301,17 +304,16 @@ const Engine = (() => {
     for (const x of items) {
       if (/수출용/.test(x.n)) continue;
       const r = rolesOf(x);
-      const key = [...new Set(r.ingr.map(i => i.short))].sort().join(" + ");
-      if (!groups.has(key)) groups.set(key, { key, roles: [...new Set(r.ingr.map(i => i.role).filter(Boolean))], flags: r.flags, items: [],
-                                              part: partOf(x.i.map(i => i[1])) });
-      groups.get(key).items.push(row(x));
+      const key = [...new Set(r.ingr.map(i => i.short))].sort().join(" + "), part = partOf(x.i.map(i => i[1]), x.n), gk = key + "#" + part;
+      if (!groups.has(gk)) groups.set(gk, { key, roles: [...new Set(r.ingr.map(i => i.role).filter(Boolean))], flags: r.flags, items: [], part });
+      groups.get(gk).items.push(row(x));
     }
     const gl = [...groups.values()].sort((a, b) => b.items.length - a.items.length);
     gl.forEach(g => g.items.sort((a, b) => (!!b.img - !!a.img) || a.name.localeCompare(b.name, "ko")));
     return { id: c.id, title: c.title, summary: c.summary, points: c.points || [], cautions: c.cautions,
              total: items.filter(x => !/수출용/.test(x.n)).length, brands, groupCount: gl.length,
              groups: c.split ? c.split.flatMap((_, i) => gl.filter(g => g.part === i).slice(0, 8)) : gl.slice(0, 12),
-             parts: c.split ? c.split.map(sp => sp.title) : null, popUpdated: POP.updated || null };
+             parts: c.split ? c.split.map(sp => sp.title) : null, howto: c.split ? c.split.map(sp => sp.howto || null) : null, popUpdated: POP.updated || null };
   }
   const categoryList = () => CATS.categories.map(c => ({ id: c.id, title: c.title }));
   const categoryById = id => { const c = CATS.categories.find(c => c.id === id); return c ? category(c) : null; };

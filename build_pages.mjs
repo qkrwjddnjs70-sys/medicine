@@ -124,7 +124,8 @@ for (const meta of CATS.categories) {
 <p class="cta"><a class="btn" href="/?cat=${c.id}">앱에서 사진과 함께 비교하기</a></p></div>
 ${parts.map((pt, pi) => {
     const bs = c.brands.filter(b => !c.parts || b.part === pi), gs = c.groups.filter(g => !c.parts || g.part === pi);
-    return `${pt ? `<h2 class="part">${esc(pt)}</h2>` : ""}
+    const ht = c.howto && c.howto[pi];
+    return `${pt ? `<h2 class="part">${esc(pt)}</h2>` : ""}${ht ? `<div class="card"><h3>${esc(ht.title)}</h3><ol>${ht.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol><ul>${ht.tips.map(s => `<li>${esc(s)}</li>`).join("")}</ul><p class="meta">${esc(ht.src)}</p></div>` : ""}
 ${bs.length ? `<h2>많이 찾는 ${esc(pt || c.title)} 브랜드 성분 비교</h2><p class="meta">네이버 후기 글이 많은 순서(추천 순위 아님) · 1회 복용량 기준</p>
 <table><tr><th>제품</th><th>주요 성분</th><th>특징</th></tr>${bs.map(b => `<tr><td><a href="/drug/${b.seq}">${esc(clean(b.name))}</a><div class="meta">${esc(b.company)}</div></td>
 <td>${b.ingr.map(i => `${ingrLink(i.short)} ${esc(amt(i))}${i.role ? ` <span class="meta">(${esc(i.role)})</span>` : ""}`).join("<br>")}</td>

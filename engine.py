@@ -65,6 +65,8 @@ TOPICAL = [  # 먹지 않는 약: 이름에 든 말로 제형을 정한다(안 �
 
 def form_of(name):
     base = name.split("(")[0] if not name.startswith("(") else name
+    if re.search(r"구강부착|부착정|아프타치", base):  # 입안 점막에 붙이는 정(삼키지 않음)
+        return "입안 부착정(붙이는)"
     oral = re.search(r"(연질캡슐|캡슐|캅셀|서방정|장용정|정|시럽|내복액|현탁액)(\d|$|[^가-힣])", base)
     for rx, f in ([] if oral else TOPICAL):
         if re.search(rx, base):

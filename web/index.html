@@ -283,6 +283,7 @@ html[data-fs="2"] main{zoom:1.25}
 .spk.on{background:var(--brand);border-color:var(--brand);color:#fff}
 .spk svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .spkrow{display:flex;justify-content:flex-end;margin-bottom:4px}
+.howto ol{margin:8px 0 0;padding-left:22px}.howto ol li{margin:4px 0}
 .bcard .spk{margin:8px 0 0}
 
 /* 휴대폰: 아래 탭바 */
@@ -726,7 +727,10 @@ function showCategory(c) {
     ${(c.parts || [null]).map((pt, pi) => {
       const bs = c.brands.map((b, i) => [b, i]).filter(([b]) => !c.parts || b.part === pi);
       const gs = c.groups.map((g, i) => [g, i]).filter(([g]) => !c.parts || g.part === pi);
+      const ht = c.howto && c.howto[pi];
       return `${pt ? `<h2 class="sec part">${esc(pt)}</h2>` : ""}
+      ${ht ? `<div class="card howto"><div class="spkrow">${SPK}</div><div class="name">${esc(ht.title)}</div><ol>${ht.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
+        ${ht.tips.length ? `<div class="meta" style="margin-top:6px">알아둘 점</div><ul class="pts">${ht.tips.map(s => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}<p class="disc">${esc(ht.src)}</p></div>` : ""}
       ${bs.length ? `<h2 class="sec">많이 찾는 브랜드 성분 비교</h2>
         <p class="meta" style="margin:0 0 8px">네이버 블로그·카페 후기 글이 많은 순서입니다(${esc(c.popUpdated || "")} 기준, 추천 순위 아님). 성분은 1회 복용량 기준입니다. 뱃지는 아래 브랜드끼리 비교한 사실 정보예요(우열 아님).</p>
         <div class="bgrid">${bs.map(([b, i]) => brandCard(b, i)).join("")}</div>` : ""}

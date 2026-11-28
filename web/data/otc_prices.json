@@ -1711,6 +1711,22 @@
      "price_date": "2026-11",
      "unit_price_note": "참고가 53,000~60,000원/180캡슐 → 1캡슐당 약 313원. 약국 15곳 등록가",
      "auto": true
+    },
+    {
+     "name": "아프타치정",
+     "barkiri_name": "아프타치정 10정",
+     "category": "입병(구내염)·잇몸약",
+     "pack": "10정",
+     "price_krw": {
+      "min": 5000,
+      "max": 9000,
+      "avg": 6800
+     },
+     "pharmacies": 8,
+     "price_source": "https://barkiri.com/products/p1534",
+     "price_date": "2026-11",
+     "unit_price_note": "참고가 5,000~9,000원/10정 → 1정당 약 680원. 약국 8곳 등록가",
+     "auto": true
     }
    ]
   },
