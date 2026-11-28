@@ -61,7 +61,7 @@ nav button svg.i{display:none}
 @media(max-width:480px){.logo small{display:none}}
 
 /* 본문 */
-main{padding:24px 0 64px}
+main{padding:44px 0 64px}
 h2{font-size:22px;font-weight:600;line-height:1.3;margin:0 0 4px}
 .lead{color:var(--sub);font-size:15.5px;margin:0 0 16px}
 .sec{font-size:17px;font-weight:600;margin:32px 0 4px}
@@ -275,8 +275,9 @@ footer a{color:var(--sub);text-decoration:none}
 footer a:hover{color:var(--ink);text-decoration:underline}
 
 /* 어르신 모드: 글자 크기 3단계(보통·크게·아주 크게), 읽어주기 */
-html[data-fs="1"] main{zoom:1.12}
-html[data-fs="2"] main{zoom:1.25}
+html[data-fs="0"] main{zoom:.9}
+html[data-fs="1"] main{zoom:1.05}
+html[data-fs="2"] main{zoom:1.2}
 .fsbtn{flex:0 0 auto;height:44px;min-width:44px;padding:0 12px;border:1px solid var(--line2);background:var(--card);border-radius:999px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;display:inline-flex;align-items:baseline;justify-content:center;gap:1px;line-height:42px}
 .fsbtn b{font-size:20px}
 .spk{flex:0 0 auto;align-self:flex-start;margin-left:auto;height:40px;padding:0 12px;border:1px solid var(--line2);background:var(--card);border-radius:999px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
