@@ -785,8 +785,7 @@ async function showSame(x) {
   await Engine.load(); const r = Engine.same(x.seq);
   // 처방약: 효능·용법·주의사항은 식약처 허가 원문 조각(data/rx/앞6자리.json)에서. 후기·가격은 보여주지 않음(전문의약품 광고 금지 취지)
   const doc = r.rx ? await fetch(`data/rx/${x.seq.slice(0, 6)}.json`).then(q => q.ok ? q.json() : {}).then(d => d[x.seq] || null).catch(() => null) : null;
-  const para = s => esc(s).replace(/
-/g, "<br>");
+  const para = s => esc(s).replace(/\n/g, "<br>");
   const t = r.target, ing = t.ingredients.map(i => `${esc(i.name)} ${i.amount}${esc(i.unit)}`).join(" + ");
   const flags = f => f.map(s => `<span class="chip">${esc(s)}</span>`).join("");
   const alt = r.alternatives;
