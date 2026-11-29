@@ -35,7 +35,7 @@ const Engine = (() => {
         (norm(x.e).includes(nq) || (x.i || []).some(i => norm(i[1]).includes(nq))));
       hits = hits.concat(more);
     }
-    hits.sort((a, b) => (!a._k.startsWith(nq)) - (!b._k.startsWith(nq)) || b.o - a.o || a.n.localeCompare(b.n, "ko"));
+    hits.sort((a, b) => (!a._k.startsWith(nq)) - (!b._k.startsWith(nq)) || b.o - a.o || a.n.length - b.n.length || a.n.localeCompare(b.n, "ko"));
     return hits.slice(0, 20).map(row);
   }
 
@@ -62,17 +62,20 @@ const Engine = (() => {
     const t = BYSEQ.get(seq);
     const target = { ingredients: ingredients(t), basis: t.b || "", dosage: t.d ? { text: t.d[2] } : null };
     const out = { target, form: t.f, same: [], variants: [], alternatives: alternatives(t.a) };
-    if (!t.i || !t.i.length) { out.note = t.o ? "성분 상세 정보가 없습니다." : "전문의약품은 같은 성분 비교를 제공하지 않습니다(일반의약품 전용)."; return out; }
-    const key = enSet(t.e), mg = t.i[0][2];
+    if (!t.i || !t.i.length) { out.note = "성분 상세 정보가 없습니다."; return out; }
+    // 처방약은 처방약·일반약 통틀어, 일반약은 일반약끼리만 비교(처방약으로 바꿔 사는 건 불가능하니)
+    const rx = !t.o, key = enSet(t.e), mg = t.i[0][2];
+    out.rx = rx;
     for (const x of DB) {
-      if (!x.o || enSet(x.e) !== key || !x.i || !x.i.length) continue;
-      const r = { ...row(x), strength_mg: x.i[0][2], flags: priceFlags(x.f) };
+      if ((!rx && !x.o) || enSet(x.e) !== key || !x.i || !x.i.length || /수출용/.test(x.n)) continue;
+      const r = { ...row(x), strength_mg: x.i[0][2], flags: rx ? [] : priceFlags(x.f) };
       if (mg != null && x.i[0][2] != null && Math.abs(x.i[0][2] - mg) < 0.01 && x.f === t.f) out.same.push(r);
       else out.variants.push(r);
     }
     out.same.sort((a, b) => a.name.localeCompare(b.name, "ko"));
     out.variants.sort((a, b) => a.form.localeCompare(b.form, "ko") || (a.strength_mg || 0) - (b.strength_mg || 0));
     out.variants = out.variants.slice(0, 60);
+    out.sameTotal = out.same.length; out.same = out.same.slice(0, 80);
     return out;
   }
 

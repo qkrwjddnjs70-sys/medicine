@@ -216,6 +216,8 @@ write(`list/index.html`, page({
 <h2>가나다순</h2><p>${keys.map((k, j) => `<a href="/list/${j + 1}">${esc(k)} (${byInitial.get(k).length})</a>`).join(" · ")}</p>` }));
 
 // ── 6) sitemap / robots
+// 처방약 페이지(/rx/…)는 서버가 요청 때 만듦(src/rx.js) — 사이트맵에만 올린다
+for (const x of DB) if (!x.o && x.i && x.i.length && !/수출용/.test(x.n)) sitemap.push(`/rx/${x.s}`);
 sitemap.unshift("/");
 fs.writeFileSync(path.join(WEB, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

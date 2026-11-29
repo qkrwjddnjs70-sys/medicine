@@ -496,7 +496,7 @@ $("#sf").onsubmit = async e => {
       <div class="sbtns">
         <button class="btn sm ghost" data-add="${i}">약통에</button>
         <button class="btn sm ghost cmpsm${inCmp(x.seq) ? " on" : ""}" data-scmp="${i}">${inCmp(x.seq) ? "비교 중" : "비교"}</button>
-        <button class="btn sm" data-same="${i}">같은 성분</button></div></div>`).join("") + `</div>
+        <button class="btn sm" data-same="${i}">${x.otc === "전문의약품" ? "성분·효능" : "같은 성분"}</button></div></div>`).join("") + `</div>
     <button class="btn ghost sm" id="sfind" style="margin-top:8px">건강식품 탭에서 '${esc(q)}' 찾기</button>`;
   $("#sfind").onclick = () => openSupp(() => { $("#spq").value = q; showSuppSearch(q); });
   document.querySelectorAll("[data-same]").forEach(b => b.onclick = () => showSame(r[b.dataset.same]));
@@ -783,26 +783,35 @@ async function showSame(x) {
   $("#results").innerHTML = "";
   $("#same").innerHTML = `<div class="card spinner">'${esc(x.name)}'와 같은 성분 제품을 모으는 중… (처음 한 번은 데이터 내려받기로 몇 초 걸립니다)</div>`;
   await Engine.load(); const r = Engine.same(x.seq);
+  // 처방약: 효능·용법·주의사항은 식약처 허가 원문 조각(data/rx/앞6자리.json)에서. 후기·가격은 보여주지 않음(전문의약품 광고 금지 취지)
+  const doc = r.rx ? await fetch(`data/rx/${x.seq.slice(0, 6)}.json`).then(q => q.ok ? q.json() : {}).then(d => d[x.seq] || null).catch(() => null) : null;
+  const para = s => esc(s).replace(/
+/g, "<br>");
   const t = r.target, ing = t.ingredients.map(i => `${esc(i.name)} ${i.amount}${esc(i.unit)}`).join(" + ");
   const flags = f => f.map(s => `<span class="chip">${esc(s)}</span>`).join("");
   const alt = r.alternatives;
   $("#same").innerHTML = `
     <div class="card">
-      <div class="withimg">${x.img ? `<img class="thumb" style="width:72px;height:72px" src="${x.img}" alt="">` : ""}<div class="name" style="font-size:18px">${esc(x.name)}</div>${SPK}</div>
+      <div class="withimg">${x.img ? `<img class="thumb" style="width:72px;height:72px" src="${x.img}" alt="">` : ""}<div><div class="name" style="font-size:18px">${esc(x.name)}</div>${r.rx ? `<span class="chip flag">처방약(전문의약품)</span>` : ""}</div>${SPK}</div>
       <div class="kv" style="margin-top:8px">
-        <b>성분</b><span>${ing} <span class="muted">(${esc(t.basis)})</span></span>
+        <b>성분</b><span>${ing || "허가정보에 성분 표시가 없어요"} ${t.basis ? `<span class="muted">(${esc(t.basis)})</span>` : ""}</span>
         <b>제형</b><span>${esc(r.form)}</span>
         ${t.dosage ? `<b>용법</b><span>${esc(t.dosage.text)}</span>` : ""}
+        ${doc && doc.chart ? `<b>모양</b><span>${esc(doc.chart)}</span>` : ""}
+        ${doc && doc.ee ? `<b>효능</b><span>${para(doc.ee)}</span>` : ""}
+        ${doc && doc.ud ? `<b>용법</b><span>${para(doc.ud)}</span>` : ""}
       </div>
-      ${priceLine(x.name)}
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn sm ghost" id="rvSame">${I("msg")}커뮤니티 리뷰</button><button class="btn sm ghost cmpsm${inCmp(x.seq) ? " on" : ""}" id="cmpSame">${inCmp(x.seq) ? "비교 중" : "비교 담기"}</button>${priceBtn(x.name)}</div>
-      <p class="meta" style="margin:4px 0 0">약국별 가격은 외부 사이트 '발키리'의 영수증 인증 자료로 연결됩니다(일부는 로그인 필요).</p>
+      ${r.rx ? `<p class="meta" style="margin:8px 0 0"><a href="https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=${x.seq}" target="_blank" rel="noopener">사용상 주의사항 전문 보기 (식약처 의약품안전나라) ↗</a></p>` : ""}
+      ${r.rx ? `<p class="meta" style="margin:8px 0 0">처방약은 의사가 정한 양과 기간대로 드세요. 위 내용은 식약처 허가사항 원문이며, 내 처방이 다르면 처방이 우선이에요.</p>` : priceLine(x.name)}
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn sm ghost" id="addSame">${I("plus")}${cab.some(c => c.seq === x.seq) ? "약통에 있음" : "약통 담기"}</button>${r.rx ? "" : `<button class="btn sm ghost" id="rvSame">${I("msg")}커뮤니티 리뷰</button>`}<button class="btn sm ghost cmpsm${inCmp(x.seq) ? " on" : ""}" id="cmpSame">${inCmp(x.seq) ? "비교 중" : "비교 담기"}</button>${r.rx ? "" : priceBtn(x.name)}</div>
+      ${r.rx ? "" : `<p class="meta" style="margin:4px 0 0">약국별 가격은 외부 사이트 '발키리'의 영수증 인증 자료로 연결됩니다(일부는 로그인 필요).</p>`}
     </div>
     <div class="card">
-      <div class="name">성분·함량·제형이 똑같은 제품 ${r.same.length}개</div>${r.note ? `<p class="muted">${esc(r.note)}</p>` : ""}
-      <p class="meta" style="margin:2px 0 8px">같은 성분·같은 양이면 효과는 같다고 보는 게 원칙입니다. 가격 차이는 주로 브랜드 인지도·광고비, 포장 단위(10정/30정), 약국별 판매가에서 생깁니다.</p>
+      <div class="name">성분·함량·제형이 똑같은 제품 ${r.sameTotal ?? r.same.length}개</div>${r.note ? `<p class="muted">${esc(r.note)}</p>` : ""}
+      <p class="meta" style="margin:2px 0 8px">${r.rx ? "약국에서 받은 약 이름이 처방전과 달라도 성분·함량이 같은 다른 회사 제품인 경우가 많아요. 어떤 제품으로 지을지는 의사·약사가 정하니, 스스로 바꾸지 마세요." : "같은 성분·같은 양이면 효과는 같다고 보는 게 원칙입니다. 가격 차이는 주로 브랜드 인지도·광고비, 포장 단위(10정/30정), 약국별 판매가에서 생깁니다."}</p>
       <div class="list">${r.same.map(s => `<div class="item"><div class="withimg">${thumb(s)}<div><div class="name">${esc(s.name)}</div>
-        <div class="meta">${esc(s.company)}</div>${flags(s.flags)}</div></div></div>`).join("") || `<p class="muted">찾지 못했습니다.</p>`}</div>
+        <div class="meta">${esc(s.company)}${r.rx ? ` · ${s.otc === "전문의약품" ? "처방약" : "일반약"}` : ""}</div>${flags(s.flags)}</div></div></div>`).join("") || `<p class="muted">찾지 못했습니다.</p>`}
+        ${(r.sameTotal ?? 0) > r.same.length ? `<p class="meta">외 ${r.sameTotal - r.same.length}개</p>` : ""}</div>
     </div>
     ${r.variants.length ? `<div class="card"><details><summary>같은 성분, 다른 제형·함량 ${r.variants.length}개</summary>
       <p class="meta">서방정은 천천히 녹아 오래 가는 대신 1회 용량·복용 간격이 다릅니다. 함량이 다르면 1회 복용 개수가 달라집니다.</p>
@@ -814,7 +823,8 @@ async function showSame(x) {
         <p style="margin:6px 0">${esc(a.about)}</p><p class="meta" style="margin:0">${esc(a.caution)}</p></div>`).join("")}</div>` : ""}
     <div id="pair"><div class="spinner">함께 챙길·피할 영양제 확인 중…</div></div>
     <p class="disc">식약처 허가정보 기반 참고 정보이며 진단·처방이 아닙니다. 복용 전 약사와 상담하세요.</p>`;
-  $("#rvSame").onclick = () => showReviews(x.name);
+  if ($("#rvSame")) $("#rvSame").onclick = () => showReviews(x.name);
+  $("#addSame").onclick = () => { if (!cab.some(c => c.seq === x.seq)) cab.push({ type: "drug", seq: x.seq, name: x.name }); save(); $("#addSame").textContent = "약통에 있음"; $("#addSame").disabled = true; };
   $("#cmpSame").onclick = () => { const b = $("#cmpSame"); toggleCmp(x, b); b.classList.toggle("on", inCmp(x.seq)); b.textContent = inCmp(x.seq) ? "비교 중" : "비교 담기"; };
   loadPair(x);
 }

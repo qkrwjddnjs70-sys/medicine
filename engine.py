@@ -67,6 +67,10 @@ def form_of(name):
     base = name.split("(")[0] if not name.startswith("(") else name
     if re.search(r"구강부착|부착정|아프타치", base):  # 입안 점막에 붙이는 정(삼키지 않음)
         return "입안 부착정(붙이는)"
+    if re.search(r"주사|수액|프리필드|바이알|카트리지|펜주|주$|주\d|주키트", base):  # 처방약 주사제(이름이 '…주'로 끝남)
+        return "주사제"
+    if re.search(r"흡입|인헤일러|에어로솔흡입|디스커스|엘립타|터부헬러", base):
+        return "흡입제"
     oral = re.search(r"(연질캡슐|캡슐|캅셀|서방정|장용정|정|시럽|내복액|현탁액)(\d|$|[^가-힣])", base)
     for rx, f in ([] if oral else TOPICAL):
         if re.search(rx, base):
