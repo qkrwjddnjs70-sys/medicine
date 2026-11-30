@@ -137,6 +137,30 @@ details summary{cursor:pointer;color:var(--ink);font-weight:500}
 .sbtns{display:flex;gap:4px;flex:0 0 auto;flex-wrap:wrap;justify-content:flex-end;max-width:52%}
 .pts{margin:8px 0 0;padding-left:18px} .pts li{margin:4px 0}
 
+/* 한눈에 보기 · 상세 요약 */
+#same,#results,#supres{scroll-margin-top:76px}
+.one{font-size:17px;font-weight:600;line-height:1.5;margin:4px 0 0;word-break:keep-all}
+.kinds{margin-top:12px;border-top:1px solid var(--line2)}
+.kd{display:grid;grid-template-columns:6.8em 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.5;word-break:keep-all}
+.kd b{font-weight:600;color:var(--brand)}
+.kd small{display:block;color:var(--mute);font-size:13.5px;margin-top:2px}
+.warn ul{margin:6px 0 0;padding-left:18px}.warn li{margin:5px 0;line-height:1.5;word-break:keep-all}
+.more{margin-top:12px;font-size:14.5px}.more summary{color:var(--sub);font-size:14px}
+.more p,.more li{color:var(--sub)}
+.facts{margin-top:12px;border-top:1px solid var(--line2)}
+.fact{display:grid;grid-template-columns:3.6em 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15.5px;line-height:1.5}
+.fact > b{color:var(--mute);font-weight:400;font-size:14px}
+.fact .amt{font-weight:600;white-space:nowrap}
+.fact small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.jump{display:flex;width:100%;margin-top:12px;justify-content:space-between;align-items:center;font:inherit;font-size:15px;font-weight:600;padding:12px 14px;border:0;border-radius:12px;background:var(--brand-soft);color:var(--brand);cursor:pointer;text-align:left}
+.dsec{margin-top:18px}.dsec h3,.dsec > summary{font-size:16px;font-weight:600;margin:0 0 6px}
+.doc{font-size:15px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+.doc p{margin:6px 0}.doc .dh{margin:14px 0 4px;font-weight:600;color:var(--brand)}.doc .dh:first-child{margin-top:0}
+.doc .dn{padding-left:1.4em;text-indent:-1.4em}.doc .db{padding-left:2.2em;text-indent:-.8em;color:var(--sub)}
+.clamp{max-height:10em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 65%,transparent);mask-image:linear-gradient(#000 65%,transparent)}
+.clampbtn{font:inherit;font-size:14px;font-weight:600;background:none;border:0;padding:8px 0;color:var(--ink);cursor:pointer;text-decoration:underline}
+details.dsec{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0}
+
 /* 경고 · 안내 */
 .warn{border-radius:10px;padding:12px 16px;margin-top:12px;font-size:14px}
 .warn.위험{background:var(--danger-soft)} .warn.주의{background:var(--warn-soft)} .warn.참고{background:var(--info-soft)}
@@ -447,9 +471,11 @@ document.addEventListener("click", e => {
 let PRICES = null;
 // 카드용 후기 요약(build_reviews.py가 미리 만든 것)도 같이 받는다
 let REVIEWS = {};
+let BRIEFS = {};
 const pricesReady = Promise.all([
   fetch("data/otc_prices.json").then(r => r.json()).catch(() => ({ categories: {} }))
     .then(d => { PRICES = Object.values(d.categories || {}).flatMap(c => c.products || []).filter(p => p.price_krw); }),
+  fetch("data/briefs.json").then(r => r.json()).then(d => { BRIEFS = d; }).catch(() => {}),
   fetch("data/review_digest.json").then(r => r.json()).then(d => { REVIEWS = d.items || {}; }).catch(() => {}),
   fetch("data/supp_cats.json").then(r => r.json()).then(d => { SUPP = (d.categories || []).filter(c => c.products.length);
     // 종류 뱃지도 인기순: 종류별 제품 후기 글 수 합계가 많은 순서(추천 순위 아님)
@@ -634,6 +660,14 @@ $("#spf").onsubmit = async e => {
   return sc ? showSuppCategory(sc) : showSuppSearch(q);
 };
 
+// '식약처 기능성은 'A', 'B'이에요' 꼴이면 따옴표 안(식약처 문구 그대로)만 목록으로, 원문은 접어 둠
+function suppBrief(c) {
+  const q = /식약처/.test(c.summary) ? (c.summary.match(/'[^']+'/g) || []).map(v => v.slice(1, -1)).filter(v => !/펩타이드$/.test(v)) : [];
+  if (!q.length) return `<p class="one">${esc(c.summary)}</p>`;
+  return `<p class="one">식약처가 인정한 기능성</p><ul class="pts">${q.map(v => `<li>${esc(v)}</li>`).join("")}</ul>
+    ${/제품마다 인정/.test(c.summary) ? `<p class="meta" style="margin:4px 0 0">제품마다 인정 범위가 달라요</p>` : ""}${moreBox("식약처 문구 전체", `<p>${esc(c.summary)}</p>`)}`;
+}
+
 function showSuppCategory(c) {
   markCats(null, c.id);
   const ps = c.products, keyed = ps.some(p => p.key) && !ps.some(p => p.key && p.key[2]);
@@ -661,18 +695,19 @@ function showSuppCategory(c) {
     <div class="card">
       <div class="name" style="font-size:18px">${esc(c.title)} 한눈에 보기</div>
       <p class="meta" style="margin:2px 0 8px">건강기능식품 · 식약처 품목제조신고 기준 · 많이 찾는 제품 ${ps.length}개</p>
-      <p style="margin:0">${esc(c.summary)}</p>
-      ${c.points.length ? `<ul class="pts">${c.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
-      <div class="warn 주의"><span class="lv">주의</span>${esc(c.cautions)}</div>
+      ${suppBrief(c)}
+      ${warnList(sentences(c.cautions))}
+      ${c.points.length ? moreBox("고를 때 알아둘 점", `<ul class="pts">${c.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul>`) : ""}
       ${keyed ? `<div class="kbars"><div class="meta">${esc(KEYLBL[c.id] || "핵심 성분")} 1일 함량</div>${ps.map(p => `<div class="kbar"><span class="kn">${esc(p.name)}</span><span class="kb"><i style="width:${p.key ? Math.max(4, p.key[0] / max * 100) : 0}%"></i></span><span class="kv">${esc(keyText(p, c) || "—")}</span></div>`).join("")}</div>` : ""}
     </div>
     ${(c.guide || []).length ? `<h2 class="sec">알기 쉽게</h2>
     <div class="card faq">${c.guide.map(g => `<details><summary>${esc(g.q)}</summary><p>${esc(g.a)}</p></details>`).join("")}</div>` : ""}
     <h2 class="sec">많이 찾는 제품 성분 비교</h2>
-    <p class="meta" style="margin:0 0 8px">네이버 블로그·카페 후기 글이 많은 순서입니다(${esc(SUPP_UP)} 기준, 추천 순위 아님). 함량은 제품 라벨의 1일 섭취량 기준 표시량이에요.</p>
+    <p class="meta" style="margin:0 0 8px">후기 글 많은 순(${esc(SUPP_UP)}) · 추천 순위 아님<br>함량은 라벨의 1일 섭취량 기준</p>
     <div class="bgrid">${ps.map(card).join("")}</div>
     <p class="disc">건강기능식품은 질병을 예방·치료하는 의약품이 아니에요. 식약처 신고 정보를 정리한 참고 정보이며 특정 제품을 추천하지 않습니다. 약을 먹고 있거나 질환이 있다면 약사·의사와 상담하세요.</p>`;
   bindSuppAdd($("#supres"));
+  reveal("#supres");
   $("#supres").querySelectorAll("[data-crv]").forEach(b => b.onclick = () => showReviews(pick[b.dataset.crv.slice(1)].name));  // reviewLine이 'b'+'s0' 형태로 붙인다
 }
 
@@ -692,6 +727,24 @@ async function showSuppSearch(q, noDrug = false) {
       <p class="disc" style="margin-bottom:0">식품안전나라 건강기능식품 신고 정보 기반 참고 정보예요. 같은 이름의 다른 회사 제품이 섞일 수 있으니 제조사를 확인하세요.</p></div>`
     : `<div class="card muted">${noDrug ? "의약품과 건강식품 모두에서 " : "건강기능식품에서 "}검색 결과가 없습니다. 제품명을 조금 줄여 보세요.</div>`;
   bindSuppAdd($("#supres"));
+}
+
+// 결과가 분류 버튼 아래에 생기므로 결과 위치로 바로 이동
+const reveal = sel => requestAnimationFrame(() => $(sel).scrollIntoView({ block: "start" }));
+const moreBox = (title, html) => `<details class="more"><summary>${title}</summary>${html}</details>`;
+const warnList = a => `<div class="warn 주의"><span class="lv">주의</span><ul>${a.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>`;
+const sentences = t => String(t || "").split(/(?<=[요다]\.)\s+/).map(v => v.trim()).filter(Boolean);
+const shortUnit = u => String(u || "").replace(/밀리그램|밀리그람/g, "mg").replace(/마이크로그램/g, "μg").replace(/밀리리터/g, "mL").replace(/국제단위/g, "IU").replace(/^그램$/, "g");
+// 식약처 허가 원문: 글자는 그대로 두고, 문장 중간에서 끊긴 줄만 잇고 소제목·번호를 구분해 보여준다(용량은 요약하지 않음)
+function fmtDoc(text) {
+  const rows = [];
+  String(text || "").split("\n").map(v => v.trim()).filter(Boolean).forEach(v => {
+    const k = /^(<[^>]*>|【[^】]*】|\[[^\]]*\])$|^○/.test(v) ? "dh" : /^(\d{1,2}[.)]\s|\(\d{1,2}\)|[①-⑳]|[가-하][.)]\s)/.test(v) ? "dn" : /^[-·•*ㆍ]/.test(v) ? "db" : "";
+    const prev = rows[rows.length - 1];
+    if (!k && prev && prev[0] !== "dh" && /(과|와|의|및|또는|,|으로|로|을|를|이|에|에서|는|한)$/.test(prev[1])) prev[1] += " " + v;
+    else rows.push([k, v]);
+  });
+  return rows.map(([k, v]) => `<p${k ? ` class="${k}"` : ""}>${esc(v)}</p>`).join("");
 }
 
 function showCategory(c) {
@@ -721,9 +774,11 @@ function showCategory(c) {
     <div class="card">
       <div class="name" style="font-size:18px">${esc(c.title)} 한눈에 보기</div>
       <p class="meta" style="margin:2px 0 8px">약국 일반의약품 ${c.total}개 · 성분 조합 ${c.groupCount}가지 (식약처 허가정보 기준)</p>
-      <p style="margin:0">${esc(c.summary)}</p>
-      ${c.points.length ? `<ul class="pts">${c.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
-      <div class="warn 주의"><span class="lv">주의</span>${esc(c.cautions)}</div>
+      ${BRIEFS[c.id] ? `<p class="one">${esc(BRIEFS[c.id].one)}</p>
+      <div class="kinds">${BRIEFS[c.id].kinds.map(([n, what, ex]) => `<div class="kd"><b>${esc(n)}</b><div>${esc(what)}${ex ? `<small>${esc(ex)}</small>` : ""}</div></div>`).join("")}</div>
+      ${warnList(BRIEFS[c.id].warn)}
+      ${moreBox("자세한 설명 · 고를 때 알아둘 점", `<p>${esc(c.summary)}</p>${c.points.length ? `<ul class="pts">${c.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}<p>${esc(c.cautions)}</p>`)}`
+      : `<p style="margin:0">${esc(c.summary)}</p>${warnList(sentences(c.cautions))}`}
     </div>
     ${(c.parts || [null]).map((pt, pi) => {
       const bs = c.brands.map((b, i) => [b, i]).filter(([b]) => !c.parts || b.part === pi);
@@ -733,17 +788,19 @@ function showCategory(c) {
       ${ht ? `<div class="card howto"><div class="spkrow">${SPK}</div><div class="name">${esc(ht.title)}</div><ol>${ht.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
         ${ht.tips.length ? `<div class="meta" style="margin-top:6px">알아둘 점</div><ul class="pts">${ht.tips.map(s => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}<p class="disc">${esc(ht.src)}</p></div>` : ""}
       ${bs.length ? `<h2 class="sec">많이 찾는 브랜드 성분 비교</h2>
-        <p class="meta" style="margin:0 0 8px">네이버 블로그·카페 후기 글이 많은 순서입니다(${esc(c.popUpdated || "")} 기준, 추천 순위 아님). 성분은 1회 복용량 기준입니다. 뱃지는 아래 브랜드끼리 비교한 사실 정보예요(우열 아님).</p>
+        <div class="meta">후기 글 많은 순 · 추천 순위 아님</div>
+        ${moreBox("순서·성분·뱃지 기준", `<p class="meta">네이버 블로그·카페 후기 글 수(${esc(c.popUpdated || "")} 기준) 순서예요. 성분은 1회 복용량 기준이고, 뱃지는 아래 브랜드끼리 비교한 사실 정보예요(우열 아님).</p>`)}
         <div class="bgrid">${bs.map(([b, i]) => brandCard(b, i)).join("")}</div>` : ""}
       ${gs.length ? `<h2 class="sec">성분 조합별로 보기</h2>
-        <p class="meta" style="margin:0 0 4px">같은 조합이면 효과는 같다고 보고, 가격·크기 차이는 제형·포장·브랜드에서 납니다.</p>
+        <p class="meta" style="margin:0 0 4px">같은 조합이면 효과는 같다고 봐요</p>
         <div class="card list">${gs.map(([g, i]) => groupRow(g, i)).join("")}</div>` : ""}`;
     }).join("")}
     <p class="disc">식약처 허가정보 기반 참고 정보이며 특정 제품을 추천하지 않습니다. 증상·복용 중인 약을 약사에게 알리고 상담하세요.</p>`;
-  document.querySelectorAll("[data-csame]").forEach(b => b.onclick = () => { showSame(pick[b.dataset.csame]); window.scrollTo({top: 0}); });
+  document.querySelectorAll("[data-csame]").forEach(b => b.onclick = () => { showSame(pick[b.dataset.csame]); });
   document.querySelectorAll("[data-cadd]").forEach(b => b.onclick = () => addToCab(pick[b.dataset.cadd], b));
   document.querySelectorAll("[data-crv]").forEach(b => b.onclick = () => showReviews(pick[b.dataset.crv].name));
   document.querySelectorAll("#results [data-cmp]").forEach(b => b.onclick = () => toggleCmp(pick[b.dataset.cmp], b));
+  reveal("#results");
 }
 
 
@@ -782,35 +839,42 @@ async function showReviews(name) {
 async function showSame(x) {
   $("#results").innerHTML = "";
   $("#same").innerHTML = `<div class="card spinner">'${esc(x.name)}'와 같은 성분 제품을 모으는 중… (처음 한 번은 데이터 내려받기로 몇 초 걸립니다)</div>`;
+  reveal("#same");
   await Engine.load(); const r = Engine.same(x.seq);
   // 처방약: 효능·용법·주의사항은 식약처 허가 원문 조각(data/rx/앞6자리.json)에서. 후기·가격은 보여주지 않음(전문의약품 광고 금지 취지)
   const doc = r.rx ? await fetch(`data/rx/${x.seq.slice(0, 6)}.json`).then(q => q.ok ? q.json() : {}).then(d => d[x.seq] || null).catch(() => null) : null;
-  const para = s => esc(s).replace(/\n/g, "<br>");
-  const t = r.target, ing = t.ingredients.map(i => `${esc(i.name)} ${i.amount}${esc(i.unit)}`).join(" + ");
+  const t = r.target;
+  const ing = t.ingredients.map(i => `<div>${esc(i.name)} <span class="amt">${i.amount}${esc(shortUnit(i.unit))}</span></div>`);
+  const ingHtml = ing.length ? ing.slice(0, 4).join("") + (ing.length > 4 ? moreBox(`나머지 성분 ${ing.length - 4}개`, ing.slice(4).join("")) : "") : "허가정보에 성분 표시가 없어요";
+  const fact = (k, v) => `<div class="fact"><b>${k}</b><div>${v}</div></div>`;
+  const total = r.sameTotal ?? r.same.length;
+  const cutNote = v => /…$/.test(v) ? `<p class="meta">길어서 뒷부분은 식약처 원문에서 볼 수 있어요</p>` : "";
+  const nedrug = `https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=${x.seq}`;
   const flags = f => f.map(s => `<span class="chip">${esc(s)}</span>`).join("");
+  const sameItem = s => `<div class="item"><div class="withimg">${thumb(s)}<div><div class="name">${esc(s.name)}</div>
+        <div class="meta">${esc(s.company)}${r.rx ? ` · ${s.otc === "전문의약품" ? "처방약" : "일반약"}` : ""}</div>${flags(s.flags)}</div></div></div>`;
   const alt = r.alternatives;
   $("#same").innerHTML = `
     <div class="card">
       <div class="withimg">${x.img ? `<img class="thumb" style="width:72px;height:72px" src="${x.img}" alt="">` : ""}<div><div class="name" style="font-size:18px">${esc(x.name)}</div>${r.rx ? `<span class="chip flag">처방약(전문의약품)</span>` : ""}</div>${SPK}</div>
-      <div class="kv" style="margin-top:8px">
-        <b>성분</b><span>${ing || "허가정보에 성분 표시가 없어요"} ${t.basis ? `<span class="muted">(${esc(t.basis)})</span>` : ""}</span>
-        <b>제형</b><span>${esc(r.form)}</span>
-        ${t.dosage ? `<b>용법</b><span>${esc(t.dosage.text)}</span>` : ""}
-        ${doc && doc.chart ? `<b>모양</b><span>${esc(doc.chart)}</span>` : ""}
-        ${doc && doc.ee ? `<b>효능</b><span>${para(doc.ee)}</span>` : ""}
-        ${doc && doc.ud ? `<b>용법</b><span>${para(doc.ud)}</span>` : ""}
+      <div class="facts">
+        ${fact("성분", ingHtml + (t.basis ? `<small>기준: ${esc(shortUnit(t.basis))}</small>` : ""))}
+        ${fact("제형", esc(r.form) + (doc && doc.chart ? `<small>${esc(doc.chart)}</small>` : ""))}
+        ${t.dosage ? fact("용법", esc(t.dosage.text)) : ""}
       </div>
-      ${r.rx ? `<p class="meta" style="margin:8px 0 0"><a href="https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=${x.seq}" target="_blank" rel="noopener">사용상 주의사항 전문 보기 (식약처 의약품안전나라) ↗</a></p>` : ""}
-      ${r.rx ? `<p class="meta" style="margin:8px 0 0">처방약은 의사가 정한 양과 기간대로 드세요. 위 내용은 식약처 허가사항 원문이며, 내 처방이 다르면 처방이 우선이에요.</p>` : priceLine(x.name)}
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn sm ghost" id="addSame">${I("plus")}${cab.some(c => c.seq === x.seq) ? "약통에 있음" : "약통 담기"}</button>${r.rx ? "" : `<button class="btn sm ghost" id="rvSame">${I("msg")}커뮤니티 리뷰</button>`}<button class="btn sm ghost cmpsm${inCmp(x.seq) ? " on" : ""}" id="cmpSame">${inCmp(x.seq) ? "비교 중" : "비교 담기"}</button>${r.rx ? "" : priceBtn(x.name)}</div>
-      ${r.rx ? "" : `<p class="meta" style="margin:4px 0 0">약국별 가격은 외부 사이트 '발키리'의 영수증 인증 자료로 연결됩니다(일부는 로그인 필요).</p>`}
+      ${total ? `<button type="button" class="jump" id="toSame"><span>성분·함량이 같은 약 ${total}개</span><span>보기 ↓</span></button>` : ""}
+      ${doc && doc.ee ? `<div class="dsec"><h3>효능·효과</h3><div class="doc" id="eeDoc">${fmtDoc(doc.ee)}</div>${cutNote(doc.ee)}</div>` : ""}
+      ${doc && doc.ud ? `<details class="dsec"><summary>용법·용량 (허가 원문)</summary><p class="meta" style="margin:6px 0">내 처방과 다르면 처방이 우선이에요</p><div class="doc">${fmtDoc(doc.ud)}</div>${cutNote(doc.ud)}</details>` : ""}
+      ${r.rx ? `<div class="warn 주의"><span class="lv">주의</span><ul><li>의사가 정한 양과 기간대로 드세요</li><li>스스로 바꾸거나 끊지 마세요</li><li><a href="${nedrug}" target="_blank" rel="noopener">사용상 주의사항 전문 (식약처) ↗</a></li></ul></div>` : priceLine(x.name)}
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px"><button class="btn sm ghost" id="addSame">${I("plus")}${cab.some(c => c.seq === x.seq) ? "약통에 있음" : "약통 담기"}</button>${r.rx ? "" : `<button class="btn sm ghost" id="rvSame">${I("msg")}커뮤니티 리뷰</button>`}<button class="btn sm ghost cmpsm${inCmp(x.seq) ? " on" : ""}" id="cmpSame">${inCmp(x.seq) ? "비교 중" : "비교 담기"}</button>${r.rx ? "" : priceBtn(x.name)}</div>
+      ${r.rx ? "" : `<p class="meta" style="margin:4px 0 0">가격은 외부 사이트 '발키리'로 연결돼요(일부 로그인 필요)</p>`}
     </div>
-    <div class="card">
-      <div class="name">성분·함량·제형이 똑같은 제품 ${r.sameTotal ?? r.same.length}개</div>${r.note ? `<p class="muted">${esc(r.note)}</p>` : ""}
-      <p class="meta" style="margin:2px 0 8px">${r.rx ? "약국에서 받은 약 이름이 처방전과 달라도 성분·함량이 같은 다른 회사 제품인 경우가 많아요. 어떤 제품으로 지을지는 의사·약사가 정하니, 스스로 바꾸지 마세요." : "같은 성분·같은 양이면 효과는 같다고 보는 게 원칙입니다. 가격 차이는 주로 브랜드 인지도·광고비, 포장 단위(10정/30정), 약국별 판매가에서 생깁니다."}</p>
-      <div class="list">${r.same.map(s => `<div class="item"><div class="withimg">${thumb(s)}<div><div class="name">${esc(s.name)}</div>
-        <div class="meta">${esc(s.company)}${r.rx ? ` · ${s.otc === "전문의약품" ? "처방약" : "일반약"}` : ""}</div>${flags(s.flags)}</div></div></div>`).join("") || `<p class="muted">찾지 못했습니다.</p>`}
-        ${(r.sameTotal ?? 0) > r.same.length ? `<p class="meta">외 ${r.sameTotal - r.same.length}개</p>` : ""}</div>
+    <div class="card" id="sameCard" style="scroll-margin-top:76px">
+      <div class="name">성분·함량·제형이 똑같은 제품 ${total}개</div>${r.note ? `<p class="muted">${esc(r.note)}</p>` : ""}
+      ${r.rx ? `<p class="meta" style="margin:2px 0 8px">약 이름이 처방전과 달라도 같은 성분일 수 있어요.<br><b>바꾸는 건 의사·약사와 정하세요.</b></p>`
+        : `<p class="meta" style="margin:2px 0 0">같은 성분·같은 양이면 효과는 같다고 보는 게 원칙이에요</p>${moreBox("가격은 왜 다를까?", `<p class="meta">주로 브랜드 인지도·광고비, 포장 단위(10정/30정), 약국별 판매가 차이예요.</p>`)}`}
+      <div class="list">${r.same.slice(0, 5).map(sameItem).join("") || `<p class="muted">찾지 못했습니다.</p>`}</div>
+      ${r.same.length > 5 ? moreBox(`나머지 ${total - 5}개 보기`, `<div class="list">${r.same.slice(5).map(sameItem).join("")}</div>${total > r.same.length ? `<p class="meta">외 ${total - r.same.length}개는 생략했어요</p>` : ""}`) : ""}
     </div>
     ${r.variants.length ? `<div class="card"><details><summary>같은 성분, 다른 제형·함량 ${r.variants.length}개</summary>
       <p class="meta">서방정은 천천히 녹아 오래 가는 대신 1회 용량·복용 간격이 다릅니다. 함량이 다르면 1회 복용 개수가 달라집니다.</p>
@@ -822,9 +886,17 @@ async function showSame(x) {
         <p style="margin:6px 0">${esc(a.about)}</p><p class="meta" style="margin:0">${esc(a.caution)}</p></div>`).join("")}</div>` : ""}
     <div id="pair"><div class="spinner">함께 챙길·피할 영양제 확인 중…</div></div>
     <p class="disc">식약처 허가정보 기반 참고 정보이며 진단·처방이 아닙니다. 복용 전 약사와 상담하세요.</p>`;
+  if ($("#toSame")) $("#toSame").onclick = () => $("#sameCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  const ee = $("#eeDoc");
+  if (ee && ee.offsetHeight > 230) {
+    ee.classList.add("clamp");
+    ee.insertAdjacentHTML("afterend", `<button type="button" class="clampbtn">효능 전체 보기</button>`);
+    ee.nextElementSibling.onclick = e => { const cut = ee.classList.toggle("clamp"); e.target.textContent = cut ? "효능 전체 보기" : "접기"; };
+  }
   if ($("#rvSame")) $("#rvSame").onclick = () => showReviews(x.name);
   $("#addSame").onclick = () => { if (!cab.some(c => c.seq === x.seq)) cab.push({ type: "drug", seq: x.seq, name: x.name }); save(); $("#addSame").textContent = "약통에 있음"; $("#addSame").disabled = true; };
   $("#cmpSame").onclick = () => { const b = $("#cmpSame"); toggleCmp(x, b); b.classList.toggle("on", inCmp(x.seq)); b.textContent = inCmp(x.seq) ? "비교 중" : "비교 담기"; };
+  reveal("#same");  // 로딩 중엔 페이지가 짧아 끝까지 못 내려가므로, 본문을 그린 뒤 한 번 더
   loadPair(x);
 }
 
