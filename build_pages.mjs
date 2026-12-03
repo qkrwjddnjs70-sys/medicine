@@ -14,14 +14,14 @@ const TODAY = new Date().toISOString().slice(0, 10);
 globalThis.fetch = async p => ({ ok: true, json: async () => JSON.parse(fs.readFileSync(path.join(WEB, p), "utf8")) });
 const Engine = new Function(fs.readFileSync(path.join(WEB, "engine.js"), "utf8") + "\nreturn Engine;")();
 await Engine.load();
-const { DB, CATS, rolesOf, card, inCategory, findPairing } = Engine._x();
+const { DB, RULES, CATS, rolesOf, card, inCategory, findPairing } = Engine._x();
 
 // ── 공통
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const clean = n => n.replace(/\(.*?\)|\[.*?\]/g, "").trim();           // '아론정(독시라민숙신산염)' → '아론정'
 const short = n => clean(n).replace(/\d+(\.\d+)?\s*(밀리그램|밀리그람|mg|ml|밀리리터)$/i, "").trim();
 const UNIT = { "밀리그램": "mg", "그램": "g", "마이크로그램": "μg", "밀리리터": "mL", "국제단위": "IU" };
-const amt = i => `${i.amount}${UNIT[i.unit] || i.unit || ""}`;
+const amt = i => i.amount == null ? "" : `${i.amount}${UNIT[i.unit] || i.unit || ""}`;
 const DISC = "식약처 의약품 허가정보(의약품안전나라)를 정리한 참고 정보이며 진단·처방이나 특정 제품 추천이 아닙니다. 복용 전 약사와 상담하세요.";
 const sitemap = [];
 // 받침에 맞는 조사: josa("아론정","와","과") → "아론정과"
@@ -73,7 +73,7 @@ for (const x of OTC) for (const s of new Set(rolesOf(x).ingr.map(i => i.short)))
 const ingrSlug = new Map([...ingrIndex.keys()].sort().map((k, i) => [k, i + 1]));
 const ingrLink = s => (ingrIndex.get(s) || []).length >= 2 ? `<a href="/ingr/${ingrSlug.get(s)}">${esc(s)}</a>` : esc(s);
 
-for (const d of ["drug", "cat", "ingr", "pair", "list"]) fs.rmSync(path.join(WEB, d), { recursive: true, force: true });
+for (const d of ["drug", "cat", "ingr", "pair", "cmp", "suppair", "list"]) fs.rmSync(path.join(WEB, d), { recursive: true, force: true });
 
 // ── 1) 제품 페이지
 let nDrug = 0, nIdx = 0;
@@ -198,6 +198,83 @@ for (const [seq, ls] of pairLinks) {
   fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace(`<p class="disc">`, block + `<p class="disc">`));
 }
 
+// ── 4-2) 같은 종류 인기 브랜드 1:1 성분 비교 (/cmp/{a}-{b}) — 사실 비교만, 우열·추천 표현 없음
+let nCmp = 0;
+const cmpSeen = new Set();
+const ingrCell = b => b.ingr.map(i => `${ingrLink(i.short)} ${esc(amt(i))}${i.role ? ` <span class="meta">(${esc(i.role)})</span>` : ""}`).join("<br>");
+const chipCell = b => [...(b.badges || []).map(g => g.t), ...b.flags].map(t => `<span class="chip">${esc(t)}</span>`).join(" ") || "-";
+for (const meta of CATS.categories) {
+  const c = Engine.categoryById(meta.id);
+  const catLinks = [];
+  (c.parts || [null]).forEach((pt, pi) => {
+    const top = c.brands.filter(b => !c.parts || b.part === pi).slice(0, 5);
+    for (let i = 0; i < top.length; i++) for (let j = i + 1; j < top.length; j++) {
+      const [a, b] = [top[i], top[j]].sort((p, q) => p.seq.localeCompare(q.seq));
+      const slug = `${a.seq}-${b.seq}`;
+      if (cmpSeen.has(slug)) continue;
+      cmpSeen.add(slug);
+      const na = short(a.name), nb = short(b.name);
+      const sa = new Set(a.ingr.map(x => x.short)), sb = new Set(b.ingr.map(x => x.short));
+      const common = [...sa].filter(x => sb.has(x)), onlyA = [...sa].filter(x => !sb.has(x)), onlyB = [...sb].filter(x => !sa.has(x));
+      const lead = `${common.length ? `공통 성분은 ${common.join(", ")}입니다.` : "두 제품에 겹치는 성분은 없습니다."}${onlyA.length ? ` ${na}에만 ${onlyA.join(", ")}이(가) 있습니다.` : ""}${onlyB.length ? ` ${nb}에만 ${onlyB.join(", ")}이(가) 있습니다.` : ""}`;
+      const body = `
+<div class="card"><p>${esc(pt || c.title)} 중 후기 글이 많은 <b>${esc(na)}</b>(${esc(a.company)})와 <b>${esc(nb)}</b>(${esc(b.company)})의 성분과 함량을 식약처 허가정보로 나란히 놓았습니다. 어느 쪽이 낫다는 뜻은 아닙니다.</p>
+<p>${common.length ? `공통 성분: <b>${common.map(ingrLink).join(", ")}</b>` : "두 제품에 <b>겹치는 성분이 없습니다</b>."}</p>
+${onlyA.length ? `<p>${esc(na)}에만 있는 성분: ${onlyA.map(ingrLink).join(", ")}</p>` : ""}
+${onlyB.length ? `<p>${esc(nb)}에만 있는 성분: ${onlyB.map(ingrLink).join(", ")}</p>` : ""}
+<p class="cta"><a class="btn" href="/?seq=${a.seq}">앱에서 같은 성분 약 찾기</a> <a href="/cat/${c.id}">${esc(c.title)} 전체 비교 보기</a></p></div>
+<h2>성분·함량 비교</h2>
+<table><tr><th>항목</th><th>${link(a)}</th><th>${link(b)}</th></tr>
+<tr><td>제조사</td><td>${esc(a.company)}</td><td>${esc(b.company)}</td></tr>
+<tr><td>성분·함량</td><td>${ingrCell(a)}</td><td>${ingrCell(b)}</td></tr>
+<tr><td>특징</td><td>${chipCell(a)}</td><td>${chipCell(b)}</td></tr>
+<tr><td>용법</td><td>${esc(a.dosage || "-")}</td><td>${esc(b.dosage || "-")}</td></tr></table>`;
+      write(`cmp/${slug}.html`, page({
+        url: `/cmp/${slug}`, title: `${na} vs ${nb} 성분 차이 비교 | 성분노트`,
+        desc: `${josa(na, "와", "과")} ${nb} 뭐가 다를까? ${lead}`.slice(0, 155),
+        h1: `${na} vs ${nb} 성분 비교`, crumbs: [[c.title, `/cat/${c.id}`], [`${na} vs ${nb}`]],
+        jsonld: { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: [{ "@type": "Question", name: `${josa(na, "와", "과")} ${nb} 성분 차이는?`, acceptedAnswer: { "@type": "Answer", text: lead } }] },
+        body }));
+      catLinks.push([slug, `${na} vs ${nb}`]);
+      nCmp++;
+    }
+  });
+  if (catLinks.length) {
+    const cf = path.join(WEB, "cat", `${c.id}.html`);
+    const block = `<h2>인기 브랜드 1:1 성분 비교</h2><ul class="grid">${catLinks.map(([s, t]) => `<li><a href="/cmp/${s}">${esc(t)}</a></li>`).join("")}</ul>\n`;
+    fs.writeFileSync(cf, fs.readFileSync(cf, "utf8").replace(`<p class="disc">`, block + `<p class="disc">`));
+  }
+}
+
+// ── 4-3) 약 ↔ 영양제·음식 궁합 페이지 (/suppair/{id}) — rules.json의 pairing 규칙 그대로
+let nSuppPair = 0;
+const suppPairLinks = [];
+const EVID = "근거 표시: 강함=허가 첨부문서·진료지침 수준, 보통=여러 연구, 약함=일부 보고.";
+for (const r of RULES.pairing || []) {
+  const matched = DB.filter(x => x.i && x.i.length && !/수출용|주사/.test(x.n) &&
+    ((r.match.atc || []).some(a => (x.a || "").startsWith(a)) || (r.match.ingr || []).some(k => x.i.some(i => String(i[1] || "").includes(k))))).slice(0, 24);
+  const dep = r.deplete || [], avd = r.avoid || [], inf = r.info || [];
+  const nut = d => `<div class="card"><b>${esc(d.nutrient)}</b> <span class="chip">근거 ${esc(d.evidence)}</span><p>${esc(d.why)}</p></div>`;
+  const body = `
+<div class="card"><p><b>${esc(r.title)}</b>을(를) 먹을 때 함께 조심할 영양제·음식과, 오래 먹으면 부족해지기 쉬운 영양소를 허가 첨부문서 등을 바탕으로 정리했습니다.</p>
+${r.note ? `<p>${esc(r.note)}</p>` : ""}
+<p class="cta"><a class="btn" href="/#box">내 약통에서 영양제와 함께 확인하기</a></p></div>
+${avd.length ? `<h2>함께 먹을 때 조심할 것</h2>${avd.map(a => `<div class="warn ${esc(a.level)}"><b>${esc(a.what)}</b> <span class="lv">${esc(a.level)}</span><div>${esc(a.why)}</div></div>`).join("")}` : ""}
+${dep.length ? `<h2>오래 먹으면 부족해지기 쉬운 영양소</h2>${dep.map(nut).join("")}` : ""}
+${inf.length ? `<h2>함께 살펴볼 영양소</h2>${inf.map(nut).join("")}` : ""}
+${dep.length || inf.length ? `<p class="meta">${EVID} 영양제를 새로 시작하기 전에 의사·약사와 상의하세요.</p>` : ""}
+${matched.length ? `<h2>이 성분이 든 의약품 예시</h2><ul class="grid">${matched.map(x => `<li><a href="${x.o ? `/drug/${x.s}` : `/rx/${x.s}`}">${esc(clean(x.n))}</a> <span class="meta">${x.o ? "일반" : "전문"}</span></li>`).join("")}</ul>` : ""}`;
+  const ans = [avd.length ? `조심할 조합: ${avd.map(a => `${a.what}(${a.level})`).join(", ")}.` : "", dep.length ? `부족해지기 쉬운 영양소: ${dep.map(d => d.nutrient).join(", ")}.` : "", r.note || ""].filter(Boolean).join(" ");
+  write(`suppair/${r.id}.html`, page({
+    url: `/suppair/${r.id}`, title: `${r.title} 같이 먹으면 안 되는 영양제·음식 | 성분노트`,
+    desc: `${r.title} 복용 중 조심할 영양제·음식과 부족해지기 쉬운 영양소. ${ans}`.slice(0, 155),
+    h1: `${r.title}과(와) 영양제·음식`, crumbs: [["약·영양제 궁합", "/list/"], [r.title]],
+    jsonld: ans ? { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: [{ "@type": "Question", name: `${r.title} 먹을 때 같이 먹으면 안 되는 영양제는?`, acceptedAnswer: { "@type": "Answer", text: ans } }] } : null,
+    body }));
+  suppPairLinks.push([r.id, r.title]);
+  nSuppPair++;
+}
+
 // ── 5) 허브(목록) 페이지: 크롤러가 모든 제품에 닿도록
 const CHO = "ㄱㄱㄴㄷㄷㄹㅁㅂㅂㅅㅅㅇㅈㅈㅊㅋㅌㅍㅎ";
 const initial = n => { const c = n.charCodeAt(0) - 0xac00; return c >= 0 && c < 11172 ? CHO[Math.floor(c / 588)] : "기타"; };
@@ -213,6 +290,7 @@ write(`list/index.html`, page({
   url: `/list/`, title: "약국 일반의약품 전체 성분 목록 | 성분노트", desc: `약국 일반의약품 ${OTC.length}개의 성분과 같은 성분 약을 가나다순으로 찾아보세요.`,
   h1: "일반의약품 전체 목록", crumbs: [["전체 목록"]],
   body: `<h2>종류별 비교</h2><p>${CATS.categories.map(c => `<a href="/cat/${c.id}">${esc(c.title)}</a>`).join(" · ")}</p>
+<h2>약 ↔ 영양제·음식 궁합</h2><p>${suppPairLinks.map(([id, t]) => `<a href="/suppair/${id}">${esc(t)}</a>`).join(" · ")}</p>
 <h2>가나다순</h2><p>${keys.map((k, j) => `<a href="/list/${j + 1}">${esc(k)} (${byInitial.get(k).length})</a>`).join(" · ")}</p>` }));
 
 // ── 6) sitemap / robots
@@ -225,4 +303,4 @@ ${sitemap.map(u => `<url><loc>${BASE}${u}</loc><lastmod>${TODAY}</lastmod></url>
 </urlset>
 `);
 fs.writeFileSync(path.join(WEB, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /go/\n\nSitemap: ${BASE}/sitemap.xml\n`);
-console.log({ drugPages: nDrug, drugIndexed: nIdx, cats: CATS.categories.length, ingrPages: nIngr, pairPages: nPair, lists: keys.length, sitemap: sitemap.length });
+console.log({ drugPages: nDrug, drugIndexed: nIdx, cats: CATS.categories.length, ingrPages: nIngr, pairPages: nPair, cmpPages: nCmp, suppPairPages: nSuppPair, lists: keys.length, sitemap: sitemap.length });

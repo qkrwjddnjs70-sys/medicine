@@ -329,6 +329,22 @@ html[data-fs="2"] main{zoom:1.2}
 #intro .t1{font-weight:600;font-size:24px;margin:0;animation:rise .5s .1s var(--ease) both}
 #intro .t2{font-size:15px;margin:0;color:var(--sub);animation:rise .5s .16s var(--ease) both}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.sched-slot{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.sched-slot:first-of-type{border-top:0}
+.sched-time{font-weight:600;font-size:14px;color:var(--brand)}
+.sched-hint{font-size:12px;color:var(--mute);line-height:1.35;margin-top:2px}
+.sched-items{display:flex;flex-direction:column;gap:6px}
+.sched-it{font-size:14.5px}
+.sched-it .reason{font-size:12.5px;color:var(--sub);margin-left:4px}
+@media(max-width:480px){.sched-slot{grid-template-columns:1fr;gap:4px}}
+.act.naver{color:#1d6b4f}
+.act.naver svg.i{color:#1d6b4f}
+button.kbar{border:0;background:none;padding:5px 8px;margin:0 -8px;border-radius:8px;font:inherit;font-size:13px;text-align:left;cursor:pointer;width:calc(100% + 16px);transition:background-color .15s var(--ease)}
+button.kbar:hover{background:var(--raise)}
+button.kbar:hover .kn{color:var(--ink)}
+.bcard.flash{animation:cardFlash 1.4s var(--ease)}
+@keyframes cardFlash{0%{box-shadow:0 0 0 2px var(--brand)}100%{box-shadow:none}}
 </style>
 </head>
 <body>
@@ -414,6 +430,7 @@ html[data-fs="2"] main{zoom:1.2}
     </div>
     <div class="card list" id="cab"></div>
     <div id="check"></div>
+    <div id="sched"></div>
   </section>
 </main>
 <footer>식약처 의약품 허가정보(의약품안전나라) 기반 프로토타입 · 진단·처방이 아닌 참고 정보입니다<br><a href="/cat/sleep">수면유도제 비교</a> · <a href="/cat/cold">종합감기약 비교</a> · <a href="/cat/pain">해열진통제 비교</a> · <a href="/cat/digest">소화제 비교</a> · <a href="/cat/stomach">위장약(속쓰림) 비교</a> · <a href="/cat/diarrhea">지사제(설사약) 비교</a> · <a href="/cat/constipation">변비약 비교</a> · <a href="/cat/allergy">알레르기·비염약 비교</a> · <a href="/cat/motion">멀미약 비교</a> · <a href="/cat/hair">탈모·모발영양 비교</a> · <a href="/cat/nose">코막힘 스프레이 비교</a> · <a href="/cat/cough">기침·가래약 비교</a> · <a href="/cat/hangover">숙취해소제·간장약 비교</a> · <a href="/list/">일반의약품 전체 목록</a></footer>
@@ -638,7 +655,8 @@ const KEYLBL = { vitd: "비타민D", omega3: "EPA 및 DHA 합", probiotic: "프�
   joint: "글루코사민·MSM", iron: "철", calcium: "칼슘", zinc: "아연", vitb: "비타민B1", coq10: "코엔자임Q10", propolis: "총 플라보노이드", folate: "엽산", sawpalmetto: "로르산" };
 const num = v => (Math.round(v * 100) / 100).toLocaleString("ko-KR");
 const keyText = (p, c) => !p.key ? "" : c.id === "vitd" ? `${num(p.key[0])}μg (${num(p.key[0] * 40)}IU)` : `${p.key[2] ? p.key[2] + " " : ""}${num(p.key[0])}${p.key[1] === "억 CFU" ? "억 CFU" : p.key[1]}`;
-const shopUrl = n => "https://search.shopping.naver.com/search/all?query=" + encodeURIComponent(n);
+// 네이버 판매페이지로 보내는 서버 경로(/go/shop): 쇼핑 검색 API로 브랜드스토어·스마트스토어 상세를 찾고, 못 찾으면 네이버쇼핑 검색으로
+const shopUrl = (n, brand = "") => "/go/shop?q=" + encodeURIComponent(n) + (brand ? "&brand=" + encodeURIComponent(brand) : "");
 // 핵심 성분이 '내 약통' 상한 계산 대상(비타민D·C·마그네슘·철·칼슘·아연·엽산)이면, 라벨 파서가 놓쳤어도 담을 때 넣어 준다
 const KEYNUT = { vitd: ["비타민D", "μg", 100, "100μg(4,000IU)"], vitc: ["비타민C", "mg", 2000, "2,000mg"], magnesium: ["마그네슘", "mg", 350, "350mg"],
   iron: ["철", "mg", 45, "45mg"], calcium: ["칼슘", "mg", 2500, "2,500mg"], zinc: ["아연", "mg", 35, "35mg"], folate: ["엽산", "μg", 1000, "1,000μg"] };
@@ -676,8 +694,8 @@ function showSuppCategory(c) {
   const card = (p, i) => {
     pick["s" + i] = p;
     const nut = Object.entries(suppNut(p, c)), ul = overUL(p, c);
-    return `<div class="bcard">
-      <div class="top2">${p.img ? `<img src="${p.img}" alt="${esc(p.name)}" loading="lazy">` : `<div class="noimg" role="img" aria-label="사진 없음">${I("leaf")}</div>`}
+    return `<div class="bcard" id="sup-card-${i}">
+      <div class="top2">${p.img ? `<a href="${shopUrl(p.name, p.brand)}" ${EXT} title="네이버에서 상세 보기"><img src="${p.img}" alt="${esc(p.name)}" loading="lazy"></a>` : `<div class="noimg" role="img" aria-label="사진 없음">${I("leaf")}</div>`}
         <div style="min-width:0"><div class="name">${esc(p.name)}</div><div class="meta">${esc(p.company)} 제조</div>${p.reviews ? `<div class="meta">후기 글 약 ${fmtN(p.reviews)}개</div>` : ""}${ul ? `<span class="chip flag">1일 상한 ${esc(ul)} 넘음</span>` : ""}<div>${SPK}</div></div></div>
       <div class="lbl">${p.key ? lrow(esc(KEYLBL[c.id] || "핵심 성분"), esc(keyText(p, c))) : lrow("표시 성분", nut.length + "가지")}
         ${(p.form || []).length ? lrow("원료·형태", p.form.map(f => `<span class="fchip">${esc(f)}</span>`).join("")) : ""}
@@ -688,7 +706,7 @@ function showSuppCategory(c) {
         ${nut.length ? nut.map(([k, v]) => lrow(esc(k), num(v.amount) + esc(v.unit))).join("") : `<div class="meta" style="margin-top:8px">라벨에서 읽은 비타민·무기질 표시량이 없어요</div>`}
         <div class="meta" style="margin-top:4px">기준: 라벨 1일 섭취량 표시량</div></details>
       ${reviewLine(p.name, "s" + i) || `<button class="rvline none" data-srv="${esc(p.name)}"><div class="rvh">후기 요약</div><div class="rvo">눌러서 블로그·카페 후기를 모아 볼 수 있어요</div></button>`}
-      <div class="acts a3"><button class="act" data-sadd='${suppAddJson(p, c)}'>${I("plus")}약통 담기</button><button class="act" data-srv="${esc(p.name)}">${I("msg")}리뷰</button><a class="act" href="${shopUrl(p.name)}" ${EXT}>${I("ext")}온라인 가격</a></div>
+      <div class="acts a3"><button class="act" data-sadd='${suppAddJson(p, c)}'>${I("plus")}약통 담기</button><button class="act" data-srv="${esc(p.name)}">${I("msg")}리뷰</button><a class="act naver" href="${shopUrl(p.name, p.brand)}" ${EXT}>${I("ext")}네이버에서 보기</a></div>
     </div>`;
   };
   $("#supres").innerHTML = `
@@ -698,7 +716,7 @@ function showSuppCategory(c) {
       ${suppBrief(c)}
       ${warnList(sentences(c.cautions))}
       ${c.points.length ? moreBox("고를 때 알아둘 점", `<ul class="pts">${c.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul>`) : ""}
-      ${keyed ? `<div class="kbars"><div class="meta">${esc(KEYLBL[c.id] || "핵심 성분")} 1일 함량</div>${ps.map(p => `<div class="kbar"><span class="kn">${esc(p.name)}</span><span class="kb"><i style="width:${p.key ? Math.max(4, p.key[0] / max * 100) : 0}%"></i></span><span class="kv">${esc(keyText(p, c) || "—")}</span></div>`).join("")}</div>` : ""}
+      ${keyed ? `<div class="kbars"><div class="meta">${esc(KEYLBL[c.id] || "핵심 성분")} 1일 함량 · 누르면 그 제품으로 이동</div>${ps.map((p, i) => `<button type="button" class="kbar" data-jump="sup-card-${i}"><span class="kn">${esc(p.name)}</span><span class="kb"><i style="width:${p.key ? Math.max(4, p.key[0] / max * 100) : 0}%"></i></span><span class="kv">${esc(keyText(p, c) || "—")}</span></button>`).join("")}</div>` : ""}
     </div>
     ${(c.guide || []).length ? `<h2 class="sec">알기 쉽게</h2>
     <div class="card faq">${c.guide.map(g => `<details><summary>${esc(g.q)}</summary><p>${esc(g.a)}</p></details>`).join("")}</div>` : ""}
@@ -708,6 +726,12 @@ function showSuppCategory(c) {
     <p class="disc">건강기능식품은 질병을 예방·치료하는 의약품이 아니에요. 식약처 신고 정보를 정리한 참고 정보이며 특정 제품을 추천하지 않습니다. 약을 먹고 있거나 질환이 있다면 약사·의사와 상담하세요.</p>`;
   bindSuppAdd($("#supres"));
   reveal("#supres");
+  $("#supres").querySelectorAll("[data-jump]").forEach(b => b.onclick = () => {
+    const el = document.getElementById(b.dataset.jump);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+  });
   $("#supres").querySelectorAll("[data-crv]").forEach(b => b.onclick = () => showReviews(pick[b.dataset.crv.slice(1)].name));  // reviewLine이 'b'+'s0' 형태로 붙인다
 }
 
@@ -723,7 +747,7 @@ async function showSuppSearch(q, noDrug = false) {
       <div class="list" style="margin-top:8px">${items.map(s => `<div class="item"><div><div class="name">${esc(s.name)}</div>
         <div class="meta">${esc(s.company)} 제조${s.intake ? " · " + esc(s.intake) : ""}</div>
         <div class="meta">${esc(Object.entries(s.nutrients).map(([k, v]) => k + " " + num(v.amount) + v.unit).join(", ") || "라벨에서 읽은 비타민·무기질 표시량 없음")}</div></div>
-        <div class="sbtns"><button class="btn sm ghost" data-srv="${esc(s.name)}">리뷰</button><button class="btn sm ghost" data-sadd='${suppAddJson(s)}'>약통에</button></div></div>`).join("")}</div>
+        <div class="sbtns"><a class="btn sm ghost" href="${shopUrl(s.name, s.brand || "")}" ${EXT}>네이버</a><button class="btn sm ghost" data-srv="${esc(s.name)}">리뷰</button><button class="btn sm ghost" data-sadd='${suppAddJson(s)}'>약통에</button></div></div>`).join("")}</div>
       <p class="disc" style="margin-bottom:0">식품안전나라 건강기능식품 신고 정보 기반 참고 정보예요. 같은 이름의 다른 회사 제품이 섞일 수 있으니 제조사를 확인하세요.</p></div>`
     : `<div class="card muted">${noDrug ? "의약품과 건강식품 모두에서 " : "건강기능식품에서 "}검색 결과가 없습니다. 제품명을 조금 줄여 보세요.</div>`;
   bindSuppAdd($("#supres"));
@@ -910,7 +934,7 @@ async function loadPair(x) {
   const notes = p.rules.map(r => r.note).filter(Boolean);
   const prod = ps => ps.length ? `<div class="list" style="margin-top:6px">${ps.map(s => `<div class="item"><div><div class="name">${esc(s.name)}</div>
       <div class="meta">${esc(s.company)} · ${esc(Object.entries(s.nutrients).slice(0, 4).map(([k, v]) => k + " " + v.amount + v.unit).join(", "))}</div></div>
-      <div style="display:flex;gap:6px;flex:0 0 auto"><button class="btn sm ghost" data-srv="${esc(s.name)}">리뷰</button>
+      <div style="display:flex;gap:6px;flex:0 0 auto"><a class="btn sm ghost" href="${shopUrl(s.name, s.brand || "")}" ${EXT}>네이버</a><button class="btn sm ghost" data-srv="${esc(s.name)}">리뷰</button>
       <button class="btn sm ghost" data-sadd='${esc(JSON.stringify({name: s.name, nutrients: s.nutrients}))}'>약통에</button></div></div>`).join("")}</div>` : "";
   el.innerHTML = `<h2 class="sec">영양제와 함께 먹을 때</h2>
     ${p.nutrients.length ? `<div class="card"><div class="name">${p.nutrients.some(n => n.kind === "deplete") ? "오래 먹으면 부족해지기 쉬운 영양소" : "함께 살펴볼 영양소"}</div>
@@ -1125,7 +1149,7 @@ $("#ssf").onsubmit = async e => {
   $("#sres").innerHTML = r.items.length ? `<div class="list" style="margin-top:8px">${r.items.map(s => `<div class="item"><div><div class="name">${esc(s.name)}</div>
       <div class="meta">${esc(s.company)} · ${esc(s.intake)}</div>
       <div class="meta">${esc(Object.entries(s.nutrients).map(([k, v]) => k + " " + v.amount + v.unit).join(", ") || "표시 성분 없음")}</div></div>
-      <div style="display:flex;gap:6px;flex:0 0 auto"><button class="btn sm ghost" data-srv="${esc(s.name)}">리뷰</button>
+      <div style="display:flex;gap:6px;flex:0 0 auto"><a class="btn sm ghost" href="${shopUrl(s.name, s.brand || "")}" ${EXT}>네이버</a><button class="btn sm ghost" data-srv="${esc(s.name)}">리뷰</button>
       <button class="btn sm ghost" data-sadd='${esc(JSON.stringify({name: s.name, nutrients: s.nutrients}))}'>담기</button></div></div>`).join("")}</div>
       ${r.limited ? `<p class="meta">※ 시범 키라 검색 결과가 최대 5개입니다.</p>` : ""}`
     : `<p class="muted">결과가 없습니다.</p>`;
@@ -1298,14 +1322,21 @@ function renderCab() {
 }
 
 async function runCheck() {
-  if (cab.length < 1) { $("#check").innerHTML = ""; return; }
+  if (cab.length < 1) { $("#check").innerHTML = ""; $("#sched").innerHTML = ""; return; }
   $("#check").innerHTML = `<div class="spinner">성분 확인 중…</div>`;
   await Engine.load(); const r = Engine.check(cab);
-  if (r.error) { $("#check").innerHTML = `<div class="card">오류: ${esc(r.error)}</div>`; return; }
+  if (r.error) { $("#check").innerHTML = `<div class="card">오류: ${esc(r.error)}</div>`; $("#sched").innerHTML = ""; return; }
   $("#check").innerHTML = (r.warnings.length
       ? r.warnings.map(w => `<div class="warn ${w.level}"><span class="lv">${w.level}</span><b>${esc(w.kind)}</b><div>${esc(w.msg)}</div></div>`).join("")
       : `<div class="ok">겹치는 성분이 없어요</div>`)
     + `<p class="disc">${esc(r.disclaimer)} 영양제 상한은 한국인 영양소 섭취기준(성인) 기준입니다.</p>`;
+  const sc = cab.length >= 2 ? Engine.schedule(cab) : { slots: [] };
+  $("#sched").innerHTML = sc.slots.length ? `<h2 class="sec">나눠 먹는 시간 참고</h2><div class="card sched">
+    <p class="meta" style="margin:0 0 10px">서로 흡수를 방해하거나 졸릴 수 있는 것을 시간대별로 나눠 본 일반적인 예시예요.</p>
+    ${sc.notes.map(n => `<div class="warn 주의" style="margin:0 0 8px"><span class="lv">간격</span><div>${esc(n)}</div></div>`).join("")}
+    ${sc.slots.map(s => `<div class="sched-slot"><div><div class="sched-time">${esc(s.label)}</div><div class="sched-hint">${esc(s.hint)}</div></div>
+      <div class="sched-items">${s.items.map(it => `<div class="sched-it"><b>${esc(it.name)}</b><span class="reason">${esc(it.reason)}</span></div>`).join("")}</div></div>`).join("")}
+    <p class="disc" style="margin:8px 0 0">처방받은 복용 시간이나 제품 설명서가 있으면 그쪽을 따르세요. 바꾸기 전에 약사와 상담하세요.</p></div>` : "";
 }
 save();
 </script>

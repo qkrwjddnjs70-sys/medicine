@@ -321,7 +321,61 @@ const Engine = (() => {
   const categoryList = () => CATS.categories.map(c => ({ id: c.id, title: c.title }));
   const categoryById = id => { const c = CATS.categories.find(c => c.id === id); return c ? category(c) : null; };
 
-  return { load, search, same, check, pairingFor, get: seq => BYSEQ && BYSEQ.get(seq),
+  // ── 내 약통: 서로 흡수를 방해하는 것끼리 떨어뜨린 '참고' 시간표 (처방·라벨 지시가 우선)
+  function schedule(cabinet) {
+    const SLOTS = [
+      { id: "empty_am", label: "아침 공복", hint: "기상 직후 · 식사 30~60분 전", items: [] },
+      { id: "after_am", label: "아침 식후", hint: "식사 직후", items: [] },
+      { id: "after_lunch", label: "점심 식후", hint: "아침 약과 2~4시간 떨어뜨리기", items: [] },
+      { id: "after_dinner", label: "저녁 식후", hint: "식사 직후", items: [] },
+      { id: "bedtime", label: "자기 전", hint: "졸릴 수 있는 것", items: [] },
+    ];
+    const byId = Object.fromEntries(SLOTS.map(s => [s.id, s]));
+    const notes = [];
+    const IRON = /철분|(?:^|\s)철(?:\s|$)|훼럼|페럼|헤모/, MIN = /칼슘|마그네슘|아연/;
+    const items = (cabinet || []).map(c => {
+      if (c.type === "drug") {
+        const x = BYSEQ.get(c.seq);
+        if (!x) return null;
+        return { kind: "drug", name: x.n, atc: x.a || "", flags: rolesOf(x).flags, text: `${x.n} ${ingredients(x).map(i => i.name).join(" ")}` };
+      }
+      return { kind: "supp", name: c.name || "영양제", atc: "", flags: [], text: `${c.name || ""} ${Object.keys(c.nutrients || {}).join(" ")}` };
+    }).filter(Boolean);
+    const has = (rx, atc) => items.some(it => rx.test(it.text) || (atc && atc.test(it.atc)));
+    // 철·칼슘·마그네슘·아연은 영양제에서만 본다(약 성분명의 염 '…칼슘'·'…마그네슘'은 제외)
+    const hasSupp = rx => items.some(it => it.kind === "supp" && rx.test(it.text));
+    const thyroid = has(/레보티록신/, /^H03AA/), bisphos = has(/알렌드론|리세드론|이반드론/, /^M05B[AB]/),
+          abx = has(/플록사신|사이클린/, /^J01(MA|AA)/), ppi = has(/프라졸/, /^A02BC/);
+    const block = thyroid || bisphos || abx, iron = hasSupp(IRON), mineral = hasSupp(MIN);
+
+    for (const it of items) {
+      const t = it.text, a = it.atc;
+      let slot = "after_am", reason = "식후";
+      if (/알렌드론|리세드론|이반드론/.test(t) || /^M05B[AB]/.test(a)) { slot = "empty_am"; reason = "일어나자마자 맹물과 함께, 30분 눕지 않기"; }
+      else if (/레보티록신/.test(t) || /^H03AA/.test(a)) { slot = "empty_am"; reason = "아침 식사 30~60분 전 공복"; }
+      else if (/프라졸/.test(t) || /^A02BC/.test(a)) { slot = "empty_am"; reason = "보통 아침 식사 전"; }
+      else if (/디펜히드라민|독시라민/.test(t) || it.flags.some(f => /졸/.test(f))) { slot = "bedtime"; reason = "졸릴 수 있음"; }
+      else if (/스타틴/.test(t) || /^C10(AA|BA)/.test(a)) { slot = "after_dinner"; reason = "일부 스타틴은 저녁 복용 안내(제품마다 다름)"; }
+      else if (it.kind === "supp" && IRON.test(t)) {
+        if (block) { slot = "after_lunch"; reason = "아침 공복 약과 시간 떼기"; }
+        else { slot = "after_am"; reason = "철분은 칼슘 등과 시간 떼기"; }
+      }
+      else if (it.kind === "supp" && /칼슘|마그네슘/.test(t)) { slot = "after_dinner"; reason = iron || block ? "철분·공복 약과 시간 떼기" : "식후"; }
+      else if (it.kind === "supp" && /아연/.test(t)) { slot = block || iron ? "after_lunch" : "after_am"; reason = block || iron ? "공복 약·철분과 시간 떼기" : "빈속에 먹으면 속이 불편할 수 있음"; }
+      else if (/이부프로펜|덱시부프로펜|나프록센|아스피린/.test(t) || /^M01A/.test(a)) { slot = "after_am"; reason = "위 부담을 줄이려고 식후"; }
+      else if (/히드로클로로티아지드|인다파미드|푸로세미드|토르세미드/.test(t) || /^C03/.test(a)) { slot = "after_am"; reason = "밤에 화장실 가지 않도록 오전"; }
+      else if (/오메가|EPA|DHA|루테인|비타민D|비타민E|비타민A|코엔자임/.test(t)) { slot = "after_am"; reason = "기름에 녹는 성분이라 식사와 함께"; }
+      byId[slot].items.push({ name: it.name, kind: it.kind, reason });
+    }
+    if (thyroid && (iron || mineral)) notes.push("갑상선호르몬제(레보티록신)와 칼슘·철·마그네슘은 4시간 이상 떨어뜨리세요.");
+    if (thyroid && ppi) notes.push("위산 억제제(…프라졸)는 레보티록신 흡수를 줄일 수 있어요. 같은 아침 공복에 두었으니 복용 순서와 간격은 의사·약사에게 확인하세요.");
+    if (bisphos && (iron || mineral)) notes.push("골다공증약을 먼저 먹고, 칼슘·철·마그네슘은 최소 30분(이반드로네이트는 60분) 지난 뒤에 드세요.");
+    if (abx && (iron || mineral)) notes.push("퀴놀론·테트라사이클린계 항생제와 칼슘·철·마그네슘·아연은 2~4시간 떨어뜨리세요.");
+    if (iron && items.some(i => i.kind === "supp" && !IRON.test(i.text) && /칼슘/.test(i.text))) notes.push("철분과 칼슘은 서로 흡수를 방해해서 다른 시간대에 두었어요.");
+    return { slots: SLOTS.filter(s => s.items.length), notes };
+  }
+
+  return { load, search, same, check, schedule, pairingFor, get: seq => BYSEQ && BYSEQ.get(seq),
            findCategory: q => { const c = findCategory(q); return c ? category(c) : null; }, categoryList, categoryById,
            row: seq => BYSEQ && BYSEQ.has(seq) ? row(BYSEQ.get(seq)) : null,
            // 정적 페이지 생성기(build_pages.mjs)용
