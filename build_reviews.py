@@ -99,17 +99,24 @@ def main():
     pop = json.load(open(os.path.join(ROOT, "web", "data", "popularity.json"), encoding="utf-8")).get("counts", {})
     if os.path.exists(sp):
         pop.update({p["name"]: p.get("reviews") or 0 for c in json.load(open(sp, encoding="utf-8"))["categories"] for p in c["products"]})
-    brands.sort(key=lambda b: -(pop.get(b) or 0))
+    # 요약이 안 나온 제품은 'tried' 시각을 남겨 뒤로 보낸다 — 안 그러면 같은 제품이 맨 앞에서 3번 실패해 줄 전체가 멈춘다(2026-11-30 실제 발생)
+    brands.sort(key=lambda b: ((items.get(b) or {}).get("tried", ""), -(pop.get(b) or 0)))
+    now = datetime.datetime.now().isoformat(timespec="seconds")
     # --limit N: 하루 AI 무료 한도를 사용자 몫으로 남기려고 새로 만든 요약 N개에서 멈춤. 글이 충분한데 요약이 연달아 안 나오면 한도 소진으로 보고 멈춤
     limit = int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else 10**9
     made = fails = 0
+    # 요약이 안 나온 제품은 COOL_DAYS 동안 다시 묻지 않는다(2026-11-30 밤: 같은 제품이 맨 앞에서 매번 실패해 회차가 멈춤)
+    COOL_DAYS = 7
     for b in brands:
-        if made >= limit or fails >= 3:
+        if made >= limit or fails >= 10:  # 연속 10번 실패(한도 소진 등)일 때만 멈춘다. 실패한 제품은 건너뛰고 다음 제품으로
             print("stop: made", made, "fails", fails, flush=True); break
         if only_missing and has_sum(items.get(b, {})):
             continue
         if only_missing and "--retry-few" not in sys.argv and b in items and 0 < items[b].get("count", 0) < 5:
             continue  # 후기 글이 5개도 안 돼 요약을 안 만드는 제품은 매번 다시 묻지 않음(--retry-few로 다시)
+        tried = (items.get(b) or {}).get("tried")
+        if only_missing and "--retry-few" not in sys.argv and tried and (datetime.datetime.now() - datetime.datetime.fromisoformat(tried)).days < COOL_DAYS:
+            continue
         r = None
         for attempt in range(2):
             try:
@@ -122,8 +129,10 @@ def main():
         if not r or not r.get("summary"):
             print("--", b, "요약 없음", (r or {}).get("count"), flush=True)
             if (r or {}).get("count", 0) >= 5: fails += 1
+            else: pass  # 글이 적은 제품은 실패로 세지 않음
             if b not in items:
                 items[b] = {"count": (r or {}).get("count", 0)}
+            items[b]["tried"] = now
             continue
         s = r["summary"]
         if JUNK.search(s.get("overview", "")):
@@ -132,6 +141,7 @@ def main():
                     "good": s.get("good", []), "bad": s.get("bad", []) + s.get("side", []), "at": r.get("at")})
         print("OK", b, r.get("count"), s.get("overview", "")[:40], flush=True)
         if has_sum(items[b]): made += 1; fails = 0
+        else: items[b]["tried"] = now  # 받았지만 손질하고 나니 남는 내용이 없는 경우
         save(items)
     save(items)
     print("saved", OUT, sum(1 for v in items.values() if has_sum(v)), "/", len(brands))
