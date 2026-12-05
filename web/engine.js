@@ -237,7 +237,7 @@ const Engine = (() => {
   const hasFlag = (b, re) => b.flags.some(f => re.test(f));
   function addBadges(bs) {
     bs.forEach(b => b.badges = []);
-    if (bs.length < 2) return;
+    if (bs.length < 2) { bs.forEach(b => { const k = new Set(b.ingr.map(i => i.short)).size; b.badges.push({ t: k === 1 ? "단일 성분" : `성분 ${k}가지`, k: "info", h: "이 제품에 든 주요 성분 수" }); }); return; }
     const top = bs.filter(b => b.reviews != null).sort((p, q) => q.reviews - p.reviews);
     if (top.length >= 2 && top[0].reviews > top[1].reviews * 1.2) top[0].badges.push({ t: "후기 최다", k: "pop", h: "이 분류 대표 브랜드 중 네이버 후기 글이 가장 많음" });
     const nIng = b => new Set(b.ingr.map(i => i.short)).size;
@@ -261,6 +261,12 @@ const Engine = (() => {
     bs.forEach(b => {
       const n = same(b.seq).same.length - 1;
       if (n >= 5) b.badges.push({ t: `같은 성분 제품 ${n}개`, k: "info", h: "성분·함량·제형이 똑같은 다른 회사 제품 수" });
+      // 위 특징에 하나도 안 걸린 카드도 비지 않게 기본 사실(성분 수·같은 성분 수)을 붙인다
+      if (!b.badges.length) {
+        const k = nIng(b);
+        b.badges.push({ t: k === 1 ? "단일 성분" : `성분 ${k}가지`, k: "info", h: "이 제품에 든 주요 성분 수" });
+        if (n >= 1) b.badges.push({ t: `같은 성분 제품 ${n}개`, k: "info", h: "성분·함량·제형이 똑같은 다른 회사 제품 수" });
+      }
     });
   }
 
